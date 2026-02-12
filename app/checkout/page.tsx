@@ -20,8 +20,9 @@ export default function CheckoutPage() {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
 
-  // Calculate tax (5%) and total
-  const taxRate = 0.05;
+  // Calculate tax (5% only for AED)
+  const hasAED = items.some(item => (item.currency || 'aed').toLowerCase() === 'aed');
+  const taxRate = hasAED ? 0.05 : 0;
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
 
@@ -113,10 +114,12 @@ ZIP: ${framerDelivery.postalCode}`;
 
     setLoading(true);
     try {
-      // Calculate total with tax for each item proportionally
-      const itemsWithTax = items.map((it) => {
+      // Apply tax only to AED items
+      const itemsWithConditionalTax = items.map((it) => {
         const itemSubtotal = it.price * it.quantity;
-        const itemTax = itemSubtotal * taxRate;
+        const isAED = (it.currency || 'aed').toLowerCase() === 'aed';
+        const itemTaxRate = isAED ? 0.05 : 0;
+        const itemTax = itemSubtotal * itemTaxRate;
         const itemTotal = itemSubtotal + itemTax;
         const priceWithTax = itemTotal / it.quantity;
 
@@ -131,7 +134,7 @@ ZIP: ${framerDelivery.postalCode}`;
       });
 
       const payload = {
-        items: itemsWithTax,
+        items: itemsWithConditionalTax,
         customer: {
           name: `${customerDetails.firstName} ${customerDetails.lastName}`,
           email: customerDetails.email,
@@ -367,7 +370,7 @@ ZIP: ${framerDelivery.postalCode}`;
                     </div>
 
                     <div className="mt-6 p-4 bg-orange-50 border border-orange-100 rounded-lg text-sm text-gray-700 font-serif leading-relaxed">
-                      <strong>Note:</strong> Don’t have these details now? No problem you can e-mail them together with your email order number to <a href="mailto:info@artmasons.com" className="text-[#800000] underline">info@artmasons.com</a> we will need them within 5 business days of placing your online order.
+                      <strong>Note:</strong> Don't have these details now? No problem you can e-mail them together with your email order number to <a href="mailto:info@artmasons.com" className="text-[#800000] underline">info@artmasons.com</a> we will need them within 5 business days of placing your online order.
                     </div>
                   </div>
                 )}
@@ -413,10 +416,12 @@ ZIP: ${framerDelivery.postalCode}`;
                     <span className="text-gray-700">Subtotal:</span>
                     <span className="font-semibold tabular-nums">AED {subtotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between items-baseline font-serif">
-                    <span className="text-gray-700">Tax (5%):</span>
-                    <span className="font-semibold tabular-nums">AED {tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
+                  {tax > 0 && (
+                    <div className="flex justify-between items-baseline font-serif">
+                      <span className="text-gray-700">Tax (5%):</span>
+                      <span className="font-semibold tabular-nums">AED {tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between items-baseline font-serif">
                     <span className="text-gray-700">Shipping:</span>
                     <span className="font-semibold text-green-600">FREE</span>

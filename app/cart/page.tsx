@@ -10,12 +10,13 @@ import { useCurrency } from '../context/CurrencyContext';
 
 
 const SHIPPING_COST = 0; // Free shipping
+const TAX_RATE = 0.05; // 5% tax for AED
 
 export default function CartPage() {
   const { items: cartItems, updateQuantity, removeItem, subtotal } = useCart();
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
 
   const applyPromoCode = () => {
     if (promoCode.trim()) {
@@ -24,7 +25,8 @@ export default function CartPage() {
   };
 
   const discount = promoApplied ? subtotal * 0.1 : 0;
-  const total = subtotal - discount + SHIPPING_COST;
+  const tax = currency === 'AED' ? (subtotal - discount) * TAX_RATE : 0;
+  const total = subtotal - discount + tax + SHIPPING_COST;
 
   return (
     <main className="min-h-screen bg-art-texture text-black">
@@ -221,6 +223,13 @@ export default function CartPage() {
                       <span className="text-gray-700">Shipping:</span>
                       <span className="font-semibold text-green-600">FREE</span>
                     </div>
+
+                    {currency === 'AED' && (
+                      <div className="flex justify-between items-baseline font-serif">
+                        <span className="text-gray-700">Tax (5%):</span>
+                        <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex justify-between items-baseline font-serif text-xl font-bold mb-6">

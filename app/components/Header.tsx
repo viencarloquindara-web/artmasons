@@ -90,15 +90,25 @@ export default function Header() {
   return (
     <header className="relative z-50 bg-white pt-3 pb-3 md:pt-6 md:pb-4 shadow-sm border-b border-gray-100">
       <div className="w-full px-4 flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-12">
-        <Link href="/" className="flex-shrink-0 flex flex-col items-center justify-end w-auto md:w-56 cursor-pointer pb-2">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-44 md:h-44">
+        <Link href="/" className="flex-shrink-0 flex items-center gap-3 md:gap-4 cursor-pointer pb-2">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-40 md:h-40">
+            <Image
+              src="/asset/logo-1.png"
+              alt="Art Masons Logo"
+              fill
+              sizes="(max-width: 640px) 80px, (max-width: 768px) 96px, 160px"
+              className="object-contain"
+              priority
+              quality={90}
+            />
+          </div>
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 md:w-20 md:h-20 border-l border-gray-200 pl-3 md:pl-4">
             <Image
               src="/image/icons/logo_1.webp"
               alt="Art Masons Seal"
               fill
-              sizes="(max-width: 640px) 96px, (max-width: 768px) 112px, 176px"
+              sizes="(max-width: 640px) 40px, (max-width: 768px) 48px, 80px"
               className="object-contain"
-              style={{ aspectRatio: '1/1' }}
               priority
               quality={90}
             />
@@ -220,9 +230,13 @@ export default function Header() {
                   className="fixed inset-0 z-[9999] bg-white p-6 overflow-auto md:hidden"
                 >
                   <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-4">
-                      <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative w-24 h-24 block">
-                        <Image src="/image/icons/logo_1.webp" alt="Art Masons" fill className="object-contain" />
+                    <div className="flex items-center gap-3">
+                      <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative w-16 h-16 block">
+                        <Image src="/asset/logo-1.png" alt="Art Masons" fill className="object-contain" />
+                      </Link>
+                      <div className="h-10 w-[1px] bg-gray-200"></div>
+                      <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative w-8 h-8 block">
+                        <Image src="/image/icons/logo_1.webp" alt="Art Masons Seal" fill className="object-contain" />
                       </Link>
                     </div>
                     <button aria-label="Close menu" onClick={() => setMobileMenuOpen(false)} className="p-2 text-black cursor-pointer">

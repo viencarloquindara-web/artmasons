@@ -210,7 +210,7 @@ export default function OurQualityPage() {
                 </p>
                 <div className="mt-6 p-6 bg-gray-50 border border-[#800000]/20 rounded-md">
                   <p className="font-bold text-[#800000]">Our Guarantee:</p>
-                  <p className="mt-2">We stand behind the quality of every painting we create. If you&apos;re not completely satisfied with your artwork, we offer a comprehensive return policy to ensure your peace of mind.</p>
+                  <p className="mt-2">We stand behind the quality of every painting we create. If you&apos;re not completely satisfied with your artwork, we offer a comprehensive Exchange Policy to ensure your peace of mind.</p>
                 </div>
               </div>
             </div>

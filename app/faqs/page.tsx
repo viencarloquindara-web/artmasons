@@ -50,7 +50,7 @@ export default function FAQsPage() {
                 Creating a hand-painted reproduction of museum quality requires patience, precision, and time. Each artwork is painted entirely by hand and must also be allowed to dry fully before it can be safely shipped.
               </p>
               <p>
-                On average, we require 6-7 weeks from the moment your order and payment are received until your painting is ready for dispatch.
+                On average, we require 8 weeks from the moment your order and payment are received until your painting is ready for dispatch.
               </p>
               <p>
                 The exact timeframe may vary depending on the complexity of the original artwork and, to a lesser extent, the size of the piece. More intricate paintings naturally require additional time to ensure every detail is faithfully reproduced.
@@ -99,7 +99,7 @@ export default function FAQsPage() {
               </p>
               <p>
                 On the detailed page of each painting, you will find the available size options along with their prices. If you prefer a custom size, we can recommend the most suitable dimensions, always proportional to the original to perfectly complement your space.
-              </p>
+              </p>We offer free standard shipping of 7 working days
             </div>
           </section>
 
@@ -130,17 +130,25 @@ export default function FAQsPage() {
             <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Can You Frame the Painting I Have Chosen?</h2>
             <div className="font-serif text-gray-700 leading-relaxed space-y-4">
               <p>
-                Our paintings are shipped unstretched and unframed due to international mailing limitations. High-quality oil paintings are valuable and can be easily damaged during transport if shipped already stretched on a frame.
+                Paintings are shipped unstretched and unframed to protect them during international transit. Sending the canvas rolled helps preserve its quality and prevents damage.
               </p>
               <p>
-                However, framing your artwork once it arrives is extremely simple. Any professional frame shop will offer a wide selection of frames to match your style and interior, ranging from wood to metal and high-quality synthetic options. Simply take your rolled canvas to the frame shop, and their specialists will advise you on suitable frame styles, materials, and finishes that best complement your artwork.
-              </p>
-              <p className="font-bold">Framing Services for Customers in Dubai and Australia:</p>
-              <p>
-                If you are based in <strong>Dubai</strong> or <strong>Australia</strong>, we are pleased to offer additional assistance with stretching and framing your artwork. Through our trusted network of professional framing partners, we can help you select the ideal frame and ensure your painting is stretched and finished to the highest standard.
+                Once your artwork arrives, we offer a complete end-to-end solution. By selecting your preferred frame, our expert team will handle everything—from stretching and framing to delivery and professional installation.
               </p>
               <p>
-                We will connect you directly with one of our recommended frame shops, where you can choose from a wide variety of materials, finishes, and styles that complement both your artwork and your interior design. All payments for stretching and framing are made directly to the framing shop, giving you full transparency and flexibility in selecting the service that best meets your needs.
+                Framing is highly recommended to achieve a polished, gallery-quality finish. Our curated selection of wood and metallic frames complements a wide range of interiors while ensuring long-term protection and stability.
+              </p>
+              <div className="space-y-2">
+                <p className="font-bold">Our framing standard includes:</p>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>A precise 5mm shadow gap</li>
+                  <li>Premium floating frame finish</li>
+                  <li>Refined 15mm face width</li>
+                  <li>Minimum 45mm depth for larger artworks to prevent warping and ensure structural integrity</li>
+                </ul>
+              </div>
+              <p>
+                From arrival to installation, every detail is managed with care, providing a seamless, white-glove experience.
               </p>
             </div>
           </section>

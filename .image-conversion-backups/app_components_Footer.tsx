@@ -42,7 +42,7 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/return-policy" className="hover:text-white transition-colors">
-                Return Policy
+                Exchange Policy
               </Link>
             </li>
             <li>

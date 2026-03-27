@@ -192,8 +192,8 @@ export default function CartPage() {
                         onClick={applyPromoCode}
                         disabled={promoApplied}
                         className={`px-4 py-2 rounded-lg font-serif font-bold transition-colors ${promoApplied
-                            ? 'bg-green-600 text-white cursor-not-allowed'
-                            : 'bg-[#800000] text-white hover:bg-[#600000] cursor-pointer'
+                          ? 'bg-green-600 text-white cursor-not-allowed'
+                          : 'bg-[#800000] text-white hover:bg-[#600000] cursor-pointer'
                           }`}
                       >
                         {promoApplied ? '✓' : 'Apply'}
@@ -254,7 +254,7 @@ export default function CartPage() {
                     </div>
                     <div className="flex items-center gap-3 text-sm font-serif text-gray-600">
                       <ShoppingBag size={18} className="text-[#800000]" />
-                      <span>30-Day Return Policy</span>
+                      <span>30-Day Exchange Policy</span>
                     </div>
                   </div>
                 </div>

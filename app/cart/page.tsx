@@ -256,7 +256,7 @@ export default function CartPage() {
                     </div>
                     <div className="flex items-center gap-3 text-sm font-serif text-gray-600">
                       <ShoppingBag size={18} className="text-[#800000]" />
-                      <span>30-Day Return Policy</span>
+                      <span>30-Day Exchange Policy</span>
                     </div>
                   </div>
                 </div>

@@ -67,7 +67,7 @@ export default function TermsConditionsPage() {
 
                <section>
                   <h3 className="font-serif text-2xl font-bold mb-2 text-[#800000]">Delivery Information</h3>
-                  <p>Customers are responsible for providing accurate delivery details.</p>
+                  <p>We offer free standard shipping of 7 working days</p>
                   <ul className="list-disc pl-5 mt-2">
                      <li>We offer Free standard shipping: 10–14 working days</li>
                   </ul>

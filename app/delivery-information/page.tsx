@@ -26,42 +26,16 @@ export default function DeliveryInfoPage() {
         <div className="font-serif space-y-12 text-gray-700 leading-relaxed bg-white/80 p-8 md:p-12 rounded-lg backdrop-blur-sm border border-[#800000]/10 shadow-sm">
 
           <section>
-            <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Cost of Delivery</h2>
+            <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Free Standard Delivery</h2>
             <p>
-              We are delighted to offer free shipping. There are no additional standard delivery charges.
+              Delivery within 7 working days once your painting has been completed and fully dried.
             </p>
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Delivery Timeframes</h2>
-            <ul className="list-disc pl-5 space-y-2">
-              <li><strong>Free Standard Shipping:</strong> 10–14 working days (after the painting is created and dried).</li>
-            </ul>
-            <p className="mt-4 italic text-sm text-gray-500">
-              Note: This shipping time is in addition to the 8–10 weeks required for the creation and drying of your hand-painted artwork.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Shipping Method & Packaging</h2>
-            <p className="mb-4">
-              We ship our paintings using globally recognised and reputable courier companies to ensure safe and reliable delivery. All unframed art reproductions are carefully rolled and placed into secure, protective postal tubes to prevent any damage during transit.
-            </p>
+            <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Please Note</h2>
             <p>
-              If you would like to track your shipment, we will provide an online tracking number via email as soon as your painting has been dispatched.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-serif text-2xl font-bold mb-4 text-[#800000]">Address Requirements</h2>
-            <p className="mb-4">
-              Please ensure that the delivery address provided is accurate and that someone is available to receive the shipment, as this is the customer’s responsibility.
-            </p>
-            <div className="bg-[#fff6f6] border border-[#f2cfcf] p-4 rounded-md text-sm">
-              <strong>Important:</strong> Please note that we do not ship to P.O. Boxes. A physical home or business address is required for all deliveries to ensure safe and successful receipt of your artwork.
-            </div>
-            <p className="mt-4">
-              Any additional delivery costs beyond the original delivery address are not the ART MASONS responsibility and must be paid for by the customer, we appreciate your kind understanding.
+              Shipping time is in addition to the 8-week period required for payment clearance, creation, and the natural drying process of your hand-painted artwork.
             </p>
           </section>
 

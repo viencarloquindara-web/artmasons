@@ -134,15 +134,15 @@ const HAMMER_PRICE_BY_TITLE: Record<string, string> = {
 const FAMOUS_ART_BASE: FamousArtwork[] = [
   {
     title: "Starry Night",
-    artist: "Vincent Van Gogh",
-    year: "1889",
+    artist: "Pompeo Girolamo Batoni",
+    year: "1740/43",
     originalSize: "92.1 x 73.7 cm",
-    artistLife: "1853-1890",
-    location: "Museum of Modern Art New York USA",
+    artistLife: "1708-1787",
+    location: "Private Collection",
     sku: "AM-FA-001",
     basePrice: 4000,
     currency: "AED",
-    image: "/image/famous-art/starry night.webp",
+    image: "/image/famous-art/vase with irises against a yellow background.webp",
     options: [{ id: 'opt1', width: 92.1, height: 73.7, price: 4000, label: '92.1 x 73.7 cm' }],
   },
 
@@ -189,10 +189,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "J. Paul Getty Museum Los Angeles USA",
     sku: "AM-FA-004",
-    basePrice: 4700,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/irises.webp",
-    options: [{ id: 'opt1', width: 71, height: 93, price: 4700, label: '71 x 93 cm' }],
+    options: [{ id: 'opt1', width: 71, height: 93, price: 2514, label: '71 x 93 cm' }],
   },
 
   {
@@ -266,13 +266,13 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     originalSize: "81 x 65.5 cm",
     artistLife: "1853-1890",
     sku: "AM-FA-009",
-    basePrice: 4000,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/the cafe terrace on the place du forum aries.webp",
     options: [
-      { id: 'opt1', width: 81, height: 65.5, price: 4000, label: '81 x 65.5 cm' },
-      { id: 'opt2', width: 162, height: 131, price: 8000, label: '162 x 131 cm' },
-      { id: 'opt3', width: 243, height: 196.5, price: 12000, label: '243 x 196.5 cm' }
+      { id: 'opt1', width: 81, height: 65.5, price: 2514, label: '81 x 65.5 cm' },
+      { id: 'opt2', width: 162, height: 131, price: 2514, label: '162 x 131 cm' },
+      { id: 'opt3', width: 243, height: 196.5, price: 2514, label: '243 x 196.5 cm' }
     ],
   },
 
@@ -312,10 +312,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Van Gogh Museum Amsterdam Netherlands",
     sku: "AM-FA-012",
-    basePrice: 4150,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/blossoming almod tree.webp",
-    options: [{ id: 'opt1', width: 73.5, height: 92, price: 4150, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 73.5, height: 92, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -374,12 +374,12 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     originalSize: "161.7 x 129.8 cm",
     artistLife: "1606-1669",
     sku: "AM-FA-016",
-    basePrice: 19231,
+    basePrice: 9614,
     currency: "AED",
     image: "/image/famous-art/storm on the sea of galilee.webp",
     options: [
-      { id: 'opt1', width: 161.7, height: 129.8, price: 19231, label: '161.7 x 129.8 cm' },
-      { id: 'opt2', width: 80.5, height: 64.9, price: 6772, label: '80.5 x 64.9 cm' }
+      { id: 'opt1', width: 161.7, height: 129.8, price: 9614, label: '161.7 x 129.8 cm' },
+      { id: 'opt2', width: 80.5, height: 64.9, price: 9614, label: '80.5 x 64.9 cm' }
     ],
   },
 
@@ -518,12 +518,12 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     originalSize: "92 x 73.5 cm",
     artistLife: "1853-1890",
     sku: "AM-FA-025",
-    basePrice: 3170,
+    basePrice: 2985,
     currency: "AED",
     image: "/image/famous-art/vase with irises against a yellow background.webp",
     options: [
-      { id: 'opt1', width: 92, height: 73.5, price: 3170, label: '92 x 73.5 cm' },
-      { id: 'opt2', width: 184, height: 147, price: 6340, label: '184 x 147 cm' }
+      { id: 'opt1', width: 92, height: 73.5, price: 2985, label: '92 x 73.5 cm' },
+      { id: 'opt2', width: 184, height: 147, price: 2985, label: '184 x 147 cm' }
     ],
   },
 
@@ -535,10 +535,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Metropolitan Museum of Art New York USA",
     sku: "AM-FA-026",
-    basePrice: 3200,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/wheat field with cypresses.webp",
-    options: [{ id: 'opt1', width: 73, height: 93.4, price: 3200, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 73, height: 93.4, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -564,13 +564,13 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     originalSize: "50 x 65 cm",
     artistLife: "1840-1926",
     sku: "AM-FA-028",
-    basePrice: 2200,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/impression sunrise (soliel levante).webp",
     options: [
-      { id: 'opt1', width: 50, height: 65, price: 2200, label: '50 x 65 cm' },
-      { id: 'opt2', width: 100, height: 130, price: 4400, label: '100 x 130 cm' },
-      { id: 'opt3', width: 200, height: 260, price: 8800, label: '200 x 260 cm' }
+      { id: 'opt1', width: 50, height: 65, price: 2441, label: '50 x 65 cm' },
+      { id: 'opt2', width: 100, height: 130, price: 2441, label: '100 x 130 cm' },
+      { id: 'opt3', width: 200, height: 260, price: 2441, label: '200 x 260 cm' }
     ],
   },
 
@@ -660,13 +660,13 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     originalSize: "57.5 x 74 cm",
     artistLife: "1853-1890",
     sku: "AM-FA-034",
-    basePrice: 2500,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/van gogh's bedroom at aries.webp",
     options: [
-      { id: 'opt1', width: 57.5, height: 74, price: 2500, label: '57.5 x 74 cm' },
-      { id: 'opt2', width: 115, height: 148, price: 5000, label: '115 x 148 cm' },
-      { id: 'opt3', width: 230, height: 296, price: 10000, label: '230 x 296 cm' }
+      { id: 'opt1', width: 57.5, height: 74, price: 2514, label: '57.5 x 74 cm' },
+      { id: 'opt2', width: 115, height: 148, price: 2514, label: '115 x 148 cm' },
+      { id: 'opt3', width: 230, height: 296, price: 2514, label: '230 x 296 cm' }
     ],
   },
 
@@ -678,12 +678,12 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Tate Modern London UK",
     sku: "AM-FA-035",
-    basePrice: 1672,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/shoes.webp",
     options: [
-      { id: 'opt1', width: 32.7, height: 40.6, price: 1672, label: '32.7 x 40.6 cm' },
-      { id: 'opt2', width: 98.1, height: 121.8, price: 5016, label: '98.1 x 121.8 cm' }
+      { id: 'opt1', width: 32.7, height: 40.6, price: 2514, label: '32.7 x 40.6 cm' },
+      { id: 'opt2', width: 98.1, height: 121.8, price: 2514, label: '98.1 x 121.8 cm' }
     ],
   },
 
@@ -695,12 +695,12 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Boston Museum of Fine Arts Massachusetts USA",
     sku: "AM-FA-036",
-    basePrice: 2780,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/postman joseph roulin.webp",
     options: [
-      { id: 'opt1', width: 81.3, height: 65.4, price: 2780, label: '81.3 x 65.4 cm' },
-      { id: 'opt2', width: 162.6, height: 130.8, price: 5560, label: '162.6 x 130.8 cm' }
+      { id: 'opt1', width: 81.3, height: 65.4, price: 2514, label: '81.3 x 65.4 cm' },
+      { id: 'opt2', width: 162.6, height: 130.8, price: 2514, label: '162.6 x 130.8 cm' }
     ],
   },
 
@@ -712,10 +712,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Metropolitan Museum of Art New York USA",
     sku: "AM-FA-037",
-    basePrice: 3525,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/vase of roses.webp",
-    options: [{ id: 'opt1', width: 93, height: 74, price: 3525, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 93, height: 74, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -754,10 +754,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1840-1926",
     location: "Art Institute Of Chicago USA",
     sku: "AM-FA-040",
-    basePrice: 4800,
+    basePrice: 4799,
     currency: "AED",
     image: "/image/famous-art/the japanese bridge pond with water lilies.webp",
-    options: [{ id: 'opt1', width: 89.5, height: 92.5, price: 4800, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 89.5, height: 92.5, price: 4799, label: 'Original Size' }],
   },
 
   {
@@ -852,10 +852,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1869-1954",
     location: "National Gallery of Art Washington USA",
     sku: "AM-FA-047",
-    basePrice: 2150,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/open window colloure.webp",
-    options: [{ id: 'opt1', width: 55.2, height: 45, price: 2150, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 55.2, height: 45, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -880,10 +880,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1881-1973",
     location: "Art Gallery Of Ontario Canada",
     sku: "AM-FA-049",
-    basePrice: 4400,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/crouching woman (jacqueline).webp",
-    options: [{ id: 'opt1', width: 146, height: 114, price: 4400, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 146, height: 114, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -936,10 +936,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1881-1973",
     location: "Museo Nacional Centro De Arte Reina Sofia Madrid Spain",
     sku: "AM-FA-053",
-    basePrice: 2250,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/horse's head.webp",
-    options: [{ id: 'opt1', width: 65, height: 92, price: 2250, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 65, height: 92, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -1037,10 +1037,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Van Gogh Museum Amsterdam Netherlands",
     sku: "AM-FA-062",
-    basePrice: 3200,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/still life vase with fourteen sunflowers.webp",
-    options: [{ id: 'opt1', width: 92.1, height: 73, price: 3200, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 92.1, height: 73, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -1268,10 +1268,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Musee d'Orsay Paris France",
     sku: "AM-FA-080",
-    basePrice: 2641,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/portrait of doctor gachet.webp",
-    options: [{ id: 'opt1', width: 66, height: 57, price: 2641, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 66, height: 57, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -1282,10 +1282,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1834-1917",
     location: "Musee d'Orsay Paris France",
     sku: "AM-FA-081",
-    basePrice: 1790,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/dance opera.webp",
-    options: [{ id: 'opt1', width: 32, height: 46, price: 1790, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 32, height: 46, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -1324,10 +1324,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1839-1906",
     location: "Private Collection",
     sku: "AM-FA-085",
-    basePrice: 1315,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/still life with apples.webp",
-    options: [{ id: 'opt1', width: 35.2, height: 46.2, price: 1315, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 35.2, height: 46.2, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -1472,30 +1472,30 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
 
   {
     title: "St Paul",
-    artist: "El Greco",
-    year: "1610",
+    artist: "Pompeo Girolamo Batoni",
+    year: "1740/43",
     originalSize: "97 x 77 cm",
-    artistLife: "1541-1614",
+    artistLife: "1708-1787",
     location: "Private Collection",
     sku: "AM-FA-102",
-    basePrice: 4200,
+    basePrice: 10199,
     currency: "AED",
     image: "/image/famous-art/st paul.webp",
-    options: [{ id: 'opt1', width: 97, height: 77, price: 4200, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 97, height: 77, price: 10199, label: 'Original Size' }],
   },
 
   {
     title: "Self Portrait With Bandaged Ear",
     artist: "Vincent Van Gogh",
     year: "1889",
-    originalSize: "60 x 49 cm",
+    originalSize: "60.5 x 50 cm",
     artistLife: "1853-1890",
-    location: "Royal Botanic Gerdens Kew London UK",
+    location: "Courtauld Institute Of Art London UK",
     sku: "AM-FA-103",
-    basePrice: 2500,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/self portrait with bandaged ear.webp",
-    options: [{ id: 'opt1', width: 60, height: 49, price: 2500, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 60.5, height: 50, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -1537,10 +1537,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1599-1660",
     location: "Museo Del Prado Madrid Spain",
     sku: "AM-FA-106",
-    basePrice: 42500,
+    basePrice: 13409,
     currency: "AED",
     image: "/image/famous-art/las meninas.webp",
-    options: [{ id: 'opt1', width: 318, height: 276, price: 42500, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 318, height: 276, price: 13409, label: 'Original Size' }],
   },
 
   {
@@ -1551,10 +1551,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Private Collection",
     sku: "AM-FA-107",
-    basePrice: 2100,
+    basePrice: 2514,
     currency: "AED",
     image: "/image/famous-art/self portrait with bandaged ear and pipe.webp",
-    options: [{ id: 'opt1', width: 51, height: 45, price: 2100, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 51, height: 45, price: 2514, label: 'Original Size' }],
   },
 
   {
@@ -1579,10 +1579,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1632-1675",
     location: "Frick Collection New York USA",
     sku: "AM-FA-109",
-    basePrice: 3800,
+    basePrice: 10058,
     currency: "AED",
     image: "/image/famous-art/mistress and maid.webp",
-    options: [{ id: 'opt1', width: 90.2, height: 78.7, price: 3800, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 90.2, height: 78.7, price: 10058, label: 'Original Size' }],
   },
 
   {
@@ -1593,10 +1593,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1610-1696",
     location: "Los Angeles County Museum of Art California USA",
     sku: "AM-FA-110",
-    basePrice: 2400,
+    basePrice: 3346,
     currency: "AED",
     image: "/image/famous-art/still life with a plate of cherries.webp",
-    options: [{ id: 'opt1', width: 48, height: 65, price: 2400, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 48, height: 65, price: 3346, label: 'Original Size' }],
   },
 
   {
@@ -1649,10 +1649,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1834-1917",
     location: "Museo Nacional Thyssen-Bornemisza Madrid Spain",
     sku: "AM-FA-114",
-    basePrice: 1850,
+    basePrice: 3455,
     currency: "AED",
     image: "/image/famous-art/dancer in green.webp",
-    options: [{ id: 'opt1', width: 66, height: 36, price: 1850, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 66, height: 36, price: 3455, label: 'Original Size' }],
   },
 
   {
@@ -1705,10 +1705,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1632-1675",
     location: "Rijksmuseum Amsterdam Netherlands",
     sku: "AM-FA-118",
-    basePrice: 1900,
+    basePrice: 8216,
     currency: "AED",
     image: "/image/famous-art/the milkmaid the kitchen maid.webp",
-    options: [{ id: 'opt1', width: 45.5, height: 41, price: 1900, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 45.5, height: 41, price: 8216, label: 'Original Size' }],
   },
 
   {
@@ -1733,10 +1733,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1834-1917",
     location: "Philadelphia Museum of Art Pennsylvania USA",
     sku: "AM-FA-120",
-    basePrice: 2700,
+    basePrice: 2950,
     currency: "AED",
     image: "/image/famous-art/after the bath woman drying her neck.webp",
-    options: [{ id: 'opt1', width: 62.2, height: 65, price: 2700, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 62.2, height: 65, price: 2950, label: 'Original Size' }],
   },
 
   {

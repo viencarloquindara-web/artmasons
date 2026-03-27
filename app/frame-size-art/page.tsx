@@ -303,10 +303,10 @@ export default function FrameSizeArtPage() {
           <div className="grid md:grid-cols-3 gap-6 mb-16">
             {[
               { step: 1, title: "Order", desc: "Select your artwork and choose a standard or custom size online." },
-              { step: 2, title: "Creation", desc: "Your artwork is hand-painted by our academically trained artists. Production takes approximately 6 weeks, including proper drying time." },
-              { step: 3, title: "Delivery", desc: "Once complete, we ship your artwork directly to your framer of choice for a seamless transition. Estimated delivery time: 1 week." },
-              { step: 4, title: "Consult", desc: "Work with your framer to select materials that best complement your interior and artwork." },
-              { step: 5, title: "Preparation", desc: "Your framer professionally stretches and frames the canvas to museum standards." },
+              { step: 2, title: "Creation", desc: "Your artwork is hand-painted by our academically trained artists. Production takes approximately 7 weeks, including proper drying time." },
+              { step: 3, title: "Delivery", desc: "Once complete, we ship your artwork directly to our framer for a seamless transition. Estimated delivery time: 1 week." },
+              { step: 4, title: "Consult", desc: "If you prefer an alternative finish of frame just let us know" },
+              { step: 5, title: "Preparation", desc: "Our framer professionally stretches and frames the canvas to museum standards" },
               { step: 6, title: "Hang & Enjoy", desc: "Install your masterpiece and enjoy art created exclusively for your space." }
             ].map((item) => (
               <div key={item.step} className="p-6 rounded-lg bg-white shadow-sm border-2 border-[#800000]">
@@ -330,16 +330,9 @@ export default function FrameSizeArtPage() {
                   Professional Framing Service
                 </h3>
                 <p className="text-lg text-gray-700 mb-8 leading-relaxed">
-                 We connect you directly with leading professional framers for a seamless, trusted experience. Museum-standard craftsmanship, handled with care from start to finish.
+                 We provide leading professional framers for a seamless, trusted experience. Museum-standard craftsmanship, handled with care from start to finish.
                 </p>
 
-                <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                  <CheckCircle2 className="text-[#800000] flex-shrink-0" size={28} />
-                  <div>
-                    <p className="font-bold text-gray-900">Direct Payment</p>
-                    <p className="text-sm text-gray-600">Pay the framing studio directly for complete transparency and peace of mind.</p>
-                  </div>
-                </div>
               </div>
 
               <div className="bg-gray-100 relative min-h-[300px] md:min-h-full">

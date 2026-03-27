@@ -74,28 +74,52 @@ export default function TermsConditionsPage() {
                </section>
 
                <section>
-                  <h3 className="font-serif text-2xl font-bold mb-2 text-[#800000]">Return Rights</h3>
-                  <p>
-                     ART MASONS is committed to quality and your satisfaction. If you are not satisfied with your order, you may return it within 30 days of receipt for adjustments or corrections.
-                  </p>
-                  <div className="mt-4 mb-4">
-                     <strong>Please note:</strong>
-                     <ul className="list-disc pl-5 mt-2">
-                        <li>Returns are assessed at our discretion, and a valid reason must be provided.</li>
-                        <li>Contact us by email on <a href="mailto:info@artmasons.com" className="text-[#800000] hover:underline font-normal">info@artmasons.com</a> before returning the item to clarify the issue.</li>
-                        <li>Shipping costs are non-refundable.</li>
-                     </ul>
+                  <h3 className="font-serif text-2xl font-bold mb-2 text-[#800000]">Exchange Rights</h3>
+                  <div className="space-y-4">
+                     <div>
+                        <p className="font-bold mb-2">Exchange Policy</p>
+                        <p className="mb-2">ART MASONS is committed to exceptional quality and your satisfaction. As each artwork is custom hand-painted to order, we do not offer standard returns. However, we are pleased to offer exchanges or refinements in line with our Quality Assurance Policy.</p>
+                        <p>If you are not satisfied with your artwork, please contact us within 30 days of receipt to discuss the matter. <strong>Please Note:</strong></p>
+                        <ul className="list-disc pl-5 mt-2 space-y-1">
+                           <li>Exchanges are assessed at our discretion, and a valid reason must be provided.</li>
+                           <li>You must contact us at <a href="mailto:info@artmasons.com" className="text-[#800000] hover:underline font-normal">info@artmasons.com</a> before taking any action so we can review the issue and guide you through the appropriate process.</li>
+                           <li>Shipping costs are non-refundable.</li>
+                        </ul>
+                     </div>
+
+                     <div className="mt-6">
+                        <p className="font-bold mb-2 text-[#800000]">Damaged Items & Quality Concerns</p>
+                        <p className="mb-2">If your painting arrives damaged during transportation or if there is a quality concern:</p>
+                        <ol className="list-decimal pl-5 space-y-4">
+                           <li>
+                              Take clear digital photographs of:
+                              <ul className="list-disc pl-5 mt-2 space-y-1">
+                                 <li>The artwork</li>
+                                 <li>The damaged area (if applicable)</li>
+                                 <li>The shipping tube packaging</li>
+                              </ul>
+                           </li>
+                           <li>
+                              Email the images to <a href="mailto:info@artmasons.com" className="text-[#800000] hover:underline font-normal">info@artmasons.com</a> including:
+                              <ul className="list-disc pl-5 mt-2 space-y-1 text-sm">
+                                 <li>Your order number</li>
+                                 <li>The painting name</li>
+                                 <li>A brief description of the issue</li>
+                                 <li>The specific areas you would like us to address</li>
+                              </ul>
+                           </li>
+                        </ol>
+                     </div>
+
+                     <div className="mt-4">
+                        <p className="mb-2">Once reviewed, we will determine the appropriate resolution, which may include:</p>
+                        <ul className="list-disc pl-5 space-y-1">
+                           <li>A complimentary replacement</li>
+                           <li>Artistic refinements or improvements</li>
+                           <li>Account credit</li>
+                        </ul>
+                     </div>
                   </div>
-                  <p className="font-bold">Damaged Items:</p>
-                  <p>If your painting arrives damaged:</p>
-                  <ol className="list-decimal pl-5 mt-2 mb-4">
-                     <li>Take a digital photo of the painting and the shipping container.</li>
-                     <li>Email these images with your order number, painting name, and description of the issue to <a href="mailto:info@artmasons.com" className="text-[#800000] hover:underline font-normal">info@artmasons.com</a></li>
-                     <li>Indicate the areas you would like us to address.</li>
-                  </ol>
-                  <p>
-                     If you choose to return the painting, please pack it in the original postal tube. We strongly encourage shipping via a traceable method.
-                  </p>
                </section>
 
                <section>

@@ -14,11 +14,15 @@ export default function FrameSizeArtPage() {
   const [newKnown, setNewKnown] = useState<number | ''>('');
 
   const computedOtherDim = useMemo<number | ''>(() => {
-    if (typeof origW !== 'number' || typeof origH !== 'number') return '';
-    if (typeof newKnown !== 'number') return knownDim === 'width' ? origH : origW;
+    if (typeof origW !== 'number' || typeof origH !== 'number' || origW === 0 || origH === 0) return '';
+    if (typeof newKnown !== 'number') return '';
 
-    const delta = knownDim === 'width' ? newKnown - origW : newKnown - origH;
-    const other = knownDim === 'width' ? origH + delta : origW + delta;
+    // New Height = (Original Height ÷ Original Width) × New Width
+    // New Width = (Original Width ÷ Original Height) × New Height
+    const other = knownDim === 'width' 
+      ? (origH / origW) * newKnown 
+      : (origW / origH) * newKnown;
+      
     return Math.max(0, +other.toFixed(2));
   }, [origW, origH, knownDim, newKnown]);
 

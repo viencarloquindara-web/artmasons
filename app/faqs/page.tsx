@@ -99,7 +99,7 @@ export default function FAQsPage() {
               </p>
               <p>
                 On the detailed page of each painting, you will find the available size options along with their prices. If you prefer a custom size, we can recommend the most suitable dimensions, always proportional to the original to perfectly complement your space.
-              </p>We offer free standard shipping of 7 working days
+              </p>
             </div>
           </section>
 

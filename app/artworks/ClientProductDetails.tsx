@@ -22,6 +22,17 @@ import { useCurrency } from '../context/CurrencyContext';
 
 type ArtworkOption = NonNullable<Artwork['options']>[number];
 
+const FRAMER_RATE_PER_CM = 0; // Placeholder: Awaiting Frank's trade rate per linear cm
+const FRAMER_MARGIN = 1.30; // 30% margin
+const FRAMER_FLAT_FEE = 0; // Placeholder: Awaiting Frank's flat fee for transport/installation
+const FRAME_OPTIONS = [
+  "Unframed",
+  "Matte White",
+  "Matte Black",
+  "Metallic Champagne",
+  "Raw Oak"
+];
+
 type ConflictState = {
   existing: CartItem;
   newItem: CartItem;
@@ -47,7 +58,14 @@ export default function ClientProductDetails({
   );
   const [quantity, setQuantity] = useState(1);
   const [imageIsPortrait, setImageIsPortrait] = useState<boolean | null>(null);
+  const [selectedFrame, setSelectedFrame] = useState<string>("Unframed");
   const { formatPrice, currency } = useCurrency();
+
+  const framePrice = useMemo(() => {
+    if (selectedFrame === "Unframed") return 0;
+    const linearCm = (selectedOption.width + selectedOption.height) * 2;
+    return (linearCm * FRAMER_RATE_PER_CM * FRAMER_MARGIN) + FRAMER_FLAT_FEE;
+  }, [selectedFrame, selectedOption]);
 
   const optionIsPortrait = useMemo(() => selectedOption.width < selectedOption.height, [selectedOption.width, selectedOption.height]);
   const isPortrait = imageIsPortrait ?? optionIsPortrait;
@@ -105,23 +123,23 @@ export default function ClientProductDetails({
                 {artwork.artistLifespan ? ` (${artwork.artistLifespan})` : ''}
               </p>
               <p>
-                <span className="font-bold text-gray-900">Original Year:</span>{' '}
+                <span className="font-bold text-gray-900">Year:</span>{' '}
                 {artwork.year ?? 'Unknown'}
               </p>
               <p>
-                <span className="font-bold text-gray-900">Original Dimensions:</span>{' '}
+                <span className="font-bold text-gray-900">Size:</span>{' '}
                 {artwork.options?.[0] ? `${artwork.options[0].width} x ${artwork.options[0].height} cm` : (artwork.originalDimensions ?? (selectedOption ? `${selectedOption.width} x ${selectedOption.height} cm` : 'Varies'))}
               </p>
               {artwork.location && (
                 <p>
-                  <span className="font-bold text-gray-900">Art Location:</span>{' '}
+                  <span className="font-bold text-gray-900">Museum:</span>{' '}
                   {artwork.location}
                 </p>
               )}
               {artwork.hammerPrice && (
                 <div className="mt-3 pt-3 border-t border-[#800000]/20 bg-gradient-to-r from-[#800000]/10 to-[#800000]/20 -mx-4 md:-mx-5 px-4 md:px-5 py-3">
                   <p className="flex items-center gap-2 mb-1">
-                    <span className="font-bold text-[#800000] uppercase text-xs tracking-wide">Original Art Valuation</span>
+                    <span className="font-bold text-[#800000] uppercase text-xs tracking-wide">Est Valuation</span>
                   </p>
                   <p className="text-2xl font-bold text-[#800000] font-serif">{artwork.hammerPrice}</p>
                 </div>
@@ -248,12 +266,55 @@ export default function ClientProductDetails({
           </div>
 
           {/* Custom Size Note */}
-          <div className="mt-3 flex items-start gap-2 text-sm md:text-sm text-gray-600 font-serif border border-gray-200 p-2.5 md:p-3 bg-gray-50">
+          <div className="mt-3 flex items-start gap-2 text-sm md:text-sm text-gray-600 font-serif border border-gray-200 p-2.5 md:p-3 bg-gray-50 mb-6">
             <Info size={12} className="flex-shrink-0 mt-0.5" />
             <p>
               Need a custom size? <a href="mailto:info@artmasons.com" className="text-[#800000] hover:underline font-normal cursor-pointer">Contact us</a> for personalized dimensions.
             </p>
           </div>
+        </div>
+
+        {/* Frame Selection */}
+        <div className="mb-6">
+          <h3 className="font-serif text-lg md:text-xl font-bold text-gray-900 mb-3 uppercase">Select Frame Option</h3>
+          <div className="relative">
+            <select
+              value={selectedFrame}
+              onChange={(e) => setSelectedFrame(e.target.value)}
+              className="w-full p-3 md:p-4 border border-gray-300 font-serif text-base md:text-lg text-gray-900 focus:outline-none focus:border-[#800000] appearance-none bg-white cursor-pointer"
+            >
+              {FRAME_OPTIONS.map(opt => {
+                const isSelected = selectedFrame === opt;
+                // Pre-calculate what this option's price would be for the dropdown display
+                let displayPriceText = "";
+                if (opt !== "Unframed") {
+                  const linearCm = (selectedOption.width + selectedOption.height) * 2;
+                  const optPrice = (linearCm * FRAMER_RATE_PER_CM * FRAMER_MARGIN) + FRAMER_FLAT_FEE;
+                  if (optPrice > 0) {
+                    displayPriceText = ` (+${formatPrice(optPrice)})`;
+                  }
+                }
+                return (
+                  <option key={opt} value={opt}>
+                    {opt}{displayPriceText}
+                  </option>
+                );
+              })}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+              <svg className="h-4 w-4 fill-current" viewBox="0 0 20 20">
+                <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+              </svg>
+            </div>
+          </div>
+          {selectedFrame !== "Unframed" && (
+            <div className="mt-3 p-3 bg-gray-50 border border-gray-200">
+              <p className="text-sm md:text-base text-gray-700 font-serif italic flex items-start gap-2">
+                <Info size={16} className="text-[#800000] flex-shrink-0 mt-0.5" />
+                <span>Frame price includes <span className="font-bold">stretching, framing, delivery and installation</span>.</span>
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Quantity Selector */}
@@ -292,27 +353,29 @@ export default function ClientProductDetails({
                 return parts[0] === baseId;
               });
 
-              const itemId = `${slug}-${selectedOption.id}`;
+              const itemId = `${slug}-${selectedOption.id}-${selectedFrame.replace(/\s+/g, '-')}`;
               const newItem = {
                 id: itemId,
                 title: artwork.name,
                 artist: artwork.artist,
                 image: artwork.image,
                 option: selectedOption,
+                frameOption: selectedFrame,
+                framePrice: framePrice,
                 size: `${selectedOption.width} x ${selectedOption.height} cm`,
                 dimensions: `${selectedOption.width} x ${selectedOption.height} cm`,
                 price: selectedOption.price,
                 quantity,
               };
 
-              // If a product with same base id exists but different option, prompt user
-              if (existing && existing.option && existing.option.id !== selectedOption.id) {
-                setConflictItem({ existing, newItem });
+              // If a product with same base id exists but different option/frame, prompt user
+              if (existing && (existing.option?.id !== selectedOption.id || existing.frameOption !== selectedFrame)) {
+                setConflictItem({ existing, newItem: newItem as CartItem });
                 setShowConflictModal(true);
                 return;
               }
 
-              addItem(newItem);
+              addItem(newItem as CartItem);
               addToast(`${artwork.name} added to cart`, 'success');
             }}
             className="w-full bg-[#800000] hover:bg-[#600000] text-white font-serif font-bold text-base md:text-lg py-3 md:py-3.5 px-4 transition-colors flex items-center justify-center gap-2 shadow-md uppercase tracking-wide cursor-pointer"
@@ -321,7 +384,7 @@ export default function ClientProductDetails({
             <span className="inline-flex items-end">
               Add to Cart -
               &nbsp;
-              {formatPrice(selectedOption.price)}
+              {formatPrice(selectedOption.price + framePrice)}
             </span>
           </button>
 

@@ -16,6 +16,8 @@ export type CartItem = {
   artist?: string;
   image?: string;
   option?: CartOption;
+  frameOption?: string;
+  framePrice?: number;
   size?: string;
   dimensions?: string;
   price: number;
@@ -57,9 +59,6 @@ function writeToStorage(items: CartItem[]) {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  // Start with an empty array on both server and initial client render to avoid
-  // hydration mismatches. Load persisted cart from localStorage only after
-  // the component mounts on the client.
   const [items, setItems] = useState<CartItem[]>([]);
 
   useEffect(() => {
@@ -71,36 +70,39 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // Persist whenever items change (client-side only)
     writeToStorage(items);
   }, [items]);
 
   const addItem = useCallback((item: CartItem, opts?: { merge?: 'auto' | 'separate' | 'replace' }) => {
     setItems((prev) => {
-      // find an existing entry for same product id
+      // Find an existing entry for same product id
       const idx = prev.findIndex((p) => p.id === item.id);
       const existing = idx >= 0 ? prev[idx] : null;
 
-      // If explicit separate requested, always add new entry
       if (opts && opts.merge === 'separate') return [...prev, item];
 
-      // If explicit replace: replace option on existing item and sum quantities
       if (existing && opts && opts.merge === 'replace') {
         const copy = [...prev];
-        copy[idx] = { ...copy[idx], option: item.option, quantity: copy[idx].quantity + item.quantity, price: item.price };
+        copy[idx] = { 
+          ...copy[idx], 
+          option: item.option, 
+          frameOption: item.frameOption, 
+          framePrice: item.framePrice, 
+          quantity: copy[idx].quantity + item.quantity, 
+          price: item.price 
+        };
         return copy;
       }
 
-      // Default (auto): prefer matching by option id (merge quantities), otherwise add as separate
       if (existing) {
         const pOpt = existing.option;
         const iOpt = item.option;
-        if (pOpt && iOpt && pOpt.id === iOpt.id) {
+        // Merge if option ID and frameOption match exactly
+        if (pOpt && iOpt && pOpt.id === iOpt.id && existing.frameOption === item.frameOption) {
           const copy = [...prev];
           copy[idx] = { ...copy[idx], quantity: copy[idx].quantity + item.quantity };
           return copy;
         }
-        // no matching option id -> add separate line by default
         return [...prev, item];
       }
 
@@ -116,7 +118,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => setItems([]), []);
 
-  const subtotal = useMemo(() => items.reduce((s, it) => s + it.price * it.quantity, 0), [items]);
+  const subtotal = useMemo(() => items.reduce((s, it) => s + (it.price + (it.framePrice || 0)) * it.quantity, 0), [items]);
   const count = useMemo(() => items.reduce((s, it) => s + it.quantity, 0), [items]);
 
   const value = useMemo(

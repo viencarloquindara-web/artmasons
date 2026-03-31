@@ -10,7 +10,7 @@ import { useCurrency } from '../context/CurrencyContext';
 
 
 const SHIPPING_COST = 0; // Free shipping
-const TAX_RATE = 0.05; // 5% tax for AED
+const TAX_RATE = 0.10; // 10% GST
 
 export default function CartPage() {
   const { items: cartItems, updateQuantity, removeItem, subtotal } = useCart();
@@ -25,7 +25,7 @@ export default function CartPage() {
   };
 
   const discount = promoApplied ? subtotal * 0.1 : 0;
-  const tax = currency === 'AED' ? (subtotal - discount) * TAX_RATE : 0;
+  const tax = (subtotal - discount) * TAX_RATE;
   const total = subtotal - discount + tax + SHIPPING_COST;
 
   return (
@@ -115,6 +115,12 @@ export default function CartPage() {
                         <p className="font-serif text-sm text-gray-700">
                           <span className="font-semibold">Dimensions:</span> {item.dimensions}
                         </p>
+                        {item.frameOption && item.frameOption !== 'Unframed' && (
+                          <p className="font-serif text-sm text-gray-700">
+                            <span className="font-semibold">Frame:</span> {item.frameOption}
+                            {item.framePrice ? ` (+${formatPrice(item.framePrice)})` : ''}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -143,11 +149,11 @@ export default function CartPage() {
                         {/* Price */}
                         <div className="text-right">
                           <p className="font-serif text-2xl font-bold text-[#800000] tabular-nums">
-                            {formatPrice(item.price * item.quantity)}
+                            {formatPrice((item.price + (item.framePrice || 0)) * item.quantity)}
                           </p>
                           {item.quantity > 1 && (
                             <p className="font-serif text-sm text-gray-500 tabular-nums">
-                              {formatPrice(item.price)} each
+                              {formatPrice(item.price + (item.framePrice || 0))} each
                             </p>
                           )}
                         </div>
@@ -224,12 +230,10 @@ export default function CartPage() {
                       <span className="font-semibold text-green-600">FREE</span>
                     </div>
 
-                    {currency === 'AED' && (
-                      <div className="flex justify-between items-baseline font-serif">
-                        <span className="text-gray-700">Tax (5%):</span>
-                        <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
-                      </div>
-                    )}
+                    <div className="flex justify-between items-baseline font-serif">
+                      <span className="text-gray-700">Tax (10% GST):</span>
+                      <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
+                    </div>
                   </div>
 
                   <div className="flex justify-between items-baseline font-serif text-xl font-bold mb-6">

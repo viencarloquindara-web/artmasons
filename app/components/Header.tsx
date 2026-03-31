@@ -12,6 +12,15 @@ import { useCurrency, Currency } from "../context/CurrencyContext";
 
 const THEME_RED = "#800000";
 
+const FLAG_MAP: Record<Currency, string> = {
+  AED: 'ae',
+  AUD: 'au',
+  GBP: 'gb',
+  EUR: 'eu',
+  USD: 'us'
+};
+
+
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -89,26 +98,15 @@ export default function Header() {
 
   return (
     <header className="relative z-50 bg-white pt-3 pb-3 md:pt-6 md:pb-4 shadow-sm border-b border-gray-100">
-      <div className="w-full px-4 flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-12">
-        <Link href="/" className="flex-shrink-0 flex items-center gap-3 md:gap-4 cursor-pointer pb-2">
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-40 md:h-40">
+      <div className="w-full px-4 flex flex-col md:flex-row items-center gap-4 md:gap-8 lg:gap-12">
+        <Link href="/" className="flex-shrink-0 flex items-center justify-center cursor-pointer pb-2">
+          <div className="relative w-80 h-24 sm:w-[500px] sm:h-32 md:w-[500px] md:h-[140px] lg:w-[270px] lg:h-[180px]">
             <Image
-              src="/asset/logo-1.png"
+              src="/artmasons_logo.webp"
               alt="Art Masons Logo"
               fill
-              sizes="(max-width: 640px) 80px, (max-width: 768px) 96px, 160px"
-              className="object-contain"
-              priority
-              quality={90}
-            />
-          </div>
-          <div className="relative w-10 h-10 sm:w-12 sm:h-12 md:w-20 md:h-20 border-l border-gray-200 pl-3 md:pl-4">
-            <Image
-              src="/image/icons/logo_1.webp"
-              alt="Art Masons Seal"
-              fill
-              sizes="(max-width: 640px) 40px, (max-width: 768px) 48px, 80px"
-              className="object-contain"
+              sizes="(max-width: 1000px) 224px, (max-width: 200px) 288px, 380px"
+              className="object-contain object-center"
               priority
               quality={90}
             />
@@ -116,8 +114,37 @@ export default function Header() {
         </Link>
 
         <div className="flex-1 flex flex-col w-full justify-end">
-          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6 relative w-full">
+          <div className="flex flex-col md:flex-row items-end gap-4 md:gap-6 relative w-full">
             <div className="flex-1 w-full relative z-20">
+              <div className="flex items-center justify-center gap-4 md:gap-8 w-full mb-3 md:mb-5">
+                <div className="relative w-24 h-8 sm:w-32 sm:h-10 md:w-48 md:h-12">
+                  <Image
+                    src="/asset/by modern horizontal logo TM (2).png"
+                    alt="Modern Logo"
+                    fill
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+                <div className="relative w-32 h-12 sm:w-48 sm:h-16 md:w-64 md:h-20">
+                  <Image
+                    src="/asset/black logo (1).png"
+                    alt="Art Masons Center Logo"
+                    fill
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+                <div className="relative w-24 h-8 sm:w-32 sm:h-10 md:w-48 md:h-12">
+                  <Image
+                    src="/asset/logos-03_B&W (1) (1).png"
+                    alt="Logos B&W"
+                    fill
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+              </div>
               <form onSubmit={handleSearch}>
                 <div
                   className={`flex items-center border rounded-sm overflow-hidden bg-white w-full`}
@@ -143,13 +170,15 @@ export default function Header() {
 
             <div className="flex-shrink-0 flex items-center gap-6 self-center h-full pb-1">
               <div
-                className="w-8 h-8 rounded-full bg-gray-100 relative overflow-hidden shadow-sm border border-gray-200"
-                title="UAE"
+                className="w-8 h-8 rounded-full bg-gray-100 relative overflow-hidden shadow-sm border border-gray-200 flex items-center justify-center"
+                title={currency === 'AED' ? 'UAE' : currency}
               >
-                <div className="absolute inset-y-0 left-0 w-1/4 bg-red-600"></div>
-                <div className="absolute top-0 right-0 w-3/4 h-1/3 bg-green-600"></div>
-                <div className="absolute bottom-0 right-0 w-3/4 h-1/3 bg-black"></div>
-                <div className="absolute top-1/3 right-0 w-3/4 h-1/3 bg-white"></div>
+                <img
+                  src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[currency]}.svg`}
+                  alt={`${currency} flag`}
+                  className="w-full h-full block"
+                  loading="lazy"
+                />
               </div>
 
               {/* Currency Selector */}
@@ -159,7 +188,14 @@ export default function Header() {
                   className="flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gray-300 hover:border-[#800000] transition-colors bg-white cursor-pointer"
                   aria-label="Select currency"
                 >
-                  <Globe size={16} className="text-gray-600" />
+                  <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-200">
+                    <img
+                      src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[currency]}.svg`}
+                      alt={currency}
+                      className="w-full h-full block"
+                      loading="lazy"
+                    />
+                  </div>
                   <span className="font-serif text-sm font-medium text-black">{currency}</span>
                   <ChevronDown size={14} className="text-gray-600" />
                 </button>
@@ -176,10 +212,18 @@ export default function Header() {
                         <button
                           key={curr}
                           onClick={() => handleCurrencyChange(curr)}
-                          className={`w-full px-4 py-2 text-left font-serif text-sm hover:bg-gray-50 transition-colors cursor-pointer ${curr === currency ? 'bg-[#800000] text-white hover:bg-[#600000]' : 'text-black'
+                          className={`w-full px-4 py-2 flex items-center gap-3 text-left font-serif text-sm hover:bg-gray-50 transition-colors cursor-pointer ${curr === currency ? 'bg-[#800000] text-white hover:bg-[#600000]' : 'text-black'
                             }`}
                         >
-                          {curr}
+                          <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
+                            <img
+                              src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[curr]}.svg`}
+                              alt={curr}
+                              className="w-full h-full block"
+                              loading="lazy"
+                            />
+                          </div>
+                          <span>{curr}</span>
                         </button>
                       ))}
                     </motion.div>
@@ -230,15 +274,9 @@ export default function Header() {
                   className="fixed inset-0 z-[9999] bg-white p-6 overflow-auto md:hidden"
                 >
                   <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                      <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative w-16 h-16 block">
-                        <Image src="/asset/logo-1.png" alt="Art Masons" fill className="object-contain" />
-                      </Link>
-                      <div className="h-10 w-[1px] bg-gray-200"></div>
-                      <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative w-8 h-8 block">
-                        <Image src="/image/icons/logo_1.webp" alt="Art Masons Seal" fill className="object-contain" />
-                      </Link>
-                    </div>
+                    <Link href="/" onClick={() => setMobileMenuOpen(false)} className="relative w-48 h-14 block">
+                      <Image src="/artmasons_logo.webp" alt="Art Masons" fill className="object-contain object-center" />
+                    </Link>
                     <button aria-label="Close menu" onClick={() => setMobileMenuOpen(false)} className="p-2 text-black cursor-pointer">
                       <X color="black" />
                     </button>

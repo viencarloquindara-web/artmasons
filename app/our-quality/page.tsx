@@ -41,15 +41,20 @@ export default function OurQualityPage() {
             <h2 className="font-serif text-3xl font-bold mt-6 text-[#800000] text-center">Hand-Painted. Curated. Enduring</h2>
           </div>
 
-          {/* Hero Banner - Portrait Video */}
-          <div className="relative w-full max-w-sm mx-auto rounded-lg overflow-hidden shadow-2xl border-4 border-white aspect-[9/16]">
-            <iframe
-              src="https://www.youtube.com/embed/d0XnPEt2TLA"
-              title="Art Masons Quality"
-              className="absolute top-0 left-0 w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+          {/* Hero Banner - Portrait Video & Dedication */}
+          <div className="flex flex-col items-center w-full">
+            <div className="relative w-full max-w-sm rounded-lg overflow-hidden shadow-2xl border-4 border-white aspect-[9/16]">
+              <iframe
+                src="https://www.youtube.com/embed/d0XnPEt2TLA"
+                title="Art Masons Quality"
+                className="absolute top-0 left-0 w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <p className="mt-6 font-serif italic text-gray-700 text-center max-w-sm px-4 md:px-0 text-lg leading-relaxed">
+              “In loving memory of my father, whose love remains my guiding light.”
+            </p>
           </div>
         </div>
 

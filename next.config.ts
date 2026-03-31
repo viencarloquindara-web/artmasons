@@ -22,10 +22,22 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60,
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    contentSecurityPolicy: "default-src 'self' https://flagcdn.com https://cdn.jsdelivr.net; img-src * data:; script-src 'none'; sandbox;",
     qualities: [75, 85, 90],
     // Set unoptimized to false to enable Next.js image optimization with WebP/AVIF
     unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'flagcdn.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.jsdelivr.net',
+        pathname: '/**',
+      },
+    ],
   },
   // Security headers
   async headers() {

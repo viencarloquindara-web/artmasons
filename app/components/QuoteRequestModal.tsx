@@ -313,9 +313,11 @@ export default function QuoteRequestModal({
                                                         className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg font-serif focus:outline-none focus:border-[#800000] focus:ring-1 focus:ring-[#800000] cursor-pointer appearance-none transition-all hover:border-gray-300"
                                                     >
                                                         {/* <option value="">Select frame option...</option> */}
-                                                        <option value="Unframed">Unframed (Canvas Only)</option>
-                                                        <option value="Simple Frame">Simple Museum Frame</option>
-                                                        <option value="Premium Frame">Premium Gold/Wood Frame</option>
+                                                        <option value="Unframed">Unframed</option>
+                                                        <option value="Matte White">Matte White</option>
+                                                        <option value="Matte Black">Matte Black</option>
+                                                        <option value="Metallic Champagne">Metallic Champagne</option>
+                                                        <option value="Raw Oak">Raw Oak</option>
                                                     </select>
                                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
                                                         <svg className="h-4 w-4 fill-current" viewBox="0 0 20 20">

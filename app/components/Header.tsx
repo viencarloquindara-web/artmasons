@@ -168,7 +168,7 @@ export default function Header() {
               </form>
             </div>
 
-            <div className="flex-shrink-0 flex items-center gap-6 self-center h-full pb-1">
+            <div className="flex-shrink-0 flex items-center gap-4 sm:gap-6 self-center h-full pb-1">
               <div
                 className="w-8 h-8 rounded-full bg-gray-100 relative overflow-hidden shadow-sm border border-gray-200 flex items-center justify-center"
                 title={currency === 'AED' ? 'UAE' : currency}
@@ -182,7 +182,7 @@ export default function Header() {
               </div>
 
               {/* Currency Selector */}
-              <div className="relative hidden md:block">
+              <div className="relative">
                 <button
                   onClick={() => setCurrencyMenuOpen(!currencyMenuOpen)}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gray-300 hover:border-[#800000] transition-colors bg-white cursor-pointer"
@@ -280,6 +280,30 @@ export default function Header() {
                     <button aria-label="Close menu" onClick={() => setMobileMenuOpen(false)} className="p-2 text-black cursor-pointer">
                       <X color="black" />
                     </button>
+                  </div>
+
+                  <div className="mb-8 p-4 bg-gray-50 rounded-sm">
+                    <p className="text-xs uppercase tracking-widest text-gray-400 mb-3 font-serif">Change Currency</p>
+                    <div className="flex flex-wrap gap-2">
+                      {currencies.map((curr) => (
+                        <button
+                          key={curr}
+                          onClick={() => handleCurrencyChange(curr)}
+                          className={`px-4 py-2 flex items-center gap-2 rounded-sm border transition-all cursor-pointer font-serif text-sm ${curr === currency ? 'bg-[#800000] text-white border-[#800000] shadow-sm' : 'bg-white text-black border-gray-200 hover:border-[#800000]'
+                            }`}
+                        >
+                          <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-100 flex-shrink-0">
+                            <img
+                              src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[curr]}.svg`}
+                              alt={curr}
+                              className="w-full h-full block"
+                              loading="lazy"
+                            />
+                          </div>
+                          <span>{curr}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <nav>

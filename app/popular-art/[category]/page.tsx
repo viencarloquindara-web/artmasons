@@ -200,7 +200,7 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
 
                       {/* Product Buttons */}
                       <div className="grid grid-cols-2 gap-2.5 mb-4">
-                        <button className="bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
+                        <Link href={`/artworks/${getArtworkSlug(art)}?from=popular-art&category=${slug}`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
                           <div className="font-serif text-xs text-gray-600 mb-1">
                             {pricing.label}
                           </div>
@@ -209,7 +209,7 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
                               ? formatPrice(pricing.price)
                               : 'Price on request'}
                           </div>
-                        </button>
+                        </Link>
                         <button
                           onClick={() => {
                             setSelectedArtwork({ title: art.name, artist: art.artist });

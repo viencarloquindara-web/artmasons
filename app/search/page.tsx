@@ -203,12 +203,12 @@ export default function SearchPage() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5 mb-4">
-                        <div className="bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center group-hover:border-[#800000] group-hover:bg-gray-50 transition-all">
+                        <Link href={`/artworks/${artwork.slug}`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center group-hover:border-[#800000] group-hover:bg-gray-50 transition-all">
                           <div className="font-serif text-xs text-gray-600 mb-1">{priceLabel}</div>
                           <div className="font-bold text-[#800000] text-sm">
                             {currency} {minPrice.toLocaleString()}
                           </div>
-                        </div>
+                        </Link>
                         <button
                           onClick={() => {
                             setSelectedArtwork({ title: artwork.name, artist: artwork.artist });

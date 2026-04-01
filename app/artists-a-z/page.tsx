@@ -9,6 +9,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import { ARTWORKS, generateSlug, getArtworkSlug } from '../../data/artworks';
 import { ARTIST_RECOMMENDED_IMAGES } from '../../data/artistRecommendedImages';
 import { useCurrency } from '../context/CurrencyContext';
+import QuoteRequestModal from '../components/QuoteRequestModal';
 
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -43,6 +44,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
 
 
   const [urlParams, setUrlParams] = useState<{ view?: string } | null>(null);
+  const [quoteArtwork, setQuoteArtwork] = useState<{title: string; artist: string} | null>(null);
 
   useEffect(() => {
     // Get URL parameters
@@ -371,13 +373,16 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5 mb-4">
-                        <button className="bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
+                        <Link href={`/artworks/${getArtworkSlug(artwork)}`} onClick={savePageState} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
                           <div className="font-serif text-xs text-gray-600 mb-1">Original Size</div>
                           <div className="font-serif text-base font-bold text-[#800000]">
                             {artwork.price ? formatPrice(artwork.price) : 'Price on request'}
                           </div>
-                        </button>
-                        <button className="bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
+                        </Link>
+                        <button 
+                          onClick={(e) => { e.preventDefault(); setQuoteArtwork({title: artwork.name, artist: artwork.artist}); }}
+                          className="bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer"
+                        >
                           <div className="font-serif text-xs text-gray-600 mb-1">Custom Size</div>
                           <div className="font-serif text-base font-bold text-[#800000]">Request quote</div>
                         </button>
@@ -608,6 +613,13 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
         )}
 
       </div>
+
+      <QuoteRequestModal
+        open={!!quoteArtwork}
+        onClose={() => setQuoteArtwork(null)}
+        artworkTitle={quoteArtwork?.title}
+        artworkArtist={quoteArtwork?.artist}
+      />
     </main >
   );
 }

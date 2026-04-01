@@ -26,11 +26,11 @@ const FRAMER_RATE_PER_CM = 0; // Placeholder: Awaiting Frank's trade rate per li
 const FRAMER_MARGIN = 1.30; // 30% margin
 const FRAMER_FLAT_FEE = 0; // Placeholder: Awaiting Frank's flat fee for transport/installation
 const FRAME_OPTIONS = [
-  "Unframed",
-  "Matte White",
   "Matte Black",
+  "Matte White",
   "Metallic Champagne",
-  "Raw Oak"
+  "Raw Oak",
+  "Unframed"
 ];
 
 type ConflictState = {
@@ -58,7 +58,7 @@ export default function ClientProductDetails({
   );
   const [quantity, setQuantity] = useState(1);
   const [imageIsPortrait, setImageIsPortrait] = useState<boolean | null>(null);
-  const [selectedFrame, setSelectedFrame] = useState<string>("Unframed");
+  const [selectedFrame, setSelectedFrame] = useState<string>("Matte Black");
   const { formatPrice, currency } = useCurrency();
 
   const framePrice = useMemo(() => {

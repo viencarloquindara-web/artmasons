@@ -108,7 +108,7 @@ const HAMMER_PRICE_BY_TITLE: Record<string, string> = {
   "The Ballerina Ulla Poulsen In The Ballet Chopinana": "$2M - $4M",
   "Death Of Marat": "$400M - $500M",
   "The Egg Dance": "$25M - $40M",
-  "St Paul": "$5M - $10M",
+  "St Paul": "$1.65M",
   "Self Portrait With Bandaged Ear": "$250M - $350M",
   "The Sleeping Gypsy": "$100M - $150M",
   "American Gothic": "$150M - $200M",
@@ -565,13 +565,13 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     originalSize: "50 x 65 cm",
     artistLife: "1840-1926",
     sku: "AM-FA-028",
-    basePrice: 2200,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/impression sunrise (soliel levante).webp",
     options: [
-      { id: 'opt1', width: 50, height: 65, price: 2200, label: '50 x 65 cm' },
-      { id: 'opt2', width: 100, height: 130, price: 4400, label: '100 x 130 cm' },
-      { id: 'opt3', width: 200, height: 260, price: 8800, label: '200 x 260 cm' }
+      { id: 'opt1', width: 50, height: 65, price: 2441, label: '50 x 65 cm' },
+      { id: 'opt2', width: 100, height: 130, price: 4882, label: '100 x 130 cm' },
+      { id: 'opt3', width: 200, height: 260, price: 9764, label: '200 x 260 cm' }
     ],
   },
 
@@ -679,12 +679,12 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1853-1890",
     location: "Tate Modern London UK",
     sku: "AM-FA-035",
-    basePrice: 2515,
+    basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/shoes.webp",
     options: [
-      { id: 'opt1', width: 32.7, height: 40.6, price: 1672, label: '32.7 x 40.6 cm' },
-      { id: 'opt2', width: 98.1, height: 121.8, price: 5016, label: '98.1 x 121.8 cm' }
+      { id: 'opt1', width: 32.7, height: 40.6, price: 2441, label: '32.7 x 40.6 cm' },
+      { id: 'opt2', width: 98.1, height: 121.8, price: 7323, label: '98.1 x 121.8 cm' }
     ],
   },
 
@@ -1492,14 +1492,14 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     title: "Self Portrait With Bandaged Ear",
     artist: "Vincent Van Gogh",
     year: "1889",
-    originalSize: "60 x 49 cm",
+    originalSize: "60.5 x 50 cm",
     artistLife: "1853-1890",
-    location: "Royal Botanic Gerdens Kew London UK",
+    location: "Courtauld Institute Of Art London UK",
     sku: "AM-FA-103",
     basePrice: 2515,
     currency: "AED",
     image: "/image/famous-art/self portrait with bandaged ear.webp",
-    options: [{ id: 'opt1', width: 60, height: 49, price: 2500, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 60.5, height: 50, price: 2515, label: 'Original Size' }],
   },
 
   {

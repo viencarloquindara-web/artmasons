@@ -279,12 +279,12 @@ export default function Top100Page() {
 
                     {/* Product Buttons */}
                     <div className="grid grid-cols-2 gap-2.5 mb-4">
-                      <button className="bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
+                      <Link href={`/artworks/${painting.slug}?from=top-100`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
                         <div className="font-serif text-xs text-gray-600 mb-1">{painting.priceLabel}</div>
                         <div className="font-serif text-base font-bold text-[#800000]">
                           {painting.price !== null ? formatPrice(painting.price) : 'Price on request'}
                         </div>
-                      </button>
+                      </Link>
                       <button
                         onClick={() => {
                           setSelectedArtwork({ title: painting.title, artist: painting.artist });

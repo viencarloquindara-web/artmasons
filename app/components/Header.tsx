@@ -116,8 +116,8 @@ export default function Header() {
         <div className="flex-1 flex flex-col w-full justify-end">
           <div className="flex flex-col md:flex-row items-end gap-4 md:gap-6 relative w-full">
             <div className="flex-1 w-full relative z-20">
-              <div className="flex items-center justify-center gap-4 md:gap-8 w-full mb-3 md:mb-5">
-                <div className="relative w-24 h-8 sm:w-32 sm:h-10 md:w-48 md:h-12">
+              <div className="flex items-center justify-center gap-6 md:gap-16 w-full mb-3 md:mb-5">
+                <div className="relative w-35 h-10 sm:w-40 sm:h-14 md:w-56 md:h-16">
                   <Image
                     src="/asset/by modern horizontal logo TM (2).png"
                     alt="Modern Logo"
@@ -126,16 +126,7 @@ export default function Header() {
                     priority
                   />
                 </div>
-                <div className="relative w-32 h-12 sm:w-48 sm:h-16 md:w-64 md:h-20">
-                  <Image
-                    src="/asset/black logo (1).png"
-                    alt="Art Masons Center Logo"
-                    fill
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-                <div className="relative w-24 h-8 sm:w-32 sm:h-10 md:w-48 md:h-12">
+                <div className="relative w-28 h-10 sm:w-40 sm:h-14 md:w-56 md:h-16">
                   <Image
                     src="/asset/logos-03_B&W (1) (1).png"
                     alt="Logos B&W"

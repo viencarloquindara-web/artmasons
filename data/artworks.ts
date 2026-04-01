@@ -131,7 +131,7 @@ const POPULAR_ART_HAMMER_PRICE_BY_SLUG: Record<string, string> = {
   "shoes": "$60M - $90M",
   "shubert-at-the-piano": "$180 - $220 M",
   "spanish-still-life": "$130 - $170 M",
-  "st-paul": "$5M - $10M",
+  "st-paul": "$1.65M",
   "starry-night": "$150 - $200M",
   "still-life-of-fruit-and-bronze-statue": "$$160 - $220 M",
   "still-life-vase-with-fourteen-sunflowers": "$350 - $500 M",
@@ -782,7 +782,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
   {
     name: "St Paul",
     artist: "Pompeo Girolamo Batoni",
-    year: "1740",
+    year: "1740/43",
     originalDimensions: "73 x 60.5",
     sellingDimensions: "73 x 60.5",
     price: 10200,
@@ -4419,7 +4419,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     year: "1889",
     originalDimensions: "43.5 x 25",
     sellingDimensions: "43.5 x 25",
-    price: 2441,
+    price: 2515,
     image: "/image/g/the reaper (after millet).webp",
     artistLifespan: "1853-1890",
     slug: "the-reaper-after-millet",
@@ -4450,7 +4450,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     year: "1889",
     originalDimensions: "54 x 65",
     sellingDimensions: "54 x 65",
-    price: 2441,
+    price: 2515,
     image: "/image/g/the mulberry tree.webp",
     artistLifespan: "1853-1890",
     slug: "the-mulberry-tree",
@@ -8205,7 +8205,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     year: "Unknown",
     originalDimensions: "46 x 38",
     sellingDimensions: "46 x 38",
-    price: 1584,
+    price: 2441,
     image: "/image/m/the left arm of the seineln front of the place dauphine.webp",
     artistLifespan: "1865-1924",
     slug: "the-left-arm-of-the-seineln-front-of-the-place-dauphine",
@@ -8386,6 +8386,19 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     letter: "M",
     location: "Munch Museum, Oslo, Norway"
   },
+  {
+    name: "Impression Sunrise (Soliel Levante)",
+    artist: "Claude Monet",
+    year: "1872",
+    originalDimensions: "50 x 65",
+    sellingDimensions: "50 x 65",
+    price: 2200,
+    image: "/image/famous-art/impression sunrise (soliel levante).webp",
+    artistLifespan: "1840-1926",
+    slug: "impression-sunrise-soliel-levante",
+    letter: "M",
+    location: "Musee Marmottan Monet Paris France"
+  }
 ];
 
 // Merge all artworks from different files

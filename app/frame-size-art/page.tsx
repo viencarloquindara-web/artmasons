@@ -261,29 +261,24 @@ export default function FrameSizeArtPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="p-6 text-lg font-bold text-gray-800">Modern Black</td>
+                    <td className="p-6 text-lg font-bold text-gray-800">Matte Black</td>
                     <td className="p-6 text-lg text-gray-600 border-l border-gray-100">Minimalist Interiors</td>
                     <td className="p-6 text-lg text-gray-600 border-l border-gray-100">Bold & Defined</td>
                   </tr>
                   <tr className="bg-[#f9f7f4] hover:bg-[#f0ece6] transition-colors">
-                    <td className="p-6 text-lg font-bold text-gray-800">Natural Oak</td>
+                    <td className="p-6 text-lg font-bold text-gray-800">Raw Oak</td>
                     <td className="p-6 text-lg text-gray-600 border-l border-gray-200">Scandi / Organic styles</td>
                     <td className="p-6 text-lg text-gray-600 border-l border-gray-200">Warm & Soft</td>
                   </tr>
                   <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="p-6 text-lg font-bold text-gray-800">Classic White</td>
+                    <td className="p-6 text-lg font-bold text-gray-800">Matte White</td>
                     <td className="p-6 text-lg text-gray-600 border-l border-gray-100">Bright, Airy Spaces</td>
                     <td className="p-6 text-lg text-gray-600 border-l border-gray-100">Clean & Seamless</td>
                   </tr>
                   <tr className="bg-[#f9f7f4] hover:bg-[#f0ece6] transition-colors">
-                    <td className="p-6 text-lg font-bold text-gray-800">Gallery Gold</td>
-                    <td className="p-6 text-lg text-gray-600 border-l border-gray-200">Statement / Antique</td>
-                    <td className="p-6 text-lg text-gray-600 border-l border-gray-200">Elegant & Timeless</td>
-                  </tr>
-                  <tr className="hover:bg-gray-50 transition-colors">
-                    <td className="p-6 text-lg font-bold text-gray-800">Champagne Metallic</td>
-                    <td className="p-6 text-lg text-gray-600 border-l border-gray-100">High-End Minimalist</td>
-                    <td className="p-6 text-lg text-gray-600 border-l border-gray-100">Sleek & Contemporary</td>
+                    <td className="p-6 text-lg font-bold text-gray-800">Metallic Champagne</td>
+                    <td className="p-6 text-lg text-gray-600 border-l border-gray-200">High-End Minimalist</td>
+                    <td className="p-6 text-lg text-gray-600 border-l border-gray-200">Sleek & Contemporary</td>
                   </tr>
                 </tbody>
               </table>

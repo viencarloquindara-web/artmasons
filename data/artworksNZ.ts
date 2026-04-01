@@ -682,19 +682,7 @@ export const ARTWORKS_NZ: Artwork[] = [
     location: "Private Collection",
     letter: "P"
   },
-  {
-    name: "Appointment",
-    artist: "Pablo Picasso",
-    year: "1900",
-    originalDimensions: "53 x 56",
-    sellingDimensions: "53 x 56",
-    price: 2441,
-    image: "/image/p/appointment.webp",
-    artistLifespan: "1881-1973",
-    slug: "appointment",
-    location: "Pushkin Museum Of Fine Arts Moscow Russia",
-    letter: "P"
-  },
+
   {
     name: "The Tragedy",
     artist: "Pablo Picasso",
@@ -4594,4 +4582,30 @@ export const ARTWORKS_NZ: Artwork[] = [
     location: "National Gallery London UK",
     letter: "Z"
   },
+  {
+    name: "Self Portrait With Bandaged Ear",
+    artist: "Vincent Van Gogh",
+    year: "1889",
+    originalDimensions: "60.5 x 50",
+    sellingDimensions: "60.5 x 50",
+    price: 2515,
+    image: "/image/famous-art/self portrait with bandaged ear.webp",
+    artistLifespan: "1853-1890",
+    slug: "self-portrait-with-bandaged-ear",
+    location: "Courtauld Institute Of Art London UK",
+    letter: "V"
+  },
+  {
+    name: "Shoes",
+    artist: "Vincent Van Gogh",
+    year: "1887",
+    originalDimensions: "32.7 x 40.6",
+    sellingDimensions: "32.7 x 40.6",
+    price: 2441,
+    image: "/image/famous-art/shoes.webp",
+    artistLifespan: "1853-1890",
+    slug: "shoes",
+    location: "Tate Modern London UK",
+    letter: "V"
+  }
 ];

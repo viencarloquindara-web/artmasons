@@ -2250,17 +2250,17 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     location: "Museum Of Fine Arts Boston USA"
   },
   {
-    name: "Still Life With A Plate Of Cherries and Peaches",
+    name: "Still Life With Cherries And Peaches",
     artist: "Paul Cezanne",
-    year: "1887",
-    originalDimensions: "50 x 60",
-    sellingDimensions: "50 x 60",
+    year: "1885/87",
+    originalDimensions: "50.4 x 61",
+    sellingDimensions: "50.4 x 61",
     price: 3346,
     image: "/image/c/still life with a plate of cherries and peaches.webp",
     artistLifespan: "1839-1906",
-    slug: "still-life-with-a-plate-of-cherries-and-peaches",
+    slug: "still-life-with-cherries-and-peaches",
     letter: "C",
-    location: "Los Angeles County Museum of Art California USA"
+    location: "Los Angeles County Museum Of Art California USA"
   },
   {
     name: "Woman With A Coffee Pot",
@@ -3227,7 +3227,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     year: "1879",
     originalDimensions: "66 x 36",
     sellingDimensions: "66 x 36",
-    price: 3455,
+    price: 3456,
     image: "/image/d/dancer in green.webp",
     artistLifespan: "1834-1917",
     slug: "dancer-in-green",
@@ -3331,7 +3331,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     year: "1898",
     originalDimensions: "62.2 x 65",
     sellingDimensions: "62.2 x 65",
-    price: 2950,
+    price: 2951,
     image: "/image/d/after the bath woman drying her neck.webp",
     artistLifespan: "1834-1917",
     slug: "after-the-bath-woman-drying-her-neck",
@@ -4494,7 +4494,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     originalDimensions: "92 x 73.5",
     sellingDimensions: "92 x 73.5",
     price: 2985,
-    image: "/image/g/vase with irises against yellow background.webp",
+    image: "/image/g/vase with irises against yellow background.jpg",
     artistLifespan: "1853-1890",
     slug: "vase-with-irises-against-yellow-background",
     location: "Vincent Van Gogh Museum Netherlands",
@@ -7673,11 +7673,11 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     originalDimensions: "89.5 x 92.5",
     sellingDimensions: "89.5 x 92.5",
     price: 4800,
-    image: "/image/m/the japanese bridge, pond with water lilies.webp",
+    image: "/image/m/the japanese bridge, pond with water lilies.png",
     artistLifespan: "1840-1926",
     slug: "the-japanese-bridge-pond-with-water-lilies",
     letter: "M",
-    location: "Art Institute Of Chicago USA"
+    location: "Private Collection"
   },
   {
     name: "Hay Stacks, Sun In The Mist",
@@ -8392,7 +8392,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     year: "1872",
     originalDimensions: "50 x 65",
     sellingDimensions: "50 x 65",
-    price: 2200,
+    price: 2441,
     image: "/image/famous-art/impression sunrise (soliel levante).webp",
     artistLifespan: "1840-1926",
     slug: "impression-sunrise-soliel-levante",

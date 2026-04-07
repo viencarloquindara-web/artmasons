@@ -50,20 +50,16 @@ const getPeriod = (artistLife?: string, year?: string): string => {
 
 const getPrimaryPricing = (artwork: FamousArtwork) => {
   const hasOptions = Array.isArray(artwork.options) && artwork.options.length > 0;
-  const minOption = hasOptions
-    ? artwork.options.reduce((min, option) => (option.price < min.price ? option : min), artwork.options[0])
-    : null;
-  const price = minOption?.price ?? artwork.basePrice ?? null;
-  return { price, currency: artwork.currency || 'AED', label: minOption?.label || 'Original Size' };
+  const mainOption = hasOptions ? artwork.options[0] : null;
+  const price = mainOption?.price ?? artwork.basePrice ?? null;
+  return { price, currency: artwork.currency || 'AED', label: mainOption?.label || 'Original Size' };
 };
 
 const getPrimaryPricingFromArtwork = (artwork: Artwork) => {
   const hasOptions = Array.isArray(artwork.options) && artwork.options.length > 0;
-  const minOption = hasOptions && artwork.options
-    ? artwork.options.reduce((min, option) => (option.price < min.price ? option : min), artwork.options[0])
-    : null;
-  const price = minOption?.price ?? artwork.basePrice ?? artwork.price ?? null;
-  return { price, currency: artwork.currency || 'AED', label: minOption?.label || 'Original Size' };
+  const mainOption = hasOptions && artwork.options ? artwork.options[0] : null;
+  const price = mainOption?.price ?? artwork.basePrice ?? artwork.price ?? null;
+  return { price, currency: artwork.currency || 'AED', label: mainOption?.label || 'Original Size' };
 };
 
 const normalizeName = (name: string): string => {

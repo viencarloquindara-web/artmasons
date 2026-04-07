@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import FrameSelection from './FrameSelection';
 
 
 type QuoteRequestModalProps = {
@@ -325,6 +326,10 @@ export default function QuoteRequestModal({
                                                         </svg>
                                                     </div>
                                                 </div>
+                                            </div>
+                                            
+                                            <div className="col-span-1 md:col-span-2 mt-2 border-t border-gray-100 pt-4">
+                                                <FrameSelection />
                                             </div>
 
                                             <div>

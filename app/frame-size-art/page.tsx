@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Breadcrumbs from '../components/Breadcrumbs';
+import FrameSelection from '../components/FrameSelection';
 import { Ruler, Truck, ShieldCheck, Palette, Hammer, Mail, CheckCircle2 } from 'lucide-react';
 
 
@@ -282,6 +283,10 @@ export default function FrameSizeArtPage() {
                   </tr>
                 </tbody>
               </table>
+            </div>
+            
+            <div className="p-6 md:p-8 border-t border-[#800000]">
+              <FrameSelection />
             </div>
           </div>
         </div>

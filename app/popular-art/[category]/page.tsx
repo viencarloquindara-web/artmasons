@@ -14,11 +14,9 @@ import { useCurrency } from '../../context/CurrencyContext';
 
 const getPrimaryPricing = (artwork: Artwork) => {
   const hasOptions = Array.isArray(artwork.options) && artwork.options.length > 0;
-  const minOption = hasOptions && artwork.options
-    ? artwork.options.reduce((min, option) => (option.price < min.price ? option : min), artwork.options[0])
-    : null;
-  const price = minOption?.price ?? artwork.basePrice ?? artwork.price ?? null;
-  return { price, label: minOption?.label || 'Original Size' };
+  const mainOption = hasOptions && artwork.options ? artwork.options[0] : null;
+  const price = mainOption?.price ?? artwork.basePrice ?? artwork.price ?? null;
+  return { price, label: mainOption?.label || 'Original Size' };
 };
 
 function humanize(slug: string) {

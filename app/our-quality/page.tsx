@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CheckCircle } from 'lucide-react';
@@ -8,6 +8,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 
 
 export default function OurQualityPage() {
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+
   return (
     <main className="bg-art-texture min-h-screen text-black relative">
       {/* Linen Canvas Background Pattern */}
@@ -43,14 +45,35 @@ export default function OurQualityPage() {
 
           {/* Hero Banner - Portrait Video & Dedication */}
           <div className="flex flex-col items-center w-full">
-            <div className="relative w-full max-w-sm rounded-lg overflow-hidden shadow-2xl border-4 border-white aspect-[9/16]">
-              <iframe
-                src="https://www.youtube.com/embed/d0XnPEt2TLA"
-                title="Art Masons Quality"
-                className="absolute top-0 left-0 w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+            <div className="relative w-full max-w-sm rounded-lg overflow-hidden border-4 border-white aspect-[9/16]">
+              {!isVideoPlaying ? (
+                <div 
+                  className="absolute top-0 left-0 w-full h-full cursor-pointer flex items-center justify-center bg-black/10 group"
+                  onClick={() => setIsVideoPlaying(true)}
+                >
+                  <img 
+                    src="https://img.youtube.com/vi/d0XnPEt2TLA/hqdefault.jpg" 
+                    alt="Art Masons Quality Video Thumbnail" 
+                    className="absolute top-0 left-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-transparent"></div>
+                  
+                  {/* YouTube styled button but with ART MASONS red #800000 */}
+                  <div className="relative z-10 w-20 h-14 bg-[#800000] rounded-2xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+                    <svg className="w-8 h-8 text-white fill-current translate-x-0.5" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                </div>
+              ) : (
+                <iframe
+                  src="https://www.youtube.com/embed/d0XnPEt2TLA?autoplay=1"
+                  title="Art Masons Quality"
+                  className="absolute top-0 left-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
             </div>
             <p className="mt-6 font-serif italic text-[#800000] text-center max-w-sm px-4 md:px-0 text-lg leading-relaxed">
               “In loving memory of my father, whose love remains my guiding light.”

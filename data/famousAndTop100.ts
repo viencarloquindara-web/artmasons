@@ -109,14 +109,14 @@ const HAMMER_PRICE_BY_TITLE: Record<string, string> = {
   "Death Of Marat": "$400M - $500M",
   "The Egg Dance": "$25M - $40M",
   "St Paul": "$1.65M",
-  "Self Portrait With Bandaged Ear": "$250M - $350M",
+  "Self Portrait With Bandaged Ear": "$450 M",
   "The Sleeping Gypsy": "$100M - $150M",
   "American Gothic": "$150M - $200M",
   "Las Meninas": "$500M+",
   "Self Portrait With Bandaged Ear And Pipe": "$150M - $200M",
   "Salvator Mundi": "$450.3M",
   "Mistress And Maid": "$200M - $250M",
-  "Still Life With A Plate Of Cherries": "$80M - $110M",
+  "Still Life With Cherries And Peaches": "$85M",
   "Mount Saint-Victoire": "$150M - $200M",
   "The Coronation Of Napoleon": "$500M+",
   "The 3rd Of May 1808 In Madrid": "$400M+",
@@ -521,7 +521,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     sku: "AM-FA-025",
     basePrice: 2985,
     currency: "AED",
-    image: "/image/famous-art/vase with irises against a yellow background.webp",
+    image: "/image/famous-art/vase with irises against a yellow background.jpg",
     options: [
       { id: 'opt1', width: 92, height: 73.5, price: 2985, label: '92 x 73.5 cm' },
       { id: 'opt2', width: 184, height: 147, price: 5970, label: '184 x 147 cm' }
@@ -753,11 +753,11 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     year: "1900",
     originalSize: "89.5 x 92.5 cm",
     artistLife: "1840-1926",
-    location: "Art Institute Of Chicago USA",
+    location: "Private Collection",
     sku: "AM-FA-040",
     basePrice: 4800,
     currency: "AED",
-    image: "/image/famous-art/the japanese bridge pond with water lilies.webp",
+    image: "/image/famous-art/the japanese bridge pond with water lilies.png",
     options: [{ id: 'opt1', width: 89.5, height: 92.5, price: 4800, label: 'Original Size' }],
   },
 
@@ -856,7 +856,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/open window colloure.webp",
-    options: [{ id: 'opt1', width: 55.2, height: 45, price: 2150, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 55.2, height: 45, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -1289,7 +1289,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     basePrice: 2441,
     currency: "AED",
     image: "/image/famous-art/dance opera.webp",
-    options: [{ id: 'opt1', width: 32, height: 46, price: 1790, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 32, height: 46, price: 2441, label: 'Original Size' }],
   },
 
   {
@@ -1476,16 +1476,16 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
 
   {
     title: "St Paul",
-    artist: "El Greco",
-    year: "1610",
-    originalSize: "97 x 77 cm",
-    artistLife: "1541-1614",
+    artist: "Pompeo Girolamo Batoni",
+    year: "1740/43",
+    originalSize: "73 x 60.5 cm",
+    artistLife: "1708-1787",
     location: "Private Collection",
     sku: "AM-FA-102",
-    basePrice: 4200,
+    basePrice: 10200,
     currency: "AED",
     image: "/image/famous-art/st paul.webp",
-    options: [{ id: 'opt1', width: 97, height: 77, price: 4200, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 73, height: 60.5, price: 10200, label: 'Original Size' }],
   },
 
   {
@@ -1498,7 +1498,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     sku: "AM-FA-103",
     basePrice: 2515,
     currency: "AED",
-    image: "/image/famous-art/self portrait with bandaged ear.webp",
+    image: "/image/famous-art/self portrait with bandaged ear.png",
     options: [{ id: 'opt1', width: 60.5, height: 50, price: 2515, label: 'Original Size' }],
   },
 
@@ -1541,10 +1541,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1599-1660",
     location: "Museo Del Prado Madrid Spain",
     sku: "AM-FA-106",
-    basePrice: 42500,
+    basePrice: 13410,
     currency: "AED",
     image: "/image/famous-art/las meninas.webp",
-    options: [{ id: 'opt1', width: 318, height: 276, price: 42500, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 318, height: 276, price: 13410, label: 'Original Size' }],
   },
 
   {
@@ -1583,24 +1583,24 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1632-1675",
     location: "Frick Collection New York USA",
     sku: "AM-FA-109",
-    basePrice: 3800,
+    basePrice: 10059,
     currency: "AED",
     image: "/image/famous-art/mistress and maid.webp",
-    options: [{ id: 'opt1', width: 90.2, height: 78.7, price: 3800, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 90.2, height: 78.7, price: 10059, label: 'Original Size' }],
   },
 
   {
-    title: "Still Life With A Plate Of Cherries",
-    artist: "Louise Moillon",
-    year: "1633",
-    originalSize: "48 x 65 cm",
-    artistLife: "1610-1696",
-    location: "Los Angeles County Museum of Art California USA",
+    title: "Still Life With Cherries And Peaches",
+    artist: "Paul Cezanne",
+    year: "1885/87",
+    originalSize: "50.4 x 61 cm",
+    artistLife: "1839-1906",
+    location: "Los Angeles County Museum Of Art California USA",
     sku: "AM-FA-110",
-    basePrice: 2400,
+    basePrice: 3346,
     currency: "AED",
-    image: "/image/famous-art/still life with a plate of cherries.webp",
-    options: [{ id: 'opt1', width: 48, height: 65, price: 2400, label: 'Original Size' }],
+    image: "/image/c/still life with a plate of cherries and peaches.webp",
+    options: [{ id: 'opt1', width: 50.4, height: 61, price: 3346, label: 'Original Size' }],
   },
 
   {
@@ -1653,10 +1653,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1834-1917",
     location: "Museo Nacional Thyssen-Bornemisza Madrid Spain",
     sku: "AM-FA-114",
-    basePrice: 1850,
+    basePrice: 3456,
     currency: "AED",
     image: "/image/famous-art/dancer in green.webp",
-    options: [{ id: 'opt1', width: 66, height: 36, price: 1850, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 66, height: 36, price: 3456, label: 'Original Size' }],
   },
 
   {
@@ -1709,10 +1709,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1632-1675",
     location: "Rijksmuseum Amsterdam Netherlands",
     sku: "AM-FA-118",
-    basePrice: 1900,
+    basePrice: 8217,
     currency: "AED",
     image: "/image/famous-art/the milkmaid the kitchen maid.webp",
-    options: [{ id: 'opt1', width: 45.5, height: 41, price: 1900, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 45.5, height: 41, price: 8217, label: 'Original Size' }],
   },
 
   {
@@ -1737,10 +1737,10 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     artistLife: "1834-1917",
     location: "Philadelphia Museum of Art Pennsylvania USA",
     sku: "AM-FA-120",
-    basePrice: 2700,
+    basePrice: 2951,
     currency: "AED",
     image: "/image/famous-art/after the bath woman drying her neck.webp",
-    options: [{ id: 'opt1', width: 62.2, height: 65, price: 2700, label: 'Original Size' }],
+    options: [{ id: 'opt1', width: 62.2, height: 65, price: 2951, label: 'Original Size' }],
   },
 
   {

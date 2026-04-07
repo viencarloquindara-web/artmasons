@@ -13,6 +13,7 @@ import {
   BadgeDollarSign
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import FrameSelection from '../components/FrameSelection';
 import { type CartItem, useCart } from '../context/CartContext';
 import type { Artwork } from '../../data/artworks';
 import { getArtworkSlug } from '../../data/artworks';
@@ -22,9 +23,15 @@ import { useCurrency } from '../context/CurrencyContext';
 
 type ArtworkOption = NonNullable<Artwork['options']>[number];
 
-const FRAMER_RATE_PER_CM = 0; // Placeholder: Awaiting Frank's trade rate per linear cm
-const FRAMER_MARGIN = 1.30; // 30% margin
-const FRAMER_FLAT_FEE = 0; // Placeholder: Awaiting Frank's flat fee for transport/installation
+const calculateFramePriceAED = (width: number, height: number): number => {
+  const maxDim = Math.max(width, height);
+  const rateAUD = maxDim > 250 ? 0.975 : 0.9;
+  const baseFramePriceAUD = (width + height) * 2 * rateAUD;
+  const totalFramePriceAUD = baseFramePriceAUD * 1.1; // + 10% GST
+  
+  // Convert AUD to AED (1 AED = 0.41 AUD)
+  return totalFramePriceAUD / 0.41;
+};
 const FRAME_OPTIONS = [
   "Matte Black",
   "Matte White",
@@ -63,8 +70,7 @@ export default function ClientProductDetails({
 
   const framePrice = useMemo(() => {
     if (selectedFrame === "Unframed") return 0;
-    const linearCm = (selectedOption.width + selectedOption.height) * 2;
-    return (linearCm * FRAMER_RATE_PER_CM * FRAMER_MARGIN) + FRAMER_FLAT_FEE;
+    return calculateFramePriceAED(selectedOption.width, selectedOption.height);
   }, [selectedFrame, selectedOption]);
 
   const optionIsPortrait = useMemo(() => selectedOption.width < selectedOption.height, [selectedOption.width, selectedOption.height]);
@@ -288,8 +294,7 @@ export default function ClientProductDetails({
                 // Pre-calculate what this option's price would be for the dropdown display
                 let displayPriceText = "";
                 if (opt !== "Unframed") {
-                  const linearCm = (selectedOption.width + selectedOption.height) * 2;
-                  const optPrice = (linearCm * FRAMER_RATE_PER_CM * FRAMER_MARGIN) + FRAMER_FLAT_FEE;
+                  const optPrice = calculateFramePriceAED(selectedOption.width, selectedOption.height);
                   if (optPrice > 0) {
                     displayPriceText = ` (+${formatPrice(optPrice)})`;
                   }
@@ -315,6 +320,7 @@ export default function ClientProductDetails({
               </p>
             </div>
           )}
+          <FrameSelection />
         </div>
 
         {/* Quantity Selector */}

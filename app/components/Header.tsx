@@ -20,6 +20,10 @@ const FLAG_MAP: Record<Currency, string> = {
   USD: 'us'
 };
 
+const getCurrencyIcon = (curr: Currency) => {
+  if (curr === 'EUR') return '/euro-logo.png';
+  return `https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[curr]}.svg`;
+};
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -117,24 +121,36 @@ export default function Header() {
           <div className="flex flex-col md:flex-row items-end gap-4 md:gap-6 relative w-full">
             <div className="flex-1 w-full relative z-20">
               <div className="flex items-center justify-center gap-6 md:gap-16 w-full mb-3 md:mb-5">
-                <div className="relative w-35 h-10 sm:w-40 sm:h-14 md:w-56 md:h-16">
+                <a
+                  href="https://www.bymodern.com.au"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative w-[140px] h-12 sm:w-52 sm:h-16 md:w-72 md:h-20 hover:opacity-80 transition-opacity"
+                  aria-label="Visit By Modern"
+                >
                   <Image
                     src="/asset/by modern horizontal logo TM (2).png"
-                    alt="Modern Logo"
+                    alt="By Modern"
                     fill
                     className="object-contain"
                     priority
                   />
-                </div>
-                <div className="relative w-28 h-10 sm:w-40 sm:h-14 md:w-56 md:h-16">
+                </a>
+                <a
+                  href="https://www.primefront.com.au"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative w-28 h-10 sm:w-40 sm:h-14 md:w-56 md:h-16 hover:opacity-80 transition-opacity"
+                  aria-label="Visit Primefront"
+                >
                   <Image
                     src="/asset/logos-03_B&W (1) (1).png"
-                    alt="Logos B&W"
+                    alt="Primefront"
                     fill
                     className="object-contain"
                     priority
                   />
-                </div>
+                </a>
               </div>
               <form onSubmit={handleSearch}>
                 <div
@@ -165,7 +181,7 @@ export default function Header() {
                 title={currency === 'AED' ? 'UAE' : currency}
               >
                 <img
-                  src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[currency]}.svg`}
+                  src={getCurrencyIcon(currency)}
                   alt={`${currency} flag`}
                   className="w-full h-full block"
                   loading="lazy"
@@ -181,7 +197,7 @@ export default function Header() {
                 >
                   <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-200">
                     <img
-                      src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[currency]}.svg`}
+                      src={getCurrencyIcon(currency)}
                       alt={currency}
                       className="w-full h-full block"
                       loading="lazy"
@@ -208,7 +224,7 @@ export default function Header() {
                         >
                           <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-200 flex-shrink-0">
                             <img
-                              src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[curr]}.svg`}
+                              src={getCurrencyIcon(curr)}
                               alt={curr}
                               className="w-full h-full block"
                               loading="lazy"
@@ -285,7 +301,7 @@ export default function Header() {
                         >
                           <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-100 flex-shrink-0">
                             <img
-                              src={`https://cdn.jsdelivr.net/gh/hatscripts/circle-flags@latest/flags/${FLAG_MAP[curr]}.svg`}
+                              src={getCurrencyIcon(curr)}
                               alt={curr}
                               className="w-full h-full block"
                               loading="lazy"

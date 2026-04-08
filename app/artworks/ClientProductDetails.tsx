@@ -38,7 +38,7 @@ const calculateFramePriceAED = (width: number, height: number): number => {
   }
   
   const baseFramePrice = lcm * rate;
-  const totalFramePriceAUD = baseFramePrice * 1.30 * 1.10; // + 30% margin, + 10% GST
+  const totalFramePriceAUD = baseFramePrice * 1.30; // + 30% margin (GST handled at checkout)
   
   // Convert AUD to AED (1 AED = 0.41 AUD)
   return totalFramePriceAUD / 0.41;

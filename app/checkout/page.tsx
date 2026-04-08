@@ -13,7 +13,7 @@ import StripePaymentModal from './StripePaymentModal';
 
 export default function CheckoutPage() {
   const { items, subtotal } = useCart();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
   const { addToast } = useToast();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -21,9 +21,10 @@ export default function CheckoutPage() {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
 
-  // Calculate tax (5% only for AED)
-  const hasAED = items.some(item => (item.currency || 'aed').toLowerCase() === 'aed');
-  const taxRate = hasAED ? 0.05 : 0;
+  // Calculate tax (10% GST for AUD, 5% for rest)
+  const isAUD = currency === 'AUD';
+  const taxRate = isAUD ? 0.10 : 0.05;
+  const taxLabel = isAUD ? 'Tax (10% GST):' : 'Tax (5%):';
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
 
@@ -50,21 +51,17 @@ export default function CheckoutPage() {
     postalCode: '',
   });
 
-  // 14) Local Framer Delivery Fields
-  const [framerDelivery, setFramerDelivery] = useState({
-    companyName: '',
-    contactFirstName: '',
-    contactLastName: '',
-    email: '',
-    mobileNumber: '',
-    shopTelephone: '',
-    country: '',
+  // 14) Delivery Address Fields
+  const [localDeliveryAddress, setLocalDeliveryAddress] = useState({
+    fullName: '',
+    phoneNumber: '',
+    addressLine1: '',
+    addressLine2: '',
     city: '',
-    road: '',
-    buildingName: '',
-    shopUnit: '',
-    area: '',
+    stateRegion: '',
     postalCode: '',
+    country: '',
+    deliveryInstructions: ''
   });
 
   const handleCustomerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,8 +72,8 @@ export default function CheckoutPage() {
     setHomeDelivery({ ...homeDelivery, [e.target.name]: e.target.value });
   };
 
-  const handleFramerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFramerDelivery({ ...framerDelivery, [e.target.name]: e.target.value });
+  const handleLocalChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setLocalDeliveryAddress({ ...localDeliveryAddress, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -102,28 +99,24 @@ ZIP: ${homeDelivery.postalCode}`;
     } else {
       customerPhone = customerDetails.mobileNumber; // Still use customer's mobile as primary? Or framer's? Usually stripes needs customer phone.
       // We can append framer contact to address.
-      compiledAddress = `LOCAL FRAMER DELIVERY:
-Company: ${framerDelivery.companyName}
-Contact: ${framerDelivery.contactFirstName} ${framerDelivery.contactLastName}
-Framer Email: ${framerDelivery.email}
-Framer Mobile: ${framerDelivery.mobileNumber}
-Shop Tel: ${framerDelivery.shopTelephone}
-Country: ${framerDelivery.country}
-City: ${framerDelivery.city}
-Road: ${framerDelivery.road}
-Building: ${framerDelivery.buildingName}
-Shop/Unit: ${framerDelivery.shopUnit}
-Area: ${framerDelivery.area}
-ZIP: ${framerDelivery.postalCode}`;
+      compiledAddress = `DELIVERY ADDRESS:
+Full Name: ${localDeliveryAddress.fullName}
+Phone: ${localDeliveryAddress.phoneNumber}
+Address Line 1: ${localDeliveryAddress.addressLine1}
+Address Line 2: ${localDeliveryAddress.addressLine2}
+City: ${localDeliveryAddress.city}
+State/Region: ${localDeliveryAddress.stateRegion}
+ZIP: ${localDeliveryAddress.postalCode}
+Country: ${localDeliveryAddress.country}
+Instructions: ${localDeliveryAddress.deliveryInstructions}`;
     }
 
     setLoading(true);
     try {
-      // Apply tax only to AED items
+      // Apply correct tax to items based on currency context
       const itemsWithConditionalTax = items.map((it) => {
         const itemSubtotal = it.price * it.quantity;
-        const isAED = (it.currency || 'aed').toLowerCase() === 'aed';
-        const itemTaxRate = isAED ? 0.05 : 0;
+        const itemTaxRate = isAUD ? 0.10 : 0.05;
         const itemTax = itemSubtotal * itemTaxRate;
         const itemTotal = itemSubtotal + itemTax;
         const priceWithTax = itemTotal / it.quantity;
@@ -301,59 +294,60 @@ ZIP: ${framerDelivery.postalCode}`;
 
                 {deliveryType === 'local' && (
                   <div className="mt-8 space-y-5 animate-in fade-in slide-in-from-top-4 duration-300">
-                    <h3 className="font-serif text-xl font-bold text-gray-800 border-b border-gray-100 pb-2">Local Framer Delivery</h3>
+                    <h3 className="font-serif text-xl font-bold text-gray-800 border-b border-gray-100 pb-2">Delivery Address</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div className="md:col-span-2">
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Company Name</label>
-                        <input name="companyName" value={framerDelivery.companyName} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Full Name</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">The first and last name of the person receiving the package.</p>
+                        <input name="fullName" value={localDeliveryAddress.fullName} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Phone Number</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">A contact number for delivery notifications or driver assistance.</p>
+                        <input type="tel" name="phoneNumber" value={localDeliveryAddress.phoneNumber} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Address Line 1</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">The primary street address (e.g., "123 Maple Avenue").</p>
+                        <input name="addressLine1" value={localDeliveryAddress.addressLine1} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Address Line 2 (Optional)</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">Secondary information like apartment, suite, unit, or building number.</p>
+                        <input name="addressLine2" value={localDeliveryAddress.addressLine2} onChange={handleLocalChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
                       </div>
                       <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Contact First Name</label>
-                        <input name="contactFirstName" value={framerDelivery.contactFirstName} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">City</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">The city or municipality.</p>
+                        <input name="city" value={localDeliveryAddress.city} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
                       </div>
                       <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Last Name</label>
-                        <input name="contactLastName" value={framerDelivery.contactLastName} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">State / Province / Region</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">The administrative area or state.</p>
+                        <input name="stateRegion" value={localDeliveryAddress.stateRegion} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
                       </div>
                       <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Email</label>
-                        <input type="email" name="email" value={framerDelivery.email} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">ZIP / Postal Code</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">The numeric or alphanumeric code for the specific delivery zone.</p>
+                        <input name="postalCode" value={localDeliveryAddress.postalCode} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
                       </div>
                       <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Mobile Number</label>
-                        <input type="tel" name="mobileNumber" value={framerDelivery.mobileNumber} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Country / Region</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">The destination country.</p>
+                        <select name="country" value={localDeliveryAddress.country} onChange={handleLocalChange as any} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] bg-white text-gray-800">
+                          <option value="">Select country...</option>
+                          <option value="Australia">Australia</option>
+                          <option value="United States">United States</option>
+                          <option value="United Kingdom">United Kingdom</option>
+                          <option value="Canada">Canada</option>
+                          <option value="United Arab Emirates">United Arab Emirates</option>
+                          <option value="New Zealand">New Zealand</option>
+                        </select>
                       </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Shop Telephone Number</label>
-                        <input type="tel" name="shopTelephone" value={framerDelivery.shopTelephone} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Country</label>
-                        <input name="country" value={framerDelivery.country} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">City</label>
-                        <input name="city" value={framerDelivery.city} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Road</label>
-                        <input name="road" value={framerDelivery.road} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Building Name</label>
-                        <input name="buildingName" value={framerDelivery.buildingName} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Shop / Unit Number</label>
-                        <input name="shopUnit" value={framerDelivery.shopUnit} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Area</label>
-                        <input name="area" value={framerDelivery.area} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                      </div>
-                      <div>
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Postal / ZIP Code</label>
-                        <input name="postalCode" value={framerDelivery.postalCode} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                      <div className="md:col-span-2">
+                        <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Delivery Instructions (Optional)</label>
+                        <p className="text-xs text-gray-500 mb-2 font-serif">A field for gate codes, landmark descriptions, or "leave at door" requests.</p>
+                        <textarea name="deliveryInstructions" value={localDeliveryAddress.deliveryInstructions} onChange={handleLocalChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] resize-y min-h-[100px]" />
                       </div>
                     </div>
 
@@ -412,7 +406,7 @@ ZIP: ${framerDelivery.postalCode}`;
                   </div>
                   {tax > 0 && (
                     <div className="flex justify-between items-baseline font-serif">
-                      <span className="text-gray-700">Tax (5%):</span>
+                      <span className="text-gray-700">{taxLabel}</span>
                       <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
                     </div>
                   )}

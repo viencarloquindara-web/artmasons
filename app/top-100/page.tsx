@@ -83,16 +83,21 @@ const COLLECTION_PAINTINGS: CollectionPainting[] = TOP_100_PAINTINGS.map((artwor
     const artworkTitle = normalizeName(a.name ?? "");
     const artworkArtist = normalizeName(a.artist ?? "");
 
-    // Check for exact match or title contains/is contained
-    const titleMatch = artworkTitle === normalizedTitle ||
-      artworkTitle.includes(normalizedTitle) ||
-      normalizedTitle.includes(artworkTitle);
-
-    // Check for artist match with name order flexibility
     const artistMatch = artworkArtist === normalizedArtist ||
       artworkArtist.split(' ').reverse().join(' ') === normalizedArtist;
 
-    return titleMatch && artistMatch;
+    return artistMatch && artworkTitle === normalizedTitle;
+  }) || ARTWORKS.find((a) => {
+    const artworkTitle = normalizeName(a.name ?? "");
+    const artworkArtist = normalizeName(a.artist ?? "");
+
+    const artistMatch = artworkArtist === normalizedArtist ||
+      artworkArtist.split(' ').reverse().join(' ') === normalizedArtist;
+
+    const titleMatch = artworkTitle.includes(normalizedTitle) ||
+      normalizedTitle.includes(artworkTitle);
+
+    return artistMatch && titleMatch;
   });
 
   return {

@@ -10,7 +10,6 @@ import { useCurrency } from '../context/CurrencyContext';
 
 
 const SHIPPING_COST = 0; // Free shipping
-const TAX_RATE = 0.10; // 10% GST
 
 export default function CartPage() {
   const { items: cartItems, updateQuantity, removeItem, subtotal } = useCart();
@@ -25,7 +24,12 @@ export default function CartPage() {
   };
 
   const discount = promoApplied ? subtotal * 0.1 : 0;
-  const tax = (subtotal - discount) * TAX_RATE;
+  
+  const isAUD = currency === 'AUD';
+  const taxRate = isAUD ? 0.10 : 0.05;
+  const taxLabel = isAUD ? 'Tax (10% GST):' : 'Tax (5%):';
+  
+  const tax = (subtotal - discount) * taxRate;
   const total = subtotal - discount + tax + SHIPPING_COST;
 
   return (
@@ -231,7 +235,7 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex justify-between items-baseline font-serif">
-                      <span className="text-gray-700">Tax (10% GST):</span>
+                      <span className="text-gray-700">{taxLabel}</span>
                       <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
                     </div>
                   </div>

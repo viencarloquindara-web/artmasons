@@ -521,7 +521,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     sku: "AM-FA-025",
     basePrice: 2985,
     currency: "AED",
-    image: "/image/famous-art/vase with irises against a yellow background.jpg",
+    image: "/image/famous-art/vase with irises against a yellow background.webp",
     options: [
       { id: 'opt1', width: 92, height: 73.5, price: 2985, label: '92 x 73.5 cm' },
       { id: 'opt2', width: 184, height: 147, price: 5970, label: '184 x 147 cm' }
@@ -729,7 +729,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     sku: "AM-FA-038",
     basePrice: 4800,
     currency: "AED",
-    image: "/image/famous-art/water lilies.webp",
+    image: "/image/m/water lilies.webp",
     options: [{ id: 'opt1', width: 88.5, height: 100, price: 4800, label: 'Original Size' }],
   },
 
@@ -757,7 +757,7 @@ const FAMOUS_ART_BASE: FamousArtwork[] = [
     sku: "AM-FA-040",
     basePrice: 4800,
     currency: "AED",
-    image: "/image/famous-art/the japanese bridge pond with water lilies.png",
+    image: "/image/famous-art/the japanese bridge pond with water lilies.webp",
     options: [{ id: 'opt1', width: 89.5, height: 92.5, price: 4800, label: 'Original Size' }],
   },
 

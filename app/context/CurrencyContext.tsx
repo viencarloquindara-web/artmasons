@@ -48,7 +48,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
 
     const convertPrice = (priceInAED: number): number => {
         const rate = CONVERSION_RATES[currency];
-        return Math.round(priceInAED * rate);
+        return priceInAED * rate;
     };
 
     const getCurrencySymbol = (): string => {
@@ -59,8 +59,8 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
         const convertedPrice = convertPrice(priceInAED);
         const symbol = getCurrencySymbol();
 
-        // Format with thousands separator
-        const formattedAmount = convertedPrice.toLocaleString('en-US');
+        // Format with thousands separator and 2 decimal places
+        const formattedAmount = convertedPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         // For AED, put symbol after the number; for others, before
         if (currency === 'AED') {

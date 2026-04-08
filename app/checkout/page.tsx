@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { useCurrency } from '../context/CurrencyContext';
 import { useToast } from '../context/ToastContext';
 import Link from 'next/link';
 import { ArrowRight, Lock, ShoppingBag } from 'lucide-react';
@@ -12,10 +13,10 @@ import StripePaymentModal from './StripePaymentModal';
 
 export default function CheckoutPage() {
   const { items, subtotal } = useCart();
+  const { formatPrice } = useCurrency();
   const { addToast } = useToast();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [deliveryType, setDeliveryType] = useState<'home' | 'local'>('home');
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
@@ -25,6 +26,10 @@ export default function CheckoutPage() {
   const taxRate = hasAED ? 0.05 : 0;
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
+
+  // Determine delivery type automatically based on framing selections
+  const hasFramedItems = items.some(item => item.frameOption && item.frameOption !== "Unframed");
+  const deliveryType = hasFramedItems ? 'local' : 'home';
 
   // 13) Customer Details
   const [customerDetails, setCustomerDetails] = useState({
@@ -256,19 +261,7 @@ ZIP: ${framerDelivery.postalCode}`;
                   </div>
                 </div>
 
-                <div className="mt-8 border-t border-gray-200 pt-8">
-                  <label className="font-serif text-lg font-bold text-gray-800 block mb-4">Select Home Or Local Framer Delivery</label>
-                  <div className="flex flex-col sm:flex-row gap-6">
-                    <label className="flex items-center gap-3 cursor-pointer p-4 border border-gray-200 rounded-lg hover:border-[#800000] transition-colors bg-gray-50/50">
-                      <input type="radio" name="deliveryType" checked={deliveryType === 'home'} onChange={() => setDeliveryType('home')} className="accent-[#800000] w-5 h-5" />
-                      <span className="font-serif font-semibold">Home Delivery</span>
-                    </label>
-                    <label className="flex items-center gap-3 cursor-pointer p-4 border border-gray-200 rounded-lg hover:border-[#800000] transition-colors bg-gray-50/50">
-                      <input type="radio" name="deliveryType" checked={deliveryType === 'local'} onChange={() => setDeliveryType('local')} className="accent-[#800000] w-5 h-5" />
-                      <span className="font-serif font-semibold">Local Framer Delivery</span>
-                    </label>
-                  </div>
-                </div>
+                <div className="mt-8 border-t border-gray-200" />
 
                 {deliveryType === 'home' && (
                   <div className="mt-8 space-y-5 animate-in fade-in slide-in-from-top-4 duration-300">
@@ -362,11 +355,6 @@ ZIP: ${framerDelivery.postalCode}`;
                         <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Postal / ZIP Code</label>
                         <input name="postalCode" value={framerDelivery.postalCode} onChange={handleFramerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
                       </div>
-                      <div className="md:col-span-2">
-                        <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Upload ID of contact for customs clearance</label>
-                        <input type="file" className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#800000]/10 file:text-[#800000] hover:file:bg-[#800000]/20 cursor-pointer" />
-                        <p className="mt-2 text-xs text-gray-500">Optional: You can also email this later.</p>
-                      </div>
                     </div>
 
                     <div className="mt-6 p-4 bg-orange-50 border border-orange-100 rounded-lg text-sm text-gray-700 font-serif leading-relaxed">
@@ -402,10 +390,16 @@ ZIP: ${framerDelivery.postalCode}`;
                     <div key={it.id} className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-serif text-sm font-semibold text-gray-800 truncate">{it.title}</p>
-                        <p className="font-serif text-xs text-gray-500">Qty: {it.quantity}</p>
+                        <p className="font-serif text-xs text-gray-500 mb-0.5">Size: {it.size || it.dimensions}</p>
+                        <p className="font-serif text-xs text-gray-500 mb-0.5">Qty: {it.quantity}</p>
+                        {it.frameOption && it.frameOption !== "Unframed" && (
+                          <p className="font-serif text-xs text-gray-500">
+                            Frame: {it.frameOption} (+{formatPrice(it.framePrice || 0)})
+                          </p>
+                        )}
                       </div>
                       <div className="font-serif text-sm font-bold text-[#800000] tabular-nums whitespace-nowrap">
-                        AED {(it.price * it.quantity).toLocaleString()}
+                        {formatPrice(it.price * it.quantity)}
                       </div>
                     </div>
                   ))}
@@ -414,12 +408,12 @@ ZIP: ${framerDelivery.postalCode}`;
                 <div className="space-y-3 mb-6 pb-6 border-b border-gray-300">
                   <div className="flex justify-between items-baseline font-serif">
                     <span className="text-gray-700">Subtotal:</span>
-                    <span className="font-semibold tabular-nums">AED {subtotal.toLocaleString()}</span>
+                    <span className="font-semibold tabular-nums">{formatPrice(subtotal)}</span>
                   </div>
                   {tax > 0 && (
                     <div className="flex justify-between items-baseline font-serif">
                       <span className="text-gray-700">Tax (5%):</span>
-                      <span className="font-semibold tabular-nums">AED {tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
                     </div>
                   )}
                   <div className="flex justify-between items-baseline font-serif">
@@ -430,7 +424,7 @@ ZIP: ${framerDelivery.postalCode}`;
 
                 <div className="flex justify-between items-baseline font-serif text-xl font-bold">
                   <span className="text-gray-900">Total:</span>
-                  <span className="text-[#800000] tabular-nums">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="text-[#800000] tabular-nums">{formatPrice(total)}</span>
                 </div>
 
                 <div className="pt-6">

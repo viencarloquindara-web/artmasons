@@ -24,10 +24,21 @@ import { useCurrency } from '../context/CurrencyContext';
 type ArtworkOption = NonNullable<Artwork['options']>[number];
 
 const calculateFramePriceAED = (width: number, height: number): number => {
-  const maxDim = Math.max(width, height);
-  const rateAUD = maxDim > 250 ? 0.975 : 0.9;
-  const baseFramePriceAUD = (width + height) * 2 * rateAUD;
-  const totalFramePriceAUD = baseFramePriceAUD * 1.1; // + 10% GST
+  const lcm = (width + height) * 2;
+  let rate = 0;
+  
+  if (lcm <= 250) {
+    rate = 0.90;
+  } else if (lcm <= 350) {
+    rate = 0.95;
+  } else if (lcm <= 450) {
+    rate = 1.00;
+  } else {
+    rate = 1.05;
+  }
+  
+  const baseFramePrice = lcm * rate;
+  const totalFramePriceAUD = baseFramePrice * 1.30 * 1.10; // + 30% margin, + 10% GST
   
   // Convert AUD to AED (1 AED = 0.41 AUD)
   return totalFramePriceAUD / 0.41;

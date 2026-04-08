@@ -181,6 +181,7 @@ export default function Header() {
                 title={currency === 'AED' ? 'UAE' : currency}
               >
                 <img
+                  key={`header-flag-${currency}`}
                   src={getCurrencyIcon(currency)}
                   alt={`${currency} flag`}
                   className="w-full h-full block"
@@ -197,6 +198,7 @@ export default function Header() {
                 >
                   <div className="relative w-4 h-4 rounded-full overflow-hidden border border-gray-200">
                     <img
+                      key={`menu-flag-${currency}`}
                       src={getCurrencyIcon(currency)}
                       alt={currency}
                       className="w-full h-full block"

@@ -8,7 +8,7 @@ interface CurrencyContextType {
     currency: Currency;
     setCurrency: (currency: Currency) => void;
     convertPrice: (priceInAED: number) => number;
-    formatPrice: (priceInAED: number) => string;
+    formatPrice: (priceInAED: number, showDecimals?: boolean) => string;
     getCurrencySymbol: () => string;
 }
 
@@ -55,12 +55,15 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
         return CURRENCY_SYMBOLS[currency];
     };
 
-    const formatPrice = (priceInAED: number): string => {
+    const formatPrice = (priceInAED: number, showDecimals: boolean = false): string => {
         const convertedPrice = convertPrice(priceInAED);
         const symbol = getCurrencySymbol();
 
-        // Format with thousands separator and 2 decimal places
-        const formattedAmount = convertedPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const options = showDecimals
+            ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+            : { minimumFractionDigits: 0, maximumFractionDigits: 0 };
+
+        const formattedAmount = convertedPrice.toLocaleString('en-US', options);
 
         // For AED, put symbol after the number; for others, before
         if (currency === 'AED') {

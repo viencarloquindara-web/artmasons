@@ -122,7 +122,7 @@ export default function CartPage() {
                         {item.frameOption && item.frameOption !== 'Unframed' && (
                           <p className="font-serif text-sm text-gray-700">
                             <span className="font-semibold">Frame:</span> {item.frameOption}
-                            {item.framePrice ? ` (+${formatPrice(item.framePrice)})` : ''}
+                            {item.framePrice ? ` (+${formatPrice(item.framePrice, true)})` : ''}
                           </p>
                         )}
                       </div>
@@ -153,11 +153,11 @@ export default function CartPage() {
                         {/* Price */}
                         <div className="text-right">
                           <p className="font-serif text-2xl font-bold text-[#800000] tabular-nums">
-                            {formatPrice((item.price + (item.framePrice || 0)) * item.quantity)}
+                            {formatPrice((item.price + (item.framePrice || 0)) * item.quantity, true)}
                           </p>
                           {item.quantity > 1 && (
                             <p className="font-serif text-sm text-gray-500 tabular-nums">
-                              {formatPrice(item.price + (item.framePrice || 0))} each
+                              {formatPrice(item.price + (item.framePrice || 0), true)} each
                             </p>
                           )}
                         </div>
@@ -219,13 +219,13 @@ export default function CartPage() {
                   <div className="space-y-3 mb-6 pb-6 border-b border-gray-300">
                     <div className="flex justify-between items-baseline font-serif">
                       <span className="text-gray-700">Subtotal:</span>
-                      <span className="font-semibold tabular-nums">{formatPrice(subtotal)}</span>
+                      <span className="font-semibold tabular-nums">{formatPrice(subtotal, true)}</span>
                     </div>
 
                     {promoApplied && (
                       <div className="flex justify-between items-baseline font-serif text-green-600">
                         <span>Discount (10%):</span>
-                        <span className="font-semibold tabular-nums">-{formatPrice(discount)}</span>
+                        <span className="font-semibold tabular-nums">-{formatPrice(discount, true)}</span>
                       </div>
                     )}
 
@@ -236,13 +236,13 @@ export default function CartPage() {
 
                     <div className="flex justify-between items-baseline font-serif">
                       <span className="text-gray-700">{taxLabel}</span>
-                      <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
+                      <span className="font-semibold tabular-nums">{formatPrice(tax, true)}</span>
                     </div>
                   </div>
 
                   <div className="flex justify-between items-baseline font-serif text-xl font-bold mb-6">
                     <span className="text-gray-900">Total:</span>
-                    <span className="text-[#800000] tabular-nums">{formatPrice(total)}</span>
+                    <span className="text-[#800000] tabular-nums">{formatPrice(total, true)}</span>
                   </div>
 
                   <Link

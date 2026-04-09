@@ -6,13 +6,16 @@ import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import PageTransition from '../../components/PageTransition';
 import PopularArtCarousel from '../../components/PopularArtCarousel';
-import { ARTWORKS, generateSlug, getArtworkBySlug, getArtworkSlug, type Artwork } from '../../../data/artworks';
-import { getCategorySlugs } from '../../../data/popularCategories';
+import { useArtworks, generateSlug, getArtworkSlug, generateArtistSlug, type FirestoreArtwork } from '../../hooks/useArtworks';
 import QuoteRequestModal from '../../components/QuoteRequestModal';
 import { useCurrency } from '../../context/CurrencyContext';
+import { Loader2 } from 'lucide-react';
+
+// Static category slug mappings - kept for curated lists
+import { getCategorySlugs } from '../../../data/popularCategories';
 
 
-const getPrimaryPricing = (artwork: Artwork) => {
+const getPrimaryPricing = (artwork: FirestoreArtwork) => {
   const hasOptions = Array.isArray(artwork.options) && artwork.options.length > 0;
   const mainOption = hasOptions && artwork.options ? artwork.options[0] : null;
   const price = mainOption?.price ?? artwork.basePrice ?? artwork.price ?? null;
@@ -27,24 +30,20 @@ function humanize(slug: string) {
     .join(' ');
 }
 
-function matchesCategory(artwork: Artwork, slug?: string) {
+function matchesCategory(artwork: FirestoreArtwork, slug?: string) {
   if (!slug) return false;
   const lower = String(slug).replace(/-/g, ' ').toLowerCase();
   const title = (artwork.name ?? '').toLowerCase();
   const artist = (artwork.artist ?? '').toLowerCase();
 
-  // Direct artist match (e.g., "monet", "van gogh")
   if (artist.includes(lower)) return true;
-  // match against artist slugified tokens (e.g., "van-gogh")
   try {
     const artistSlug = generateSlug(artwork.artist ?? '');
     if (artistSlug.includes(lower.replace(/\s+/g, '-'))) return true;
   } catch { }
 
-  // Direct title match
   if (title.includes(lower)) return true;
 
-  // Common category heuristics
   if (lower.includes('portrait')) {
     return title.includes('portrait') || title.includes('portrait of');
   }
@@ -58,7 +57,6 @@ function matchesCategory(artwork: Artwork, slug?: string) {
     return landscapeKeywords.some((k) => title.includes(k));
   }
 
-  // Fallback: check if artist contains last word of slug
   const slugLast = lower.split(' ').slice(-1)[0];
   if (slugLast && artist.includes(slugLast)) return true;
 
@@ -72,6 +70,9 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
   const [resolvedParams, setResolvedParams] = React.useState<{ category: string } | null>(null);
   const [resolvedSearchParams, setResolvedSearchParams] = React.useState<{ sort?: string }>({});
 
+  // Fetch from Firestore via public API
+  const { artworks: allArtworks, loading } = useArtworks();
+
   React.useEffect(() => {
     params.then(setResolvedParams);
     if (searchParams) {
@@ -79,34 +80,49 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
     }
   }, [params, searchParams]);
 
-  if (!resolvedParams) return null;
+  if (!resolvedParams || loading) {
+    return (
+      <main className="min-h-screen bg-art-texture text-black font-serif">
+        <PageTransition>
+          <PopularArtCarousel />
+          <div className="w-full px-4 py-8 relative z-10">
+            <div className="flex justify-center items-center py-20">
+              <Loader2 size={40} className="animate-spin text-[#800000]" />
+              <span className="ml-4 font-serif text-lg text-gray-600">Loading artworks...</span>
+            </div>
+          </div>
+        </PageTransition>
+      </main>
+    );
+  }
 
   const { category } = resolvedParams;
   const slug = category ?? '';
   const sort = resolvedSearchParams.sort || 'default';
 
-  // Try curated lists first (exact controlled lists from `data/popularCategories.ts`)
+  // Try curated lists first (from static data - these are slug arrays)
   const curatedSlugs = getCategorySlugs(slug);
-  let filtered: Artwork[] = [];
+  let filtered: FirestoreArtwork[] = [];
 
   if (curatedSlugs && curatedSlugs.length > 0) {
-    filtered = curatedSlugs
-      .map((s) => getArtworkBySlug(s))
-      .filter((a): a is Artwork => Boolean(a));
+    // Match curated slugs against Firestore data
+    const slugSet = new Set(curatedSlugs);
+    filtered = allArtworks.filter((a) => slugSet.has(a.slug));
+    // Preserve curated order
+    filtered.sort((a, b) => curatedSlugs.indexOf(a.slug) - curatedSlugs.indexOf(b.slug));
   } else {
-    filtered = ARTWORKS.filter((a) => matchesCategory(a, slug));
+    filtered = allArtworks.filter((a) => matchesCategory(a, slug));
   }
 
   const title = slug ? humanize(slug) : 'Popular Art';
 
-  // Apply sorting (server-side) — default preserves curated order
+  // Apply sorting
   if (sort === 'title') {
     filtered = filtered.slice().sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   } else if (sort === 'artist') {
     filtered = filtered.slice().sort((a, b) => (a.artist ?? '').localeCompare(b.artist ?? ''));
   }
 
-  // Render full list (no hero thumbnail)
   const gridItems = filtered;
 
   return (
@@ -139,12 +155,11 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
           {filtered.length === 0 ? (
             <div className="py-20 text-center bg-white/60 rounded-lg">
               <h2 className="font-serif text-xl font-bold text-gray-700">No artworks found</h2>
-              <p className="text-gray-500 mt-2">We couldn&apos;t find artworks for “{title}”.</p>
+              <p className="text-gray-500 mt-2">We couldn&apos;t find artworks for &ldquo;{title}&rdquo;.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {gridItems.map((art) => {
-                // Get pricing directly from the artwork
                 const pricing = getPrimaryPricing(art);
 
                 return (
@@ -152,7 +167,6 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
                     key={getArtworkSlug(art)}
                     className="block bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 group hover:border-[#800000]/20 border border-transparent"
                   >
-                    {/* Image */}
                     <Link href={`/artworks/${getArtworkSlug(art)}?from=popular-art&category=${slug}`} className="block cursor-pointer">
                       <div className="relative bg-gray-50 aspect-[3/4] overflow-hidden">
                         <Image
@@ -168,26 +182,18 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
                     </Link>
 
                     <div className="p-5">
-                      {/* Title - Clickable */}
                       <Link href={`/artworks/${getArtworkSlug(art)}?from=popular-art&category=${slug}`}>
                         <h3 className="font-serif text-base font-bold text-[#800000] mb-1.5 line-clamp-2 leading-snug min-h-[2.8rem] hover:underline cursor-pointer">
                           {art.name}
                         </h3>
                       </Link>
 
-                      {/* Year */}
                       {art.year && (
-                        <p className="font-serif text-sm text-gray-500 mb-1.5">
-                          {art.year}
-                        </p>
+                        <p className="font-serif text-sm text-gray-500 mb-1.5">{art.year}</p>
                       )}
 
-                      {/* Artist */}
-                      <p className="font-serif text-sm text-[#4A5568] mb-3 font-medium line-clamp-1">
-                        {art.artist}
-                      </p>
+                      <p className="font-serif text-sm text-[#4A5568] mb-3 font-medium line-clamp-1">{art.artist}</p>
 
-                      {/* Star Rating */}
                       <div className="flex gap-0.5 mb-4 justify-center">
                         {[...Array(5)].map((_, i) => (
                           <svg key={i} className="w-5 h-5 fill-orange-400" viewBox="0 0 20 20">
@@ -196,12 +202,9 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
                         ))}
                       </div>
 
-                      {/* Product Buttons */}
                       <div className="grid grid-cols-2 gap-2.5 mb-4">
                         <Link href={`/artworks/${getArtworkSlug(art)}?from=popular-art&category=${slug}`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
-                          <div className="font-serif text-xs text-gray-600 mb-1">
-                            {pricing.label}
-                          </div>
+                          <div className="font-serif text-xs text-gray-600 mb-1">{pricing.label}</div>
                           <div className="font-serif text-base font-bold text-[#800000]">
                             {pricing.price !== null && pricing.price !== undefined
                               ? formatPrice(pricing.price)
@@ -220,7 +223,6 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
                         </button>
                       </div>
 
-                      {/* Additional Info */}
                       <div className="text-xs font-serif text-gray-500 leading-relaxed space-y-1 pt-3 border-t border-gray-100">
                         <p className="line-clamp-1">{art.artist}</p>
                         <p className="line-clamp-1">Original Size: {art.originalDimensions || '73.7 x 92.1 cm'}</p>
@@ -235,7 +237,6 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
         </div>
       </PageTransition>
 
-      {/* Quote Request Modal */}
       <QuoteRequestModal
         open={showQuoteModal}
         onClose={() => {

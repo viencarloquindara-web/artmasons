@@ -3,11 +3,40 @@ import { Inter } from 'next/font/google';
 import PageTransition from '../../components/PageTransition';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import ClientProductDetails from '../ClientProductDetails';
-import { type Artwork, ARTWORKS, generateArtistSlug, getArtworkBySlug, getArtworkSlug, enrichArtworkWithOptions } from '../../../data/artworks';
+import {
+  getArtworkBySlug,
+  getSimilarArtworks,
+  enrichArtworkWithOptions,
+  generateArtistSlug,
+  type FirestoreArtwork,
+} from '../../lib/firebasePublic';
+
+// Keep static fallback imports for cases where Firestore might be empty
+import { type Artwork, ARTWORKS, generateArtistSlug as generateArtistSlugStatic, getArtworkBySlug as getArtworkBySlugStatic, getArtworkSlug, enrichArtworkWithOptions as enrichStatic } from '../../../data/artworks';
 import { getFamousArtworkBySlug, getFamousArtworkSlug, FAMOUS_ART } from '../../../data/famousAndTop100';
 
 // --- Fonts ---
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+
+function firestoreToArtwork(fa: FirestoreArtwork): Artwork {
+  return {
+    name: fa.name,
+    artist: fa.artist,
+    year: fa.year,
+    originalDimensions: fa.originalDimensions,
+    sellingDimensions: fa.sellingDimensions,
+    price: fa.price,
+    image: fa.cloudinaryImages?.full || fa.cloudinaryImages?.medium || fa.image,
+    artistLifespan: fa.artistLifespan,
+    slug: fa.slug,
+    letter: fa.letter || fa.artist.charAt(0).toUpperCase(),
+    currency: fa.currency,
+    basePrice: fa.basePrice,
+    options: fa.options,
+    location: fa.location,
+    hammerPrice: fa.hammerPrice,
+  };
+}
 
 // --- MAIN PRODUCT PAGE ---
 export default async function ProductDetailsPage({
@@ -22,72 +51,91 @@ export default async function ProductDetailsPage({
   const from = sp?.from;
   const category = sp?.category;
 
-  // First try to find in main ARTWORKS collection
-  let artwork = getArtworkBySlug(slug as string) as Artwork | null;
+  let artwork: Artwork | null = null;
+  let similarArtworks: (Artwork & { _slug?: string })[] = [];
 
-  // Enrich with options if found in ARTWORKS
-  if (artwork) {
-    artwork = enrichArtworkWithOptions(artwork);
+  // -------- Try Firestore first --------
+  try {
+    const firestoreDoc = await getArtworkBySlug(slug);
+    if (firestoreDoc) {
+      const enriched = enrichArtworkWithOptions(firestoreDoc);
+      artwork = firestoreToArtwork(enriched);
+
+      // Fetch similar artworks from Firestore
+      const similarDocs = await getSimilarArtworks(firestoreDoc.artist, slug, 4);
+      similarArtworks = similarDocs.map((doc) => {
+        const enrichedSimilar = enrichArtworkWithOptions(doc);
+        return { ...firestoreToArtwork(enrichedSimilar), _slug: doc.slug };
+      });
+    }
+  } catch (err) {
+    console.error('Firestore lookup failed, falling back to static data:', err);
   }
 
-  // If not found, try to find in FAMOUS_ART collection
+  // -------- Fallback to static data if Firestore didn't have it --------
   if (!artwork) {
-    const famousArtwork = getFamousArtworkBySlug(slug as string);
-    if (famousArtwork) {
-      // Transform FamousArtwork to Artwork format
-      artwork = {
-        name: famousArtwork.title,
-        artist: famousArtwork.artist,
-        year: famousArtwork.year,
-        originalDimensions: famousArtwork.originalSize,
-        sellingDimensions: famousArtwork.originalSize,
-        price: famousArtwork.basePrice,
-        image: famousArtwork.image,
-        artistLifespan: famousArtwork.artistLife,
-        slug: slug as string,
-        letter: famousArtwork.artist.charAt(0).toUpperCase(),
-        currency: famousArtwork.currency,
-        basePrice: famousArtwork.basePrice,
-        options: famousArtwork.options,
-        location: famousArtwork.location,
-        hammerPrice: famousArtwork.hammerPrice,
-      };
+    let staticArtwork = getArtworkBySlugStatic(slug as string) as Artwork | null;
+    if (staticArtwork) {
+      staticArtwork = enrichStatic(staticArtwork);
+      artwork = staticArtwork;
+    }
+
+    if (!artwork) {
+      const famousArtwork = getFamousArtworkBySlug(slug as string);
+      if (famousArtwork) {
+        artwork = {
+          name: famousArtwork.title,
+          artist: famousArtwork.artist,
+          year: famousArtwork.year,
+          originalDimensions: famousArtwork.originalSize,
+          sellingDimensions: famousArtwork.originalSize,
+          price: famousArtwork.basePrice,
+          image: famousArtwork.image,
+          artistLifespan: famousArtwork.artistLife,
+          slug: slug as string,
+          letter: famousArtwork.artist.charAt(0).toUpperCase(),
+          currency: famousArtwork.currency,
+          basePrice: famousArtwork.basePrice,
+          options: famousArtwork.options,
+          location: famousArtwork.location,
+          hammerPrice: famousArtwork.hammerPrice,
+        };
+      }
+    }
+
+    // Static similar artworks fallback
+    if (artwork && similarArtworks.length === 0) {
+      similarArtworks = [
+        ...ARTWORKS.filter(
+          (item) => item.artist === artwork!.artist && getArtworkSlug(item) !== slug
+        ).map(item => enrichStatic({ ...item, _slug: getArtworkSlug(item) } as Artwork & { _slug: string })),
+        ...FAMOUS_ART.filter(
+          (item) => item.artist === artwork!.artist && getFamousArtworkSlug(item) !== slug
+        ).map(item => ({
+          name: item.title,
+          artist: item.artist,
+          year: item.year,
+          originalDimensions: item.originalSize,
+          sellingDimensions: item.originalSize,
+          price: item.basePrice,
+          image: item.image,
+          artistLifespan: item.artistLife,
+          slug: getFamousArtworkSlug(item),
+          letter: item.artist.charAt(0).toUpperCase(),
+          currency: item.currency,
+          basePrice: item.basePrice,
+          options: item.options,
+          location: item.location,
+          hammerPrice: item.hammerPrice,
+          _slug: getFamousArtworkSlug(item)
+        } as Artwork & { _slug: string }))
+      ].slice(0, 4);
     }
   }
 
-  // Find similar artworks from both collections
-  const similarArtworks = artwork
-    ? [
-      ...ARTWORKS.filter(
-        (item) => item.artist === artwork.artist && getArtworkSlug(item) !== slug
-      ).map(item => enrichArtworkWithOptions({ ...item, _slug: getArtworkSlug(item) } as Artwork & { _slug: string })),
-      ...FAMOUS_ART.filter(
-        (item) => item.artist === artwork.artist && getFamousArtworkSlug(item) !== slug
-      ).map(item => ({
-        name: item.title,
-        artist: item.artist,
-        year: item.year,
-        originalDimensions: item.originalSize,
-        sellingDimensions: item.originalSize,
-        price: item.basePrice,
-        image: item.image,
-        artistLifespan: item.artistLife,
-        slug: getFamousArtworkSlug(item),
-        letter: item.artist.charAt(0).toUpperCase(),
-        currency: item.currency,
-        basePrice: item.basePrice,
-        options: item.options,
-        location: item.location,
-        hammerPrice: item.hammerPrice,
-        _slug: getFamousArtworkSlug(item)
-      } as Artwork & { _slug: string }))
-    ].slice(0, 4)
-    : [];
-
-  // Breadcrumbs component always prepends Home, so provide trail based on referrer
+  // Breadcrumbs
   let breadcrumbs;
   if (from === 'popular-art' && category) {
-    // User came from popular art category page
     const categoryLabel = category
       .replace(/-/g, ' ')
       .split(' ')
@@ -105,7 +153,6 @@ export default async function ProductDetailsPage({
         { label: 'Artwork', href: `/artworks/${slug}` },
       ];
   } else if (from === 'top-100') {
-    // User came from Top 100 Paintings page
     breadcrumbs = artwork
       ? [
         { label: 'Top 100 Paintings', href: '/top-100' },
@@ -116,7 +163,6 @@ export default async function ProductDetailsPage({
         { label: 'Artwork', href: `/artworks/${slug}` },
       ];
   } else {
-    // Default: Artists A-Z path
     breadcrumbs = artwork
       ? [
         { label: 'Artists A-Z', href: '/artists-a-z' },
@@ -133,12 +179,10 @@ export default async function ProductDetailsPage({
     <main className={`${inter.variable} min-h-screen bg-art-texture text-black font-serif text-base`}>
       <PageTransition>
         <div className="w-full px-4 py-4 md:py-6 relative z-10">
-          {/* Breadcrumb */}
           <div className="mb-4 md:mb-6">
             <Breadcrumbs items={breadcrumbs} />
           </div>
 
-          {/* Client-rendered product details (interactive) */}
           {artwork ? (
             <ClientProductDetails
               artwork={artwork}

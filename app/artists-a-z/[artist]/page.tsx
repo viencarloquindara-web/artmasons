@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import PageTransition from '../../components/PageTransition';
 import ArtistsAZNavigation from '../../components/ArtistsAZNavigation';
-import { getArtworkSlug, getArtworksByArtistSlug, getArtistNameBySlug, type Artwork } from '../../../data/artworks';
+import { useArtworks, generateSlug, getArtworkSlug, generateArtistSlug, type FirestoreArtwork } from '../../hooks/useArtworks';
 import QuoteRequestModal from '../../components/QuoteRequestModal';
 import { useCurrency } from '../../context/CurrencyContext';
 
@@ -18,14 +18,12 @@ const humanizeSlug = (slug: string) =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 
-const sortArtworks = (items: Artwork[], sort: string) => {
+const sortArtworks = (items: FirestoreArtwork[], sort: string) => {
   if (sort === 'title') {
     return items.slice().sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   }
   if (sort === 'year') {
-    return items
-      .slice()
-      .sort((a, b) => (a.year ?? '').localeCompare(b.year ?? ''));
+    return items.slice().sort((a, b) => (a.year ?? '').localeCompare(b.year ?? ''));
   }
   return items;
 };
@@ -43,6 +41,9 @@ export default function ArtistPage({
   const [resolvedParams, setResolvedParams] = React.useState<{ artist: string } | null>(null);
   const [resolvedSearchParams, setResolvedSearchParams] = React.useState<{ sort?: string }>({});
 
+  // Fetch all artworks from Firestore
+  const { artworks: allArtworks, loading } = useArtworks();
+
   React.useEffect(() => {
     params.then(setResolvedParams);
     if (searchParams) {
@@ -50,14 +51,32 @@ export default function ArtistPage({
     }
   }, [params, searchParams]);
 
-  if (!resolvedParams) return null;
+  if (!resolvedParams || loading) {
+    return (
+      <main className="min-h-screen bg-white text-black font-serif">
+        <PageTransition>
+          <ArtistsAZNavigation />
+          <div className="w-full px-4 py-8">
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#800000]"></div>
+              <span className="ml-4 font-serif text-lg text-gray-600">Loading artworks...</span>
+            </div>
+          </div>
+        </PageTransition>
+      </main>
+    );
+  }
 
   const { artist } = resolvedParams;
   const sort = resolvedSearchParams.sort ?? 'default';
 
   const artistSlug = artist ?? '';
-  const artworks = getArtworksByArtistSlug(artistSlug);
-  const displayName = getArtistNameBySlug(artistSlug) ?? humanizeSlug(artistSlug);
+
+  // Filter artworks by artist slug
+  const artworks = allArtworks.filter(a => generateArtistSlug(a.artist) === artistSlug);
+
+  // Get display name from first matching artwork
+  const displayName = artworks.length > 0 ? artworks[0].artist : humanizeSlug(artistSlug);
   const sortedArtworks = sortArtworks(artworks, sort);
 
   return (
@@ -87,24 +106,9 @@ export default function ArtistPage({
               <div className="font-serif text-sm text-gray-600">{sortedArtworks.length} items</div>
               <div className="font-serif text-sm text-gray-600">
                 <span className="mr-2">Sort:</span>
-                <Link
-                  href={`/artists-a-z/${artistSlug}`}
-                  className={`px-2 ${sort === 'default' ? 'font-semibold text-black' : ''}`}
-                >
-                  Default
-                </Link>
-                <Link
-                  href={`/artists-a-z/${artistSlug}?sort=title`}
-                  className={`px-2 ${sort === 'title' ? 'font-semibold text-black' : ''}`}
-                >
-                  Title
-                </Link>
-                <Link
-                  href={`/artists-a-z/${artistSlug}?sort=year`}
-                  className={`px-2 ${sort === 'year' ? 'font-semibold text-black' : ''}`}
-                >
-                  Year
-                </Link>
+                <Link href={`/artists-a-z/${artistSlug}`} className={`px-2 ${sort === 'default' ? 'font-semibold text-black' : ''}`}>Default</Link>
+                <Link href={`/artists-a-z/${artistSlug}?sort=title`} className={`px-2 ${sort === 'title' ? 'font-semibold text-black' : ''}`}>Title</Link>
+                <Link href={`/artists-a-z/${artistSlug}?sort=year`} className={`px-2 ${sort === 'year' ? 'font-semibold text-black' : ''}`}>Year</Link>
               </div>
             </div>
           </header>
@@ -113,13 +117,10 @@ export default function ArtistPage({
             <div className="py-20 text-center">
               <h2 className="font-serif text-xl font-bold text-gray-700">No artworks found</h2>
               <p className="text-gray-500 mt-2">
-                We could not find artworks for “{displayName}”. Try returning to the artists list.
+                We could not find artworks for &ldquo;{displayName}&rdquo;. Try returning to the artists list.
               </p>
               <div className="mt-4">
-                <Link
-                  href="/artists-a-z"
-                  className="inline-flex items-center px-4 py-2 rounded bg-[#800000] text-white hover:bg-[#660000] transition-colors"
-                >
+                <Link href="/artists-a-z" className="inline-flex items-center px-4 py-2 rounded bg-[#800000] text-white hover:bg-[#660000] transition-colors">
                   Back to Artists A-Z
                 </Link>
               </div>
@@ -144,24 +145,15 @@ export default function ArtistPage({
                   </Link>
 
                   <div className="p-5">
-                    {/* Title - Clickable */}
                     <Link href={`/artworks/${getArtworkSlug(art)}`}>
                       <h3 className="font-serif text-base font-bold text-[#800000] mb-1.5 line-clamp-2 leading-snug min-h-[2.8rem] hover:underline cursor-pointer">
                         {art.name}
                       </h3>
                     </Link>
 
-                    {/* Year */}
-                    <p className="font-serif text-sm text-gray-500 mb-1.5">
-                      {art.year}
-                    </p>
+                    <p className="font-serif text-sm text-gray-500 mb-1.5">{art.year}</p>
+                    <p className="font-serif text-sm text-[#4A5568] mb-3 font-medium line-clamp-1">{art.artist}</p>
 
-                    {/* Artist */}
-                    <p className="font-serif text-sm text-[#4A5568] mb-3 font-medium line-clamp-1">
-                      {art.artist}
-                    </p>
-
-                    {/* Star Rating */}
                     <div className="flex gap-0.5 mb-4 justify-center">
                       {[...Array(5)].map((_, i) => (
                         <svg key={i} className="w-5 h-5 fill-orange-400" viewBox="0 0 20 20">
@@ -170,7 +162,6 @@ export default function ArtistPage({
                       ))}
                     </div>
 
-                    {/* Product Buttons */}
                     <div className="grid grid-cols-2 gap-2.5 mb-4">
                       <Link href={`/artworks/${getArtworkSlug(art)}`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
                         <div className="font-serif text-xs text-gray-600 mb-1">Original Size</div>
@@ -190,7 +181,6 @@ export default function ArtistPage({
                       </button>
                     </div>
 
-                    {/* Additional Info */}
                     <div className="text-xs font-serif text-gray-500 leading-relaxed space-y-1 pt-3 border-t border-gray-100">
                       <p className="line-clamp-1">{art.artist}</p>
                       <p className="line-clamp-1">Year: {art.year}</p>
@@ -204,7 +194,6 @@ export default function ArtistPage({
         </div>
       </PageTransition>
 
-      {/* Quote Request Modal */}
       <QuoteRequestModal
         open={showQuoteModal}
         onClose={() => {

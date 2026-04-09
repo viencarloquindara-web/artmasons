@@ -7,11 +7,15 @@ import {
   Mail,
   Video,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  const pathname = usePathname();
   const [email, setEmail] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [message, setMessage] = React.useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  if (pathname?.startsWith("/admin")) return null;
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();

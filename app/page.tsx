@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore, useCallback } from "react";
+import React, { useState, useEffect, useSyncExternalStore, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -13,8 +13,7 @@ import {
   Sparkles,
   CheckCircle,
 } from "lucide-react";
-import { ARTWORKS, getArtworkSlug } from "../data/artworks";
-import { FAMOUS_ART, TOP_100_PAINTINGS, getFamousArtworkSlug } from "../data/famousAndTop100";
+import { useArtworks, generateSlug, type FirestoreArtwork } from "./hooks/useArtworks";
 
 function shuffle<T>(arr: T[]) {
   const a = arr.slice();
@@ -165,39 +164,9 @@ const TESTIMONIALS_DATA = [
   "Our Prestigious Hotel needed hand-painted art not flat prints to match the decor,  What started as an idea translated into a master-piece!",
 ];
 
-// Famous Art collection from PDF data - mapped to display format
-const ART_OF_THE_DAY = FAMOUS_ART.map((item) => {
-  // Try to find matching artwork in main ARTWORKS collection for slug
-  const byTitleArtist = ARTWORKS.find(
-    (a) =>
-      (a.name ?? "").toLowerCase() === item.title.toLowerCase() &&
-      (a.artist ?? "").toLowerCase().replace(/\s+/g, ' ') === item.artist.toLowerCase().replace(/\s+/g, ' '),
-  );
-
-  return {
-    title: item.title,
-    artist: item.artist,
-    image: item.image,
-    slug: byTitleArtist ? getArtworkSlug(byTitleArtist) : getFamousArtworkSlug(item),
-  };
-});
-
-// Top 100 Paintings collection from PDF data - mapped to display format
-const TOP_100_ARTS = TOP_100_PAINTINGS.map((item) => {
-  // Try to find matching artwork in main ARTWORKS collection for slug
-  const byTitleArtist = ARTWORKS.find(
-    (a) =>
-      (a.name ?? "").toLowerCase() === item.title.toLowerCase() &&
-      (a.artist ?? "").toLowerCase().replace(/\s+/g, ' ') === item.artist.toLowerCase().replace(/\s+/g, ' '),
-  );
-
-  return {
-    title: item.title,
-    artist: item.artist,
-    image: item.image,
-    slug: byTitleArtist ? getArtworkSlug(byTitleArtist) : getFamousArtworkSlug(item),
-  };
-});
+// These will be computed from Firestore data inside the component
+// (kept as placeholders for static fallback)
+const EMPTY_ART_ARRAY: { title: string; artist: string; image: string; slug: string }[] = [];
 
 // --- QUIZ DATA ---
 interface QuizQuestion {
@@ -341,6 +310,26 @@ export default function ArtMasonsLanding() {
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [famousAutoPlay, setFamousAutoPlay] = useState(true);
 
+  // Fetch artworks from Firestore
+  const { artworks: firestoreArtworks } = useArtworks();
+
+  // Derive ART_OF_THE_DAY and TOP_100_ARTS from Firestore data
+  const ART_OF_THE_DAY = useMemo(() => {
+    const famous = firestoreArtworks.filter(a => a.category === 'famous-art');
+    if (famous.length === 0) return EMPTY_ART_ARRAY;
+    return famous.map(item => ({
+      title: item.name,
+      artist: item.artist,
+      image: item.image,
+      slug: item.slug,
+    }));
+  }, [firestoreArtworks]);
+
+  const TOP_100_ARTS = useMemo(() => {
+    // Top 100 is the same as Famous Art in the current data model
+    return ART_OF_THE_DAY;
+  }, [ART_OF_THE_DAY]);
+
   // --- QUIZ STATES ---
   const [quizStarted, setQuizStarted] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -410,14 +399,14 @@ export default function ArtMasonsLanding() {
   );
 
   const top100Order = React.useMemo(() => {
-    if (!isClient) return Array.from({ length: TOP_100_ARTS.length }, (_, i) => i);
+    if (!isClient || TOP_100_ARTS.length === 0) return [];
     return shuffle(Array.from({ length: TOP_100_ARTS.length }, (_, i) => i));
-  }, [isClient]);
+  }, [isClient, TOP_100_ARTS.length]);
 
   const famousArtOrder = React.useMemo(() => {
-    if (!isClient) return Array.from({ length: ART_OF_THE_DAY.length }, (_, i) => i);
+    if (!isClient || ART_OF_THE_DAY.length === 0) return [];
     return shuffle(Array.from({ length: ART_OF_THE_DAY.length }, (_, i) => i));
-  }, [isClient]);
+  }, [isClient, ART_OF_THE_DAY.length]);
 
   useEffect(() => {
     const testimonialTimer = setInterval(() => {
@@ -445,8 +434,8 @@ export default function ArtMasonsLanding() {
 
   const currentArray = playTop100Random ? TOP_100_ARTS : ART_OF_THE_DAY;
   const currentArt = playTop100Random
-    ? TOP_100_ARTS[top100Order[currentArtIndex] ?? currentArtIndex]
-    : ART_OF_THE_DAY[famousArtOrder[currentArtIndex] ?? currentArtIndex];
+    ? TOP_100_ARTS[top100Order[currentArtIndex] ?? currentArtIndex] || null
+    : ART_OF_THE_DAY[famousArtOrder[currentArtIndex] ?? currentArtIndex] || null;
 
   // --- CENTRALIZED TRANSITION LOGIC ---
   const triggerArtTransition = useCallback((direction: 'next' | 'prev') => {
@@ -553,25 +542,27 @@ export default function ArtMasonsLanding() {
             {/* IMAGE CONTAINER */}
             <div className="absolute inset-0">
               <AnimatePresence>
-                <motion.div
-                  key={currentArtIndex}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.8 }}
-                  className="absolute inset-0"
-                >
-                  <Image
-                    src={currentArt.image}
-                    alt={currentArt.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 66vw"
-                    className="object-contain z-10 drop-shadow-2xl"
-                    style={{ aspectRatio: '3/4' }}
-                    priority={currentArtIndex === 0}
-                    quality={90}
-                  />
-                </motion.div>
+                {currentArt && (
+                  <motion.div
+                    key={currentArtIndex}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.8 }}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={currentArt.image}
+                      alt={currentArt.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 66vw"
+                      className="object-contain z-10 drop-shadow-2xl"
+                      style={{ aspectRatio: '3/4' }}
+                      priority={currentArtIndex === 0}
+                      quality={90}
+                    />
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
 
@@ -624,13 +615,13 @@ export default function ArtMasonsLanding() {
             </button>
 
             <Link
-              href={isClient && currentArt.slug ? `/artworks/${currentArt.slug}` : "#"}
+              href={isClient && currentArt?.slug ? `/artworks/${currentArt.slug}` : "#"}
               className="absolute inset-0 z-30 cursor-pointer"
             >
               <div className="w-full h-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="text-center text-white p-6 border-2 border-white">
                   <p className="font-serif text-3xl italic mb-2">
-                    {isClient ? currentArt.title : ""}
+                    {isClient ? currentArt?.title : ""}
                   </p>
                   <p className="font-serif text-xs uppercase tracking-widest">
                     Click to View Details
@@ -640,7 +631,7 @@ export default function ArtMasonsLanding() {
             </Link>
 
             <Link
-              href={isClient && currentArt.slug ? `/artworks/${currentArt.slug}` : "#"}
+              href={isClient && currentArt?.slug ? `/artworks/${currentArt.slug}` : "#"}
               onClick={(e) => { e.stopPropagation(); }}
               aria-label="Buy now"
               className="absolute z-50 inline-flex items-center justify-center bg-[#800000] text-white w-20 h-20 md:w-24 md:h-24 rounded-full font-bold uppercase tracking-wider shadow-lg hover:bg-[#9a0000] transition-all duration-300 text-xs md:text-sm bottom-23 left-1/2 -translate-x-1/2 md:bottom-[105px] transform scale-100"

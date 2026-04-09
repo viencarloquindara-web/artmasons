@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 export default function BackToTop() {
+  const pathname = usePathname();
   const [showTop, setShowTop] = useState(false);
   const [showBottom, setShowBottom] = useState(false);
 
@@ -45,7 +47,7 @@ export default function BackToTop() {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
   };
 
-  if (!showTop && !showBottom) return null;
+  if ((!showTop && !showBottom) || pathname?.startsWith('/admin')) return null;
 
   return (
     <div className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[10000] flex flex-col gap-3">

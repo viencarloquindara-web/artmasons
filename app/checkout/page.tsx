@@ -388,12 +388,12 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                         <p className="font-serif text-xs text-gray-500 mb-0.5">Qty: {it.quantity}</p>
                         {it.frameOption && it.frameOption !== "Unframed" && (
                           <p className="font-serif text-xs text-gray-500">
-                            Frame: {it.frameOption} (+{formatPrice(it.framePrice || 0)})
+                            Frame: {it.frameOption} (+{formatPrice(it.framePrice || 0, true)})
                           </p>
                         )}
                       </div>
                       <div className="font-serif text-sm font-bold text-[#800000] tabular-nums whitespace-nowrap">
-                        {formatPrice(it.price * it.quantity)}
+                        {formatPrice(it.price * it.quantity, true)}
                       </div>
                     </div>
                   ))}
@@ -402,12 +402,12 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                 <div className="space-y-3 mb-6 pb-6 border-b border-gray-300">
                   <div className="flex justify-between items-baseline font-serif">
                     <span className="text-gray-700">Subtotal:</span>
-                    <span className="font-semibold tabular-nums">{formatPrice(subtotal)}</span>
+                    <span className="font-semibold tabular-nums">{formatPrice(subtotal, true)}</span>
                   </div>
                   {tax > 0 && (
                     <div className="flex justify-between items-baseline font-serif">
                       <span className="text-gray-700">{taxLabel}</span>
-                      <span className="font-semibold tabular-nums">{formatPrice(tax)}</span>
+                      <span className="font-semibold tabular-nums">{formatPrice(tax, true)}</span>
                     </div>
                   )}
                   <div className="flex justify-between items-baseline font-serif">
@@ -418,7 +418,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
 
                 <div className="flex justify-between items-baseline font-serif text-xl font-bold">
                   <span className="text-gray-900">Total:</span>
-                  <span className="text-[#800000] tabular-nums">{formatPrice(total)}</span>
+                  <span className="text-[#800000] tabular-nums">{formatPrice(total, true)}</span>
                 </div>
 
                 <div className="pt-6">

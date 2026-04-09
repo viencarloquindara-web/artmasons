@@ -3,29 +3,44 @@
 import React from 'react';
 import Link from 'next/link';
 import { Grid } from 'lucide-react';
-import { generateSlug, ARTWORKS } from '../../data/artworks';
+import { useArtworks, generateSlug, type FirestoreArtwork } from '../hooks/useArtworks';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-const getArtistLetter = (artistName: string): string => {
-  const artwork = ARTWORKS.find(item => item.artist === artistName);
+const getArtistLetter = (artistName: string, artworks: FirestoreArtwork[]): string => {
+  const artwork = artworks.find(item => item.artist === artistName);
   return artwork?.letter || 'A';
 };
 
 export default function ArtistsAZNavigation() {
-  // Get unique artists and count by letter
+  // Fetch from Firestore
+  const { artworks: ARTWORKS, loading } = useArtworks();
+
   const uniqueArtists = React.useMemo(() => {
     const artists = ARTWORKS.map(item => item.artist);
     return Array.from(new Set(artists)).sort();
-  }, []);
+  }, [ARTWORKS]);
 
   const letterCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
     ALPHABET.forEach(letter => {
-      counts[letter] = uniqueArtists.filter(artist => getArtistLetter(artist) === letter).length;
+      counts[letter] = uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === letter).length;
     });
     return counts;
-  }, [uniqueArtists]);
+  }, [uniqueArtists, ARTWORKS]);
+
+  if (loading) {
+    return (
+      <section className="bg-gray-50 py-6 border-b border-gray-200">
+        <div className="w-full px-4">
+          <h2 className="font-serif text-lg font-bold mb-4 text-gray-800">Browse by Letter</h2>
+          <div className="flex justify-center py-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#800000]"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-gray-50 py-6 border-b border-gray-200">
@@ -64,7 +79,6 @@ export default function ArtistsAZNavigation() {
           })}
         </div>
 
-        {/* View All Gallery Button */}
         <div className="mt-6 flex justify-center border-t border-gray-100 pt-6">
           <Link
             href="/artists-a-z?view=gallery"

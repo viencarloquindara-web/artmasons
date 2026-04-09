@@ -1,0 +1,117 @@
+'use client';
+
+/**
+ * React hook for fetching artwork data from the public API.
+ * Used by client components as a replacement for static data imports.
+ */
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import type { FirestoreArtwork } from '../lib/firebasePublic';
+
+// Re-export the type for convenience
+export type { FirestoreArtwork };
+
+// In-memory client-side cache
+const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
+const CLIENT_CACHE_TTL = 5_000; // 5 seconds to reduce admin staleness
+
+async function fetchArtworks(params?: Record<string, string>): Promise<FirestoreArtwork[]> {
+  const searchParams = new URLSearchParams(params || {});
+  const cacheKey = searchParams.toString() || '__all__';
+
+  // Check client cache
+  const cached = clientCache[cacheKey];
+  if (cached && Date.now() - cached.ts < CLIENT_CACHE_TTL) {
+    return cached.data;
+  }
+
+  const res = await fetch(`/api/public/artworks?${searchParams}`);
+  if (!res.ok) throw new Error('Failed to fetch artworks');
+  const json = await res.json();
+  const data = json.artworks as FirestoreArtwork[];
+
+  // Store in cache
+  clientCache[cacheKey] = { data, ts: Date.now() };
+  return data;
+}
+
+/** Fetch all artworks. */
+export function useArtworks() {
+  const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchArtworks()
+      .then((data) => {
+        if (!cancelled) {
+          setArtworks(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message);
+          setLoading(false);
+        }
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  return { artworks, loading, error };
+}
+
+/** Fetch artworks with custom query params. */
+export function useArtworksQuery(params: Record<string, string>) {
+  const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const paramsRef = useRef(JSON.stringify(params));
+
+  useEffect(() => {
+    const currentParams = JSON.stringify(params);
+    if (paramsRef.current !== currentParams) {
+      paramsRef.current = currentParams;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    fetchArtworks(params)
+      .then((data) => {
+        if (!cancelled) {
+          setArtworks(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message);
+          setLoading(false);
+        }
+      });
+    return () => { cancelled = true; };
+  }, [paramsRef.current]);
+
+  return { artworks, loading, error };
+}
+
+// ---------- Slug Utilities (shared with firebasePublic.ts) ----------
+
+export function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+}
+
+export function generateArtistSlug(artist: string): string {
+  return generateSlug(artist);
+}
+
+export function getArtworkSlug(artwork: FirestoreArtwork | string): string {
+  if (typeof artwork === 'string') return generateSlug(artwork);
+  return artwork.slug || generateSlug(artwork.name);
+}

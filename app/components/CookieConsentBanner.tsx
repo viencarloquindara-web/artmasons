@@ -4,8 +4,10 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Cookie } from 'lucide-react';
 import { useConsent } from '../context/ConsentContext';
+import { usePathname } from 'next/navigation';
 
 export default function CookieConsentBanner() {
+  const pathname = usePathname();
   const { isConsentGiven, acceptConsent, rejectConsent } = useConsent();
   const [showBanner, setShowBanner] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -28,7 +30,7 @@ export default function CookieConsentBanner() {
     }
   }, [isVisible, showBanner]);
 
-  if (!showBanner) return null;
+  if (!showBanner || pathname?.startsWith('/admin')) return null;
 
   const handleAccept = () => {
     setIsVisible(false);

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Search, ShoppingBag, Menu, X, Globe, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from "../context/CartContext";
@@ -30,6 +30,9 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+
+  if (pathname?.startsWith("/admin")) return null;
 
   const { count } = useCart();
   const { currency, setCurrency } = useCurrency();

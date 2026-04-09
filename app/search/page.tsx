@@ -4,12 +4,11 @@ import { useState, useEffect, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ARTWORKS } from "@/data/artworks";
+import { useArtworks, type FirestoreArtwork } from "../hooks/useArtworks";
 import { Search, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import Breadcrumbs from "../components/Breadcrumbs";
 import QuoteRequestModal from "../components/QuoteRequestModal";
-
-const THEME_RED = "#800000";
+import { useCurrency } from "../context/CurrencyContext";
 
 export default function SearchPage() {
   const searchParams = useSearchParams();
@@ -21,6 +20,10 @@ export default function SearchPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [selectedArtwork, setSelectedArtwork] = useState<{ title: string; artist: string } | null>(null);
+  const { formatPrice } = useCurrency();
+
+  // Fetch all artworks from Firestore via the public API
+  const { artworks: allArtworks, loading: artworksLoading } = useArtworks();
 
   useEffect(() => {
     setSearchQuery(query);
@@ -41,18 +44,18 @@ export default function SearchPage() {
   }, [searchParams]);
 
   const searchResults = useMemo(() => {
-    if (!query.trim()) return [];
+    if (!query.trim() || allArtworks.length === 0) return [];
 
     const lowercaseQuery = query.toLowerCase();
 
-    return ARTWORKS.filter((artwork) => {
+    return allArtworks.filter((artwork) => {
       const matchesName = artwork.name.toLowerCase().includes(lowercaseQuery);
       const matchesArtist = artwork.artist.toLowerCase().includes(lowercaseQuery);
       const matchesYear = artwork.year.includes(lowercaseQuery);
 
       return matchesName || matchesArtist || matchesYear;
     });
-  }, [query]);
+  }, [query, allArtworks]);
 
   const totalPages = Math.ceil(searchResults.length / ITEMS_PER_PAGE);
   const currentResults = searchResults.slice(
@@ -67,7 +70,6 @@ export default function SearchPage() {
 
   return (
     <main className="bg-art-texture min-h-screen text-black font-serif relative">
-      {/* Linen Canvas Background Pattern */}
       <style jsx global>{`
         .bg-art-texture {
           background-color: #fdfbf7;
@@ -76,17 +78,10 @@ export default function SearchPage() {
       `}</style>
 
       <div className="w-full px-4 py-12 relative z-10">
-
-        {/* Breadcrumbs */}
         <div className="mb-8">
-          <Breadcrumbs
-            items={[
-              { label: "Search Results", href: "/search" },
-            ]}
-          />
+          <Breadcrumbs items={[{ label: "Search Results", href: "/search" }]} />
         </div>
 
-        {/* Header Section */}
         <div className="mb-12 text-center">
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white border border-[#800000]/10 shadow-sm">
@@ -101,7 +96,6 @@ export default function SearchPage() {
           </p>
         </div>
 
-        {/* Search Bar Container */}
         <div className="mb-8 bg-white/90 shadow-sm p-6 rounded-lg backdrop-blur-sm border border-[#800000]/10 max-w-4xl mx-auto">
           <form onSubmit={handleSearch} className="relative">
             <input
@@ -121,19 +115,27 @@ export default function SearchPage() {
           </form>
         </div>
 
-        {query && (
+        {/* Loading state */}
+        {artworksLoading && query && (
+          <div className="text-center py-12">
+            <Loader2 size={40} className="animate-spin text-[#800000] mx-auto mb-4" />
+            <p className="font-serif text-lg text-gray-600">Searching our collection...</p>
+          </div>
+        )}
+
+        {!artworksLoading && query && (
           <div className="mb-6">
             <p className="font-serif text-xl text-gray-700">
               {searchResults.length > 0 ? (
                 <>
                   Found <span className="font-bold text-[#800000] text-2xl">{searchResults.length}</span>{" "}
-                  {searchResults.length === 1 ? "result" : "results"} for "
-                  <span className="font-italic text-gray-600">{query}</span>"
+                  {searchResults.length === 1 ? "result" : "results"} for &quot;
+                  <span className="font-italic text-gray-600">{query}</span>&quot;
                 </>
               ) : (
                 <>
-                  No results found for "
-                  <span className="font-bold text-[#800000]">{query}</span>"
+                  No results found for &quot;
+                  <span className="font-bold text-[#800000]">{query}</span>&quot;
                 </>
               )}
             </p>
@@ -152,13 +154,11 @@ export default function SearchPage() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
               {currentResults.map((artwork) => {
-                // Calculate pricing
                 const hasOptions = Array.isArray(artwork.options) && artwork.options.length > 0;
                 const minPrice = hasOptions
                   ? Math.min(...(artwork.options?.map(o => o.price) || [artwork.price]))
                   : artwork.price;
                 const priceLabel = hasOptions ? "Starts from" : "Original Size";
-                const currency = artwork.currency || "AED";
 
                 return (
                   <div
@@ -206,7 +206,7 @@ export default function SearchPage() {
                         <Link href={`/artworks/${artwork.slug}`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center group-hover:border-[#800000] group-hover:bg-gray-50 transition-all">
                           <div className="font-serif text-xs text-gray-600 mb-1">{priceLabel}</div>
                           <div className="font-bold text-[#800000] text-sm">
-                            {currency} {minPrice.toLocaleString()}
+                            {formatPrice(minPrice)}
                           </div>
                         </Link>
                         <button
@@ -226,7 +226,6 @@ export default function SearchPage() {
               })}
             </div>
 
-            {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="flex justify-center items-center gap-2 mt-12 pb-8">
                 <button
@@ -240,7 +239,6 @@ export default function SearchPage() {
 
                 <div className="hidden sm:flex items-center gap-1">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
-                    // Show first, last, current, and adjacent pages
                     if (
                       page === 1 ||
                       page === totalPages ||
@@ -268,7 +266,6 @@ export default function SearchPage() {
                   })}
                 </div>
 
-                {/* Mobile page indicator */}
                 <span className="sm:hidden font-serif text-sm text-gray-600">
                   Page {currentPage} of {totalPages}
                 </span>
@@ -286,18 +283,15 @@ export default function SearchPage() {
           </>
         )}
 
-        {query && searchResults.length === 0 && (
+        {!artworksLoading && query && searchResults.length === 0 && (
           <div className="text-center py-16 bg-white/80 rounded-lg shadow-sm border border-gray-100">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-50 mb-6">
               <Search size={40} className="text-gray-300" />
             </div>
-            <h2 className="text-2xl font-serif text-gray-800 mb-3">
-              No Results Found
-            </h2>
+            <h2 className="text-2xl font-serif text-gray-800 mb-3">No Results Found</h2>
             <p className="text-gray-500 mb-8 max-w-md mx-auto">
-              We couldn't find any artworks matching your search. Try checking for typos or use broader keywords.
+              We couldn&apos;t find any artworks matching your search. Try checking for typos or use broader keywords.
             </p>
-
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/artists-a-z"
@@ -316,7 +310,6 @@ export default function SearchPage() {
         )}
       </div>
 
-      {/* Quote Request Modal */}
       <QuoteRequestModal
         open={showQuoteModal}
         onClose={() => {

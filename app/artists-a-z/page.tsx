@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { User, Grid } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { ARTWORKS, generateSlug, getArtworkSlug } from '../../data/artworks';
+import { useArtworks, generateSlug, getArtworkSlug, type FirestoreArtwork } from '../hooks/useArtworks';
 import { ARTIST_RECOMMENDED_IMAGES } from '../../data/artistRecommendedImages';
 import { useCurrency } from '../context/CurrencyContext';
 import QuoteRequestModal from '../components/QuoteRequestModal';
@@ -17,13 +17,13 @@ const STORAGE_KEY = 'artistsAZSelectedLetter';
 const PAGE_STATE_KEY = 'artistsAZPageState';
 const ITEMS_PER_PAGE = 24;
 
-const getArtistLetter = (artistName: string): string => {
-  const artwork = ARTWORKS.find(item => item.artist === artistName);
+const getArtistLetter = (artistName: string, artworks: FirestoreArtwork[]): string => {
+  const artwork = artworks.find(item => item.artist === artistName);
   return artwork?.letter || 'A';
 };
 
-const getArtistDates = (artistName: string): { birth?: number; death?: number } => {
-  const artwork = ARTWORKS.find(item => item.artist === artistName);
+const getArtistDates = (artistName: string, artworks: FirestoreArtwork[]): { birth?: number; death?: number } => {
+  const artwork = artworks.find(item => item.artist === artistName);
   if (!artwork?.artistLifespan) return {};
 
   const parts = artwork.artistLifespan.split('-');
@@ -42,20 +42,21 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
   const [showAllGallery, setShowAllGallery] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-
   const [urlParams, setUrlParams] = useState<{ view?: string } | null>(null);
   const [quoteArtwork, setQuoteArtwork] = useState<{title: string; artist: string} | null>(null);
 
+  // Fetch all artworks from Firestore
+  const { artworks: ARTWORKS, loading } = useArtworks();
+
   useEffect(() => {
-    // Get URL parameters
     Promise.resolve(searchParams).then(params => {
       setUrlParams(params || {});
     });
   }, [searchParams]);
 
   useEffect(() => {
+    if (loading) return; // Don't restore state until data is loaded
     try {
-      // Check for hash parameter (letter selection from navigation)
       if (typeof window !== 'undefined') {
         const hash = window.location.hash.replace('#', '');
         if (hash && ALPHABET.includes(hash)) {
@@ -66,7 +67,6 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
         }
       }
 
-      // Check for view=gallery parameter
       if (urlParams?.view === 'gallery') {
         setShowAllGallery(true);
         setSelectedLetter('');
@@ -74,13 +74,11 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
         return;
       }
 
-      // Check if we're returning from a navigation and restore state
       const savedState = sessionStorage.getItem(PAGE_STATE_KEY);
 
       if (savedState) {
         const { selectedLetter: savedLetter, showAllGallery: savedGallery, currentPage: savedPage, scrollPosition } = JSON.parse(savedState);
 
-        // Restore the view state
         if (savedGallery) {
           setShowAllGallery(true);
           setSelectedLetter('');
@@ -90,10 +88,8 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
           setShowAllGallery(false);
         }
 
-        // Restore scroll position after content loads
         setTimeout(() => {
           window.scrollTo(0, scrollPosition || 0);
-          // Clear saved state after restoration
           sessionStorage.removeItem(PAGE_STATE_KEY);
         }, 150);
         return;
@@ -109,7 +105,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
         setTimeout(() => setSelectedLetter(stored), 0);
       }
     } catch { }
-  }, [urlParams]);
+  }, [urlParams, loading]);
 
   useEffect(() => {
     try {
@@ -119,20 +115,14 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
     } catch { }
   }, [selectedLetter]);
 
-  // Safari-compatible scroll to top function
   const scrollToTop = () => {
-    // Use setTimeout to ensure DOM has updated before scrolling
-    // This fixes issues on Safari/iOS where scroll doesn't work during state updates
     setTimeout(() => {
-      // Try smooth scroll first
       window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      // Fallback for Safari: also try scrolling the document element directly
       if (document.documentElement) {
         document.documentElement.scrollTop = 0;
       }
       if (document.body) {
-        document.body.scrollTop = 0; // For Safari
+        document.body.scrollTop = 0;
       }
     }, 10);
   };
@@ -168,61 +158,46 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
     } catch { }
   };
 
-
-
   const uniqueArtists = useMemo(() => {
     const artists = ARTWORKS.map(item => item.artist);
     return Array.from(new Set(artists)).sort();
-  }, []);
+  }, [ARTWORKS]);
 
   const letterCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     ALPHABET.forEach(letter => {
-      counts[letter] = uniqueArtists.filter(artist => getArtistLetter(artist) === letter).length;
+      counts[letter] = uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === letter).length;
     });
     return counts;
-  }, [uniqueArtists]);
+  }, [uniqueArtists, ARTWORKS]);
 
   const filteredArtists = useMemo(() => {
     if (!selectedLetter) return [];
-    return uniqueArtists.filter(artist => getArtistLetter(artist) === selectedLetter);
-  }, [selectedLetter, uniqueArtists]);
+    return uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === selectedLetter);
+  }, [selectedLetter, uniqueArtists, ARTWORKS]);
 
   const getArtworksByArtist = (artist: string) => {
     return ARTWORKS.filter(item => item.artist === artist);
   };
 
   const getArtistSurname = (artistName: string): string => {
-    // Remove parenthetical content (e.g., "Edmund Blair (Leighton)" -> "Edmund Blair Leighton")
     const cleanedName = artistName.replace(/\([^)]*\)/g, '').trim();
     const parts = cleanedName.trim().split(/\s+/).filter(part => part.length > 0);
-
     if (parts.length === 0) return artistName;
-
     return parts[parts.length - 1];
   };
 
-  // Pagination logic
   const allArtworks = useMemo(() => {
     return [...ARTWORKS].sort((a, b) => {
       const surnameA = getArtistSurname(a.artist);
       const surnameB = getArtistSurname(b.artist);
       const surnameCompare = surnameA.localeCompare(surnameB);
-
-      if (surnameCompare !== 0) {
-        return surnameCompare;
-      }
-
-      // If surnames are the same, sort by full artist name
+      if (surnameCompare !== 0) return surnameCompare;
       const artistCompare = a.artist.localeCompare(b.artist);
-      if (artistCompare !== 0) {
-        return artistCompare;
-      }
-
-      // If artists are the same, sort by artwork name
+      if (artistCompare !== 0) return artistCompare;
       return a.name.localeCompare(b.name);
     });
-  }, []);
+  }, [ARTWORKS]);
 
   const totalPages = Math.ceil(allArtworks.length / ITEMS_PER_PAGE);
 
@@ -236,16 +211,31 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
     scrollToTop();
   };
 
+  // Loading state
+  if (loading) {
+    return (
+      <main className="bg-art-texture min-h-screen text-black font-serif relative">
+        <div className="w-full px-4 py-12 relative z-10">
+          <div className="mb-8"><Breadcrumbs items={[{ label: 'Artists A-Z', href: '/artists-a-z' }]} /></div>
+          <div className="mb-12">
+            <h1 className="font-serif text-4xl md:text-5xl font-bold mb-4 text-[#800000]">Artists A-Z</h1>
+          </div>
+          <div className="flex justify-center items-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#800000]"></div>
+            <span className="ml-4 font-serif text-lg text-gray-600">Loading collection...</span>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="bg-art-texture min-h-screen text-black font-serif relative">
-      {/* Linen Canvas Background Pattern */}
       <style jsx global>{`
         .bg-art-texture {
           background-color: #fdfbf7;
           background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23800000' fill-opacity='0.03' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
         }
-        
-        /* Custom scrollbar for pagination */
         .custom-scrollbar::-webkit-scrollbar {
           height: 6px;
           background-color: rgba(0,0,0,0.05);
@@ -258,7 +248,6 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
           background-color: rgba(0,0,0,0.05);
           border-radius: 10px;
         }
-        /* Firefox */
         .custom-scrollbar {
           scrollbar-width: thin;
           scrollbar-color: #800000 rgba(0,0,0,0.05);
@@ -267,7 +256,6 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
 
       <div className="w-full px-4 py-12 relative z-10">
 
-        {/* Breadcrumbs */}
         <div className="mb-8">
           <Breadcrumbs items={[{ label: 'Artists A-Z', href: '/artists-a-z' }]} />
         </div>
@@ -279,18 +267,11 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
           </p>
         </div>
 
-        {/* View Toggle */}
         <div className="flex justify-center mb-10">
           <div className="bg-gray-100 p-1.5 rounded-full inline-flex relative shadow-inner">
             <button
               onClick={showGalleryView}
-              className={`
-                px-6 md:px-10 py-3 rounded-full text-lg font-serif font-bold transition-all duration-300 relative z-10 text-center flex items-center justify-center
-                ${showAllGallery
-                  ? 'bg-[#800000] text-white shadow-md'
-                  : 'text-gray-500 hover:text-[#800000] bg-transparent'
-                }
-              `}
+              className={`px-6 md:px-10 py-3 rounded-full text-lg font-serif font-bold transition-all duration-300 relative z-10 text-center flex items-center justify-center ${showAllGallery ? 'bg-[#800000] text-white shadow-md' : 'text-gray-500 hover:text-[#800000] bg-transparent'}`}
               style={{ minWidth: '200px' }}
             >
               Discover Gallery
@@ -301,13 +282,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                 if (!selectedLetter) setSelectedLetter('A');
                 setCurrentPage(1);
               }}
-              className={`
-                px-6 md:px-10 py-3 rounded-full text-lg font-serif font-bold transition-all duration-300 relative z-10 text-center flex items-center justify-center
-                ${!showAllGallery
-                  ? 'bg-[#800000] text-white shadow-md'
-                  : 'text-gray-500 hover:text-[#800000] bg-transparent'
-                }
-              `}
+              className={`px-6 md:px-10 py-3 rounded-full text-lg font-serif font-bold transition-all duration-300 relative z-10 text-center flex items-center justify-center ${!showAllGallery ? 'bg-[#800000] text-white shadow-md' : 'text-gray-500 hover:text-[#800000] bg-transparent'}`}
               style={{ minWidth: '200px' }}
             >
               Artist Gallery A-Z
@@ -315,11 +290,9 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
           </div>
         </div>
 
-        {/* Results Section */}
         <div className="min-h-[400px]">
           {showAllGallery ? (
             <>
-              {/* Gallery View */}
               <div className="mb-6">
                 <h2 className="font-serif text-2xl font-bold text-gray-800">
                   <span className="text-4xl font-bold text-[#800000]">{allArtworks.length}</span> Artworks in Gallery
@@ -356,13 +329,8 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                         </h3>
                       </Link>
 
-                      <p className="font-serif text-sm text-gray-500 mb-1.5">
-                        {artwork.year}
-                      </p>
-
-                      <p className="font-serif text-sm text-[#4A5568] mb-3 font-medium line-clamp-1">
-                        {artwork.artist}
-                      </p>
+                      <p className="font-serif text-sm text-gray-500 mb-1.5">{artwork.year}</p>
+                      <p className="font-serif text-sm text-[#4A5568] mb-3 font-medium line-clamp-1">{artwork.artist}</p>
 
                       <div className="flex gap-0.5 mb-4 justify-center">
                         {[...Array(5)].map((_, i) => (
@@ -398,39 +366,21 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                 ))}
               </div>
 
-              {/* Pagination Controls */}
               {totalPages > 1 && (
                 <div className="flex justify-center items-center gap-2 py-8 mt-4 flex-wrap">
-                  <button
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors"
-                  >
-                    Previous
-                  </button>
-
+                  <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors">Previous</button>
                   <div className="flex flex-1 overflow-x-auto gap-2 px-2 max-w-[80vw] md:max-w-[500px] pb-2 custom-scrollbar">
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                       <button
                         key={page}
                         onClick={() => handlePageChange(page)}
-                        className={`flex-shrink-0 w-10 h-10 rounded border font-serif font-bold transition-all ${currentPage === page
-                          ? 'bg-[#800000] text-white border-[#800000]'
-                          : 'bg-white text-gray-700 border-gray-300 hover:border-[#800000] hover:text-[#800000]'
-                          }`}
+                        className={`flex-shrink-0 w-10 h-10 rounded border font-serif font-bold transition-all ${currentPage === page ? 'bg-[#800000] text-white border-[#800000]' : 'bg-white text-gray-700 border-gray-300 hover:border-[#800000] hover:text-[#800000]'}`}
                       >
                         {page}
                       </button>
                     ))}
                   </div>
-
-                  <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors"
-                  >
-                    Next
-                  </button>
+                  <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors">Next</button>
                 </div>
               )}
             </>
@@ -438,80 +388,45 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
             <>
               <div className="mb-6">
                 <h2 className="font-serif text-2xl font-bold text-gray-800">
-                  <span className="text-4xl font-bold text-[#800000]">{filteredArtists.length}</span> {filteredArtists.length === 1 ? 'Artist' : 'Artists'} starting with “{selectedLetter}”
+                  <span className="text-4xl font-bold text-[#800000]">{filteredArtists.length}</span> {filteredArtists.length === 1 ? 'Artist' : 'Artists'} starting with &ldquo;{selectedLetter}&rdquo;
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredArtists.map((artist, idx) => {
                   const artworks = getArtworksByArtist(artist);
-                  const dates = getArtistDates(artist);
+                  const dates = getArtistDates(artist, ARTWORKS);
 
-                  // Determine image to show
                   let artistImage = null;
                   const recommendedArtworkName = ARTIST_RECOMMENDED_IMAGES[artist];
-
                   if (recommendedArtworkName) {
                     const found = artworks.find(a => a.name === recommendedArtworkName);
                     if (found) artistImage = found.image;
                   }
-
                   if (!artistImage && artworks.length > 0) {
                     artistImage = artworks[0].image;
                   }
 
                   return (
-                    <div
-                      key={idx}
-                      className="group flex flex-col h-full rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 bg-white border border-gray-100"
-                    >
-                      <Link
-                        href={`/artists-a-z/${generateSlug(artist)}`}
-                        onClick={savePageState}
-                        className="relative block w-full aspect-[4/3] overflow-hidden cursor-pointer bg-gray-100"
-                      >
+                    <div key={idx} className="group flex flex-col h-full rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 bg-white border border-gray-100">
+                      <Link href={`/artists-a-z/${generateSlug(artist)}`} onClick={savePageState} className="relative block w-full aspect-[4/3] overflow-hidden cursor-pointer bg-gray-100">
                         {artistImage ? (
-                          <Image
-                            src={artistImage}
-                            alt={artist}
-                            fill
-                            className="object-cover transition-transform duration-700 group-hover:scale-110"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            style={{ aspectRatio: '4/3' }}
-                            loading="lazy"
-                          />
+                          <Image src={artistImage} alt={artist} fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" style={{ aspectRatio: '4/3' }} loading="lazy" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-400">
-                            <User size={48} />
-                          </div>
+                          <div className="w-full h-full flex items-center justify-center text-gray-400"><User size={48} /></div>
                         )}
                       </Link>
-
                       <div className="flex-1 p-2 flex flex-col">
                         <div>
                           <h3 className="font-serif text-lg font-bold text-[#800000] leading-snug mb-0.5">
-                            <Link
-                              href={`/artists-a-z/${generateSlug(artist)}`}
-                              onClick={savePageState}
-                              className="hover:text-[#600000] transition-colors"
-                            >
-                              {artist}
-                            </Link>
+                            <Link href={`/artists-a-z/${generateSlug(artist)}`} onClick={savePageState} className="hover:text-[#600000] transition-colors">{artist}</Link>
                           </h3>
                           {(dates.birth || dates.death) && (
-                            <p className="font-serif text-sm text-gray-500 italic mb-1.5">
-                              {dates.birth || '?'} - {dates.death || '?'}
-                            </p>
+                            <p className="font-serif text-sm text-gray-500 italic mb-1.5">{dates.birth || '?'} - {dates.death || '?'}</p>
                           )}
                         </div>
                         <div>
-                          <Link
-                            href={`/artists-a-z/${generateSlug(artist)}`}
-                            onClick={savePageState}
-                            className="inline-flex items-center text-xs font-bold tracking-wider text-[#800000] uppercase border-b border-[#800000]/20 hover:border-[#800000] transition-all pb-0.5"
-                          >
-                            View full gallery
-                          </Link>
+                          <Link href={`/artists-a-z/${generateSlug(artist)}`} onClick={savePageState} className="inline-flex items-center text-xs font-bold tracking-wider text-[#800000] uppercase border-b border-[#800000]/20 hover:border-[#800000] transition-all pb-0.5">View full gallery</Link>
                         </div>
                       </div>
                     </div>
@@ -521,42 +436,30 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
             </>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 bg-white/60 shadow-sm rounded-lg">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                <User className="text-gray-400" size={40} />
-              </div>
-              <p className="text-xl font-serif text-gray-400 mb-2">No artists found for letter “{selectedLetter}”</p>
+              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4"><User className="text-gray-400" size={40} /></div>
+              <p className="text-xl font-serif text-gray-400 mb-2">No artists found for letter &ldquo;{selectedLetter}&rdquo;</p>
               <p className="font-serif text-sm text-gray-500">Try selecting a different letter above</p>
             </div>
           )}
         </div>
 
-        {/* Alphabet Pagination */}
         {!showAllGallery && (
           <div className="flex justify-center items-center gap-2 py-8 mt-4 flex-wrap">
             <button
               onClick={() => {
                 const currentIndex = ALPHABET.indexOf(selectedLetter || 'A');
                 let prevIndex = currentIndex - 1;
-                while (prevIndex >= 0 && letterCounts[ALPHABET[prevIndex]] === 0) {
-                  prevIndex--;
-                }
-                if (prevIndex >= 0) {
-                  selectLetter(ALPHABET[prevIndex]);
-                  scrollToTop();
-                }
+                while (prevIndex >= 0 && letterCounts[ALPHABET[prevIndex]] === 0) { prevIndex--; }
+                if (prevIndex >= 0) { selectLetter(ALPHABET[prevIndex]); scrollToTop(); }
               }}
               disabled={(() => {
                 const currentIndex = ALPHABET.indexOf(selectedLetter || 'A');
                 let prevIndex = currentIndex - 1;
-                while (prevIndex >= 0 && letterCounts[ALPHABET[prevIndex]] === 0) {
-                  prevIndex--;
-                }
+                while (prevIndex >= 0 && letterCounts[ALPHABET[prevIndex]] === 0) { prevIndex--; }
                 return prevIndex < 0;
               })()}
               className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors"
-            >
-              Previous
-            </button>
+            >Previous</button>
 
             <div className="flex flex-1 overflow-x-auto gap-2 px-2 pb-2 custom-scrollbar items-center justify-start max-w-[80vw] md:max-w-[500px]">
               {ALPHABET.map((letter) => {
@@ -565,22 +468,10 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                 return (
                   <button
                     key={letter}
-                    onClick={() => {
-                      if (hasArtists) {
-                        selectLetter(letter);
-                        scrollToTop();
-                      }
-                    }}
+                    onClick={() => { if (hasArtists) { selectLetter(letter); scrollToTop(); } }}
                     disabled={!hasArtists}
-                    className={`flex-shrink-0 w-10 h-10 rounded border font-serif font-bold transition-all ${selectedLetter === letter
-                      ? 'bg-[#800000] text-white border-[#800000]'
-                      : hasArtists
-                        ? 'bg-white text-gray-700 border-gray-300 hover:border-[#800000] hover:text-[#800000]'
-                        : 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed'
-                      }`}
-                  >
-                    {letter}
-                  </button>
+                    className={`flex-shrink-0 w-10 h-10 rounded border font-serif font-bold transition-all ${selectedLetter === letter ? 'bg-[#800000] text-white border-[#800000]' : hasArtists ? 'bg-white text-gray-700 border-gray-300 hover:border-[#800000] hover:text-[#800000]' : 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed'}`}
+                  >{letter}</button>
                 );
               })}
             </div>
@@ -589,29 +480,19 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
               onClick={() => {
                 const currentIndex = ALPHABET.indexOf(selectedLetter || 'A');
                 let nextIndex = currentIndex + 1;
-                while (nextIndex < ALPHABET.length && letterCounts[ALPHABET[nextIndex]] === 0) {
-                  nextIndex++;
-                }
-                if (nextIndex < ALPHABET.length) {
-                  selectLetter(ALPHABET[nextIndex]);
-                  scrollToTop();
-                }
+                while (nextIndex < ALPHABET.length && letterCounts[ALPHABET[nextIndex]] === 0) { nextIndex++; }
+                if (nextIndex < ALPHABET.length) { selectLetter(ALPHABET[nextIndex]); scrollToTop(); }
               }}
               disabled={(() => {
                 const currentIndex = ALPHABET.indexOf(selectedLetter || 'A');
                 let nextIndex = currentIndex + 1;
-                while (nextIndex < ALPHABET.length && letterCounts[ALPHABET[nextIndex]] === 0) {
-                  nextIndex++;
-                }
+                while (nextIndex < ALPHABET.length && letterCounts[ALPHABET[nextIndex]] === 0) { nextIndex++; }
                 return nextIndex >= ALPHABET.length;
               })()}
               className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors"
-            >
-              Next
-            </button>
+            >Next</button>
           </div>
         )}
-
       </div>
 
       <QuoteRequestModal

@@ -16,7 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import FrameSelection from '../components/FrameSelection';
 import { type CartItem, useCart } from '../context/CartContext';
 import type { Artwork } from '../../data/artworks';
-import { getArtworkSlug } from '../../data/artworks';
+import { getArtworkSlug } from '../hooks/useArtworks';
 import { useToast } from '../context/ToastContext';
 import QuoteRequestModal from '../components/QuoteRequestModal';
 import { useCurrency } from '../context/CurrencyContext';

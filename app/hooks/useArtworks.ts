@@ -111,7 +111,18 @@ export function generateArtistSlug(artist: string): string {
   return generateSlug(artist);
 }
 
-export function getArtworkSlug(artwork: FirestoreArtwork | string): string {
+export function getArtworkSlug(artwork: { slug?: string; name: string } | string): string {
   if (typeof artwork === 'string') return generateSlug(artwork);
   return artwork.slug || generateSlug(artwork.name);
+}
+
+/** Get the best available image URL for an artwork, preferring Cloudinary variants. */
+export function getArtworkImage(artwork: FirestoreArtwork, variant: 'thumbnail' | 'medium' | 'full' = 'medium'): string {
+  if (artwork.cloudinaryImages) {
+    const ci = artwork.cloudinaryImages;
+    if (variant === 'thumbnail') return ci.thumbnail || ci.medium || ci.full || artwork.image || '';
+    if (variant === 'full') return ci.full || ci.medium || artwork.image || '';
+    return ci.medium || ci.full || artwork.image || '';
+  }
+  return artwork.image || '';
 }

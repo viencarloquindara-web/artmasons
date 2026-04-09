@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import PageTransition from '../../components/PageTransition';
 import ArtistsAZNavigation from '../../components/ArtistsAZNavigation';
-import { useArtworks, generateSlug, getArtworkSlug, generateArtistSlug, type FirestoreArtwork } from '../../hooks/useArtworks';
+import { useArtworks, generateSlug, getArtworkSlug, getArtworkImage, generateArtistSlug, type FirestoreArtwork } from '../../hooks/useArtworks';
 import QuoteRequestModal from '../../components/QuoteRequestModal';
 import { useCurrency } from '../../context/CurrencyContext';
 
@@ -135,7 +135,7 @@ export default function ArtistPage({
                   <Link href={`/artworks/${getArtworkSlug(art)}`} className="block cursor-pointer">
                     <div className="relative bg-gray-50 aspect-[3/4] overflow-hidden">
                       <Image
-                        src={art.image}
+                        src={getArtworkImage(art)}
                         alt={art.name}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-700"

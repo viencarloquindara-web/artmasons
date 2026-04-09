@@ -1,37 +1,58 @@
 'use client';
 
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useArtworks, type FirestoreArtwork } from '../hooks/useArtworks';
 
-const POPULAR_ARTISTS = [
-  { name: "MONET", image: "/popular-art/monet.webp" },
-  { name: "KLIMT", image: "/popular-art/klimt.webp" },
-  { name: "MATISSE", image: "/popular-art/matisse.webp" },
-  { name: "VAN GOGH", image: "/popular-art/gogh.webp" },
-  { name: "PICASSO", image: "/popular-art/picasso.webp" },
-  { name: "DA VINCI", image: "/popular-art/davinci.webp" },
-  { name: "DEGAS", image: "/popular-art/degas.webp" },
-  { name: "STILL LIFES", image: "/popular-art/still-life.webp" },
-  { name: "LANDSCAPES", image: "/popular-art/landscape.webp" },
-  { name: "PORTRAITS", image: "/popular-art/portrait.webp" },
+// Category definitions for the carousel navigation
+const CATEGORY_DEFS = [
+  { name: 'MONET', slug: 'monet', artistMatch: 'monet' },
+  { name: 'KLIMT', slug: 'klimt', artistMatch: 'klimt' },
+  { name: 'MATISSE', slug: 'matisse', artistMatch: 'matisse' },
+  { name: 'VAN GOGH', slug: 'van-gogh', artistMatch: 'van gogh' },
+  { name: 'PICASSO', slug: 'picasso', artistMatch: 'picasso' },
+  { name: 'DA VINCI', slug: 'da-vinci', artistMatch: 'leonardo' },
+  { name: 'DEGAS', slug: 'degas', artistMatch: 'degas' },
+  { name: 'STILL LIFES', slug: 'still-lifes', titleMatch: 'still life' },
+  { name: 'LANDSCAPES', slug: 'landscapes', titleMatch: 'landscape' },
+  { name: 'PORTRAITS', slug: 'portraits', titleMatch: 'portrait' },
 ];
 
-const generateSlug = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .trim();
+function getRepresentativeImage(
+  def: typeof CATEGORY_DEFS[number],
+  artworks: FirestoreArtwork[]
+): string {
+  let match: FirestoreArtwork | undefined;
+  if (def.artistMatch) {
+    const frag = def.artistMatch.toLowerCase();
+    match = artworks.find(a => (a.artist || '').toLowerCase().includes(frag));
+  } else if (def.titleMatch) {
+    const frag = def.titleMatch.toLowerCase();
+    match = artworks.find(a => (a.name || '').toLowerCase().includes(frag));
+  }
+  if (!match) return '/artmasons_logo.webp';
+  return match.cloudinaryImages?.medium || match.cloudinaryImages?.full || match.image || '/artmasons_logo.webp';
+}
 
 export default function PopularArtCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const { artworks, loading } = useArtworks();
+
+  // Build carousel items from Firestore data
+  const popularArtists = useMemo(() => {
+    if (artworks.length === 0) return CATEGORY_DEFS.map(d => ({ name: d.name, slug: d.slug, image: '/artmasons_logo.webp' }));
+    return CATEGORY_DEFS.map(def => ({
+      name: def.name,
+      slug: def.slug,
+      image: getRepresentativeImage(def, artworks),
+    }));
+  }, [artworks]);
   
   // Double the array for seamless infinite scroll
-  const extendedArtists = [...POPULAR_ARTISTS, ...POPULAR_ARTISTS];
+  const extendedArtists = [...popularArtists, ...popularArtists];
 
   // Auto-scroll effect optimized for Apple devices
   useEffect(() => {
@@ -187,7 +208,7 @@ export default function PopularArtCarousel() {
               {extendedArtists.map((artist, i) => (
                 <Link
                   key={`${artist.name}-${i}`}
-                  href={`/popular-art/${generateSlug(artist.name)}`}
+                  href={`/popular-art/${artist.slug}`}
                   className="w-40 h-40 relative rounded-lg overflow-hidden group carousel-item"
                 >
                   <Image

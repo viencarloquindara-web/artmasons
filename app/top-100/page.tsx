@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Trophy, Search, Loader2 } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { useArtworks, getArtworkSlug, type FirestoreArtwork } from '../hooks/useArtworks';
+import { useArtworks, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
 import QuoteRequestModal from '../components/QuoteRequestModal';
 import { useCurrency } from '../context/CurrencyContext';
 
@@ -70,7 +70,7 @@ export default function Top100Page() {
         artist: artwork.artist,
         year: artwork.year || 'Unknown',
         period: getPeriod(artwork.artistLifespan, artwork.year),
-        image: artwork.image,
+        image: getArtworkImage(artwork),
         slug: artwork.slug,
         price,
         currency: artwork.currency || 'AED',

@@ -10,8 +10,10 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deletingImage, setDeletingImage] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [originalImage, setOriginalImage] = useState<string>('');
   const [cloudinaryImages, setCloudinaryImages] = useState<{
     thumbnail?: string;
     medium?: string;
@@ -67,6 +69,7 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
           if (data.cloudinaryImages) {
             setCloudinaryImages(data.cloudinaryImages);
           }
+          setOriginalImage(data.image || '');
         } else {
           showToast('Artwork not found', 'error');
         }
@@ -112,6 +115,40 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
       showToast('Image upload failed', 'error');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleImageAction = async (action: 'delete' | 'revert') => {
+    const confirmMsg = action === 'delete'
+      ? 'Delete the image from Cloudinary and clear it? This cannot be undone.'
+      : 'Revert to the default image? Cloudinary images will be removed.';
+    if (!confirm(confirmMsg)) return;
+
+    setDeletingImage(true);
+    try {
+      const res = await fetch('/api/admin/delete-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: form.slug || slug, action }),
+      });
+
+      if (res.ok) {
+        setCloudinaryImages({});
+        setImagePreview(null);
+        if (action === 'delete') {
+          setForm((prev) => ({ ...prev, image: '' }));
+        } else {
+          setForm((prev) => ({ ...prev, image: originalImage }));
+        }
+        showToast(action === 'delete' ? 'Image deleted' : 'Reverted to default image');
+      } else {
+        const data = await res.json();
+        showToast(data.error || 'Failed to process image action', 'error');
+      }
+    } catch {
+      showToast('Failed to process image action', 'error');
+    } finally {
+      setDeletingImage(false);
     }
   };
 
@@ -299,6 +336,32 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
                     <img src={imagePreview} alt="New preview" style={{ maxWidth: '100%', maxHeight: 200, borderRadius: 10, border: '1px solid rgba(248,250,252,0.08)' }} />
                   </div>
                 )}
+
+                {/* Image action buttons */}
+                <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
+                  {cloudinaryImages.full && originalImage && (
+                    <button
+                      type="button"
+                      onClick={() => handleImageAction('revert')}
+                      disabled={deletingImage}
+                      className="admin-btn admin-btn-secondary admin-btn-sm"
+                      style={{ fontSize: 13 }}
+                    >
+                      {deletingImage ? 'Processing...' : 'Revert to Default'}
+                    </button>
+                  )}
+                  {(cloudinaryImages.full || form.image) && (
+                    <button
+                      type="button"
+                      onClick={() => handleImageAction('delete')}
+                      disabled={deletingImage}
+                      className="admin-btn admin-btn-sm"
+                      style={{ fontSize: 13, background: '#dc2626', color: '#fff', border: 'none' }}
+                    >
+                      {deletingImage ? 'Deleting...' : 'Delete Image'}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>

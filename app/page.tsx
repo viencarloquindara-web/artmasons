@@ -13,7 +13,7 @@ import {
   Sparkles,
   CheckCircle,
 } from "lucide-react";
-import { useArtworks, generateSlug, type FirestoreArtwork } from "./hooks/useArtworks";
+import { useArtworks, generateSlug, getArtworkImage, type FirestoreArtwork } from "./hooks/useArtworks";
 
 function shuffle<T>(arr: T[]) {
   const a = arr.slice();
@@ -320,7 +320,7 @@ export default function ArtMasonsLanding() {
     return famous.map(item => ({
       title: item.name,
       artist: item.artist,
-      image: item.image,
+      image: getArtworkImage(item),
       slug: item.slug,
     }));
   }, [firestoreArtworks]);

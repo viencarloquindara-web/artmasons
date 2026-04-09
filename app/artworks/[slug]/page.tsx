@@ -10,10 +10,7 @@ import {
   generateArtistSlug,
   type FirestoreArtwork,
 } from '../../lib/firebasePublic';
-
-// Keep static fallback imports for cases where Firestore might be empty
-import { type Artwork, ARTWORKS, generateArtistSlug as generateArtistSlugStatic, getArtworkBySlug as getArtworkBySlugStatic, getArtworkSlug, enrichArtworkWithOptions as enrichStatic } from '../../../data/artworks';
-import { getFamousArtworkBySlug, getFamousArtworkSlug, FAMOUS_ART } from '../../../data/famousAndTop100';
+import type { Artwork } from '../../../data/artworks';
 
 // --- Fonts ---
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -54,7 +51,7 @@ export default async function ProductDetailsPage({
   let artwork: Artwork | null = null;
   let similarArtworks: (Artwork & { _slug?: string })[] = [];
 
-  // -------- Try Firestore first --------
+  // -------- Fetch from Firestore (single source of truth) --------
   try {
     const firestoreDoc = await getArtworkBySlug(slug);
     if (firestoreDoc) {
@@ -69,68 +66,7 @@ export default async function ProductDetailsPage({
       });
     }
   } catch (err) {
-    console.error('Firestore lookup failed, falling back to static data:', err);
-  }
-
-  // -------- Fallback to static data if Firestore didn't have it --------
-  if (!artwork) {
-    let staticArtwork = getArtworkBySlugStatic(slug as string) as Artwork | null;
-    if (staticArtwork) {
-      staticArtwork = enrichStatic(staticArtwork);
-      artwork = staticArtwork;
-    }
-
-    if (!artwork) {
-      const famousArtwork = getFamousArtworkBySlug(slug as string);
-      if (famousArtwork) {
-        artwork = {
-          name: famousArtwork.title,
-          artist: famousArtwork.artist,
-          year: famousArtwork.year,
-          originalDimensions: famousArtwork.originalSize,
-          sellingDimensions: famousArtwork.originalSize,
-          price: famousArtwork.basePrice,
-          image: famousArtwork.image,
-          artistLifespan: famousArtwork.artistLife,
-          slug: slug as string,
-          letter: famousArtwork.artist.charAt(0).toUpperCase(),
-          currency: famousArtwork.currency,
-          basePrice: famousArtwork.basePrice,
-          options: famousArtwork.options,
-          location: famousArtwork.location,
-          hammerPrice: famousArtwork.hammerPrice,
-        };
-      }
-    }
-
-    // Static similar artworks fallback
-    if (artwork && similarArtworks.length === 0) {
-      similarArtworks = [
-        ...ARTWORKS.filter(
-          (item) => item.artist === artwork!.artist && getArtworkSlug(item) !== slug
-        ).map(item => enrichStatic({ ...item, _slug: getArtworkSlug(item) } as Artwork & { _slug: string })),
-        ...FAMOUS_ART.filter(
-          (item) => item.artist === artwork!.artist && getFamousArtworkSlug(item) !== slug
-        ).map(item => ({
-          name: item.title,
-          artist: item.artist,
-          year: item.year,
-          originalDimensions: item.originalSize,
-          sellingDimensions: item.originalSize,
-          price: item.basePrice,
-          image: item.image,
-          artistLifespan: item.artistLife,
-          slug: getFamousArtworkSlug(item),
-          letter: item.artist.charAt(0).toUpperCase(),
-          currency: item.currency,
-          basePrice: item.basePrice,
-          options: item.options,
-          location: item.location,
-          hammerPrice: item.hammerPrice,
-          _slug: getFamousArtworkSlug(item)
-        } as Artwork & { _slug: string }))
-      ].slice(0, 4);
-    }
+    console.error('Firestore lookup failed:', err);
   }
 
   // Breadcrumbs

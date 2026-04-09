@@ -6,8 +6,7 @@ import Image from 'next/image';
 import { User, Grid } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { useArtworks, generateSlug, getArtworkSlug, type FirestoreArtwork } from '../hooks/useArtworks';
-import { ARTIST_RECOMMENDED_IMAGES } from '../../data/artistRecommendedImages';
+import { useArtworks, generateSlug, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
 import { useCurrency } from '../context/CurrencyContext';
 import QuoteRequestModal from '../components/QuoteRequestModal';
 
@@ -311,7 +310,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                     <Link href={`/artworks/${getArtworkSlug(artwork)}`} onClick={savePageState} className="block cursor-pointer">
                       <div className="relative bg-gray-50 aspect-[3/4] overflow-hidden">
                         <Image
-                          src={artwork.image}
+                          src={getArtworkImage(artwork)}
                           alt={artwork.name}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-700"
@@ -398,13 +397,9 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                   const dates = getArtistDates(artist, ARTWORKS);
 
                   let artistImage = null;
-                  const recommendedArtworkName = ARTIST_RECOMMENDED_IMAGES[artist];
-                  if (recommendedArtworkName) {
-                    const found = artworks.find(a => a.name === recommendedArtworkName);
-                    if (found) artistImage = found.image;
-                  }
-                  if (!artistImage && artworks.length > 0) {
-                    artistImage = artworks[0].image;
+                  if (artworks.length > 0) {
+                    const first = artworks[0];
+                    artistImage = first.cloudinaryImages?.medium || first.cloudinaryImages?.full || first.image;
                   }
 
                   return (

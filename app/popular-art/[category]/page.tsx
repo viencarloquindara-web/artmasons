@@ -6,13 +6,28 @@ import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import PageTransition from '../../components/PageTransition';
 import PopularArtCarousel from '../../components/PopularArtCarousel';
-import { useArtworks, generateSlug, getArtworkSlug, generateArtistSlug, type FirestoreArtwork } from '../../hooks/useArtworks';
+import { useArtworks, generateSlug, getArtworkSlug, getArtworkImage, generateArtistSlug, type FirestoreArtwork } from '../../hooks/useArtworks';
 import QuoteRequestModal from '../../components/QuoteRequestModal';
 import { useCurrency } from '../../context/CurrencyContext';
 import { Loader2 } from 'lucide-react';
 
-// Static category slug mappings - kept for curated lists
-import { getCategorySlugs } from '../../../data/popularCategories';
+// Artist-based category mappings (artist name fragment → category slug)
+const ARTIST_CATEGORIES: Record<string, string> = {
+  'monet': 'monet',
+  'klimt': 'klimt',
+  'matisse': 'matisse',
+  'van gogh': 'van-gogh',
+  'picasso': 'picasso',
+  'leonardo': 'da-vinci',
+  'degas': 'degas',
+};
+
+function getArtistFragment(categorySlug: string): string | null {
+  for (const [fragment, slug] of Object.entries(ARTIST_CATEGORIES)) {
+    if (slug === categorySlug) return fragment;
+  }
+  return null;
+}
 
 
 const getPrimaryPricing = (artwork: FirestoreArtwork) => {
@@ -100,17 +115,16 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
   const slug = category ?? '';
   const sort = resolvedSearchParams.sort || 'default';
 
-  // Try curated lists first (from static data - these are slug arrays)
-  const curatedSlugs = getCategorySlugs(slug);
+  // Filter artworks from Firestore by category
+  const artistFragment = getArtistFragment(slug);
   let filtered: FirestoreArtwork[] = [];
 
-  if (curatedSlugs && curatedSlugs.length > 0) {
-    // Match curated slugs against Firestore data
-    const slugSet = new Set(curatedSlugs);
-    filtered = allArtworks.filter((a) => slugSet.has(a.slug));
-    // Preserve curated order
-    filtered.sort((a, b) => curatedSlugs.indexOf(a.slug) - curatedSlugs.indexOf(b.slug));
+  if (artistFragment) {
+    // Artist-based category: match by artist name from Firestore
+    const frag = artistFragment.toLowerCase();
+    filtered = allArtworks.filter((a) => (a.artist || '').toLowerCase().includes(frag));
   } else {
+    // Theme-based or other: use dynamic matching
     filtered = allArtworks.filter((a) => matchesCategory(a, slug));
   }
 
@@ -170,7 +184,7 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
                     <Link href={`/artworks/${getArtworkSlug(art)}?from=popular-art&category=${slug}`} className="block cursor-pointer">
                       <div className="relative bg-gray-50 aspect-[3/4] overflow-hidden">
                         <Image
-                          src={art.image}
+                          src={getArtworkImage(art)}
                           alt={art.name}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-700"

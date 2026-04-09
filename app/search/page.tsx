@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { useArtworks, type FirestoreArtwork } from "../hooks/useArtworks";
+import { useArtworksQuery, getArtworkImage, type FirestoreArtwork } from "../hooks/useArtworks";
 import { Search, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import Breadcrumbs from "../components/Breadcrumbs";
 import QuoteRequestModal from "../components/QuoteRequestModal";
@@ -22,8 +22,9 @@ export default function SearchPage() {
   const [selectedArtwork, setSelectedArtwork] = useState<{ title: string; artist: string } | null>(null);
   const { formatPrice } = useCurrency();
 
-  // Fetch all artworks from Firestore via the public API
-  const { artworks: allArtworks, loading: artworksLoading } = useArtworks();
+  // Fetch search results from the backend API using server-side search
+  const searchParams_q = useMemo(() => (query ? { q: query } : { q: '' }), [query]);
+  const { artworks: searchResults, loading: artworksLoading } = useArtworksQuery(searchParams_q);
 
   useEffect(() => {
     setSearchQuery(query);
@@ -42,20 +43,6 @@ export default function SearchPage() {
     setIsSearching(false);
     setCurrentPage(1);
   }, [searchParams]);
-
-  const searchResults = useMemo(() => {
-    if (!query.trim() || allArtworks.length === 0) return [];
-
-    const lowercaseQuery = query.toLowerCase();
-
-    return allArtworks.filter((artwork) => {
-      const matchesName = artwork.name.toLowerCase().includes(lowercaseQuery);
-      const matchesArtist = artwork.artist.toLowerCase().includes(lowercaseQuery);
-      const matchesYear = artwork.year.includes(lowercaseQuery);
-
-      return matchesName || matchesArtist || matchesYear;
-    });
-  }, [query, allArtworks]);
 
   const totalPages = Math.ceil(searchResults.length / ITEMS_PER_PAGE);
   const currentResults = searchResults.slice(
@@ -168,7 +155,7 @@ export default function SearchPage() {
                     <Link href={`/artworks/${artwork.slug}`} className="block cursor-pointer">
                       <div className="relative bg-gray-50 aspect-[3/4] overflow-hidden">
                         <Image
-                          src={artwork.image}
+                          src={getArtworkImage(artwork)}
                           alt={artwork.name}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-700"

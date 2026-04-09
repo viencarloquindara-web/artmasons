@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { SignJWT } from 'jose';
 
-const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = 'admin123';
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 function getJwtSecret() {
   const secret = process.env.ADMIN_JWT_SECRET || 'artmasons-fallback-secret';

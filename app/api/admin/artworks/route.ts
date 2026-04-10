@@ -3,7 +3,7 @@ import { jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { db } from '../../../lib/firebaseClient';
 import { collection, addDoc, doc as firestoreDoc } from 'firebase/firestore';
-import { getAllArtworks } from '../../../lib/firebasePublic';
+import { getAllArtworks, invalidateCache } from '../../../lib/firebasePublic';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,10 +109,12 @@ export async function POST(req: Request) {
       const { setDoc } = await import('firebase/firestore');
       const docRef = firestoreDoc(db, 'artworks', artworkData.slug);
       await setDoc(docRef, artworkData);
+      invalidateCache();
       return NextResponse.json({ id: artworkData.slug, ...artworkData }, { status: 201 });
     }
 
     const docRef = await addDoc(collection(db, 'artworks'), artworkData);
+    invalidateCache();
     return NextResponse.json({ id: docRef.id, ...artworkData }, { status: 201 });
   } catch (error: unknown) {
     console.error('Error creating artwork:', error);

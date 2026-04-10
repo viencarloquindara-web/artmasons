@@ -545,105 +545,114 @@ export default function ArtMasonsLanding() {
           </div>
 
           <div className="w-full order-1 md:order-2 md:w-2/3 relative bg-gray-50 group overflow-hidden h-[55vh] min-h-[400px] md:h-auto">
-            {/* IMAGE CONTAINER */}
-            <div className="absolute inset-0">
-              <AnimatePresence>
-                {currentArt && (
-                  <motion.div
-                    key={currentArtIndex}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.8 }}
-                    className="absolute inset-0"
-                  >
-                    <Image
-                      src={currentArt.image}
-                      alt={currentArt.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 66vw"
-                      className="object-contain z-10 drop-shadow-2xl"
-                      style={{ aspectRatio: '3/4' }}
-                      priority={currentArtIndex === 0}
-                      quality={90}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <div className="absolute bottom-0 w-full bg-white py-4 text-center z-20 border-t border-gray-200">
-              <div className="flex items-center justify-center gap-3">
-                <span className="font-serif text-xs uppercase tracking-[0.2em] block text-[#800000] mb-1">
-                  FAMOUS ART
-                </span>
+            {!currentArt ? (
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-gray-50 to-gray-200 animate-pulse flex flex-col items-center justify-center">
+                 <div className="w-24 h-24 relative opacity-30 mb-4">
+                    <Image src="/artmasons_logo.webp" alt="Loading" fill className="object-contain" />
+                 </div>
+                 <span className="font-serif text-xs tracking-[0.2em] uppercase text-gray-400">Loading Masterpieces...</span>
               </div>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentArtIndex}
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <h2 className="font-serif text-2xl text-black">
-                    {currentArt?.title ?? ""}
-                  </h2>
-                  <p className="font-serif text-sm text-gray-600 mt-1">
-                    {currentArt?.artist ?? ""}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                goPrevArt();
-              }}
-              aria-label="Previous art"
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-40 p-2 bg-white/70 rounded-full hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronLeft size={28} />
-            </button>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                goNextArt();
-              }}
-              aria-label="Next art"
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-40 p-2 bg-white/70 rounded-full hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ChevronRight size={28} />
-            </button>
-
-            <Link
-              href={isClient && currentArt?.slug ? `/artworks/${currentArt.slug}` : "#"}
-              className="absolute inset-0 z-30 cursor-pointer"
-            >
-              <div className="w-full h-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="text-center text-white p-6 border-2 border-white">
-                  <p className="font-serif text-3xl italic mb-2">
-                    {isClient ? currentArt?.title : ""}
-                  </p>
-                  <p className="font-serif text-xs uppercase tracking-widest">
-                    Click to View Details
-                  </p>
+            ) : (
+              <>
+                {/* IMAGE CONTAINER */}
+                <div className="absolute inset-0">
+                  <AnimatePresence>
+                    <motion.div
+                      key={currentArtIndex}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.8 }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={currentArt.image}
+                        alt={currentArt.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 66vw"
+                        className="object-contain z-10 drop-shadow-2xl"
+                        style={{ aspectRatio: '3/4' }}
+                        priority={currentArtIndex === 0}
+                        quality={90}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
-              </div>
-            </Link>
 
-            <Link
-              href={isClient && currentArt?.slug ? `/artworks/${currentArt.slug}` : "#"}
-              onClick={(e) => { e.stopPropagation(); }}
-              aria-label="Buy now"
-              className="absolute z-50 inline-flex items-center justify-center bg-[#800000] text-white w-20 h-20 md:w-24 md:h-24 rounded-full font-bold uppercase tracking-wider shadow-lg hover:bg-[#9a0000] transition-all duration-300 text-xs md:text-sm bottom-23 left-1/2 -translate-x-1/2 md:bottom-[105px] transform scale-100"
-            >
-              BUY NOW
-            </Link>
+                <div className="absolute bottom-0 w-full bg-white py-4 text-center z-20 border-t border-gray-200">
+                  <div className="flex items-center justify-center gap-3">
+                    <span className="font-serif text-xs uppercase tracking-[0.2em] block text-[#800000] mb-1">
+                      FAMOUS ART
+                    </span>
+                  </div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentArtIndex}
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -5 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <h2 className="font-serif text-2xl text-black">
+                        {currentArt.title}
+                      </h2>
+                      <p className="font-serif text-sm text-gray-600 mt-1">
+                        {currentArt.artist}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    goPrevArt();
+                  }}
+                  aria-label="Previous art"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 z-40 p-2 bg-white/70 rounded-full hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronLeft size={28} />
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    goNextArt();
+                  }}
+                  aria-label="Next art"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-40 p-2 bg-white/70 rounded-full hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronRight size={28} />
+                </button>
+
+                <Link
+                  href={isClient && currentArt.slug ? `/artworks/${currentArt.slug}` : "#"}
+                  className="absolute inset-0 z-30 cursor-pointer"
+                >
+                  <div className="w-full h-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="text-center text-white p-6 border-2 border-white">
+                      <p className="font-serif text-3xl italic mb-2">
+                        {isClient ? currentArt.title : ""}
+                      </p>
+                      <p className="font-serif text-xs uppercase tracking-widest">
+                        Click to View Details
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+
+                <Link
+                  href={isClient && currentArt.slug ? `/artworks/${currentArt.slug}` : "#"}
+                  onClick={(e) => { e.stopPropagation(); }}
+                  aria-label="Buy now"
+                  className="absolute z-50 inline-flex items-center justify-center bg-[#800000] text-white w-20 h-20 md:w-24 md:h-24 rounded-full font-bold uppercase tracking-wider shadow-lg hover:bg-[#9a0000] transition-all duration-300 text-xs md:text-sm bottom-23 left-1/2 -translate-x-1/2 md:bottom-[105px] transform scale-100"
+                >
+                  BUY NOW
+                </Link>
+              </>
+            )}
           </div>
         </section>
 

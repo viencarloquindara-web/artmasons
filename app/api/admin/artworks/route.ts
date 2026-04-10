@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { db } from '../../../lib/firebaseClient';
-import { collection, getDocs, addDoc, doc as firestoreDoc, getDoc, getCountFromServer } from 'firebase/firestore';
+import { collection, addDoc, doc as firestoreDoc } from 'firebase/firestore';
+import { getAllArtworks } from '../../../lib/firebasePublic';
+
+export const dynamic = 'force-dynamic';
 
 function getJwtSecret() {
   const secret = process.env.ADMIN_JWT_SECRET || 'artmasons-fallback-secret';
@@ -36,15 +39,10 @@ export async function GET(req: Request) {
     const sortField = url.searchParams.get('sortField') || 'name';
     const sortDir = url.searchParams.get('sortDir') || 'asc';
 
-    const artworksRef = collection(db, 'artworks');
-
-    // Get total count
-    const countSnapshot = await getCountFromServer(artworksRef);
-    const totalCount = countSnapshot.data().count;
-
-    // Fetch ALL artworks without orderBy/where to avoid composite index requirements
-    const snapshot = await getDocs(artworksRef);
-    let allDocs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Record<string, unknown>));
+    // Fetch ALL artworks using the same proven method as the public API
+    const fetchedArtworks = await getAllArtworks();
+    let allDocs = fetchedArtworks.map(a => ({ ...a } as Record<string, unknown>));
+    const totalCount = allDocs.length;
 
     // Filter by category in-memory
     if (category) {

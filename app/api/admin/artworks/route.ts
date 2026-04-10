@@ -104,6 +104,12 @@ export async function POST(req: Request) {
       updatedAt: now,
     };
 
+    // If no local image path was provided but Cloudinary images exist, use the Cloudinary URL as the primary image
+    if (!artworkData.image && artworkData.cloudinaryImages) {
+      const ci = artworkData.cloudinaryImages;
+      artworkData.image = ci.medium || ci.full || ci.thumbnail || '';
+    }
+
     // Use slug as document ID if provided
     if (artworkData.slug) {
       const { setDoc } = await import('firebase/firestore');

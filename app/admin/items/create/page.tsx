@@ -70,24 +70,32 @@ export default function CreateArtworkPage() {
 
     setUploading(true);
     try {
-      // Upload three variants
-      for (const variant of ['thumbnail', 'medium', 'full'] as const) {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('artworkSlug', form.slug);
-        formData.append('sizeVariant', variant);
+      // Upload the image once to Cloudinary
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      uploadData.append('artworkSlug', form.slug);
+      uploadData.append('sizeVariant', 'full');
 
-        const res = await fetch('/api/admin/upload', {
-          method: 'POST',
-          body: formData,
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: uploadData,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        // Use the same URL for all variants — Cloudinary serves optimized sizes via delivery URL transforms
+        setCloudinaryImages({
+          thumbnail: data.url,
+          medium: data.url,
+          full: data.url,
         });
-
-        if (res.ok) {
-          const data = await res.json();
-          setCloudinaryImages((prev) => ({ ...prev, [variant]: data.url }));
-        }
+        // Also set the primary image field so it's never empty
+        setForm((prev) => ({ ...prev, image: data.url }));
+        showToast('Image uploaded to Cloudinary');
+      } else {
+        const errData = await res.json();
+        showToast(errData.error || 'Image upload failed', 'error');
       }
-      showToast('Images uploaded to Cloudinary');
     } catch {
       showToast('Image upload failed', 'error');
     } finally {

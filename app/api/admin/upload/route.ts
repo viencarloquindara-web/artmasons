@@ -45,29 +45,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Cloudinary not configured' }, { status: 500 });
     }
 
-    // Determine transformation based on size variant
-    let transformation = '';
-    switch (sizeVariant) {
-      case 'thumbnail':
-        transformation = 'c_fill,w_200,h_200,q_80';
-        break;
-      case 'medium':
-        transformation = 'c_limit,w_800,h_800,q_85';
-        break;
-      case 'full':
-      default:
-        transformation = 'c_limit,w_2000,h_2000,q_90';
-        break;
-    }
-
     // Build the upload parameters
     const timestamp = Math.round(Date.now() / 1000);
-    const uploadFolder = `${folder}/${artworkSlug}/${sizeVariant}`;
+    const uploadFolder = `${folder}/${artworkSlug}`;
 
-    // Generate signature
-    const paramsToSign = `folder=${uploadFolder}&timestamp=${timestamp}&transformation=${transformation}`;
+    // Generate signature — only folder and timestamp are signed for basic uploads
+    const paramsToSign = `folder=${uploadFolder}&timestamp=${timestamp}`;
     const signature = crypto
-      .createHash('sha256')
+      .createHash('sha1')
       .update(paramsToSign + apiSecret)
       .digest('hex');
 
@@ -88,7 +73,6 @@ export async function POST(req: Request) {
           timestamp,
           folder: uploadFolder,
           signature,
-          transformation,
         }),
       }
     );

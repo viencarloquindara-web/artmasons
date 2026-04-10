@@ -3248,19 +3248,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     letter: "D",
     location: "Metropolitan Museum of Art New York USA"
   },
-  {
-    name: "Dance Opera",
-    artist: "Hilaire Germaine Edgar Degas",
-    year: "1872",
-    originalDimensions: "32 x 46",
-    sellingDimensions: "32 x 46",
-    price: 2441,
-    image: "/image/d/dance opera.webp",
-    artistLifespan: "1834-1917",
-    slug: "dance-opera",
-    letter: "D",
-    location: "Musee d'Orsay Paris France"
-  },
+
   {
     name: "Dancers Practising At The Barre",
     artist: "Hilaire Germaine Edgar Degas",

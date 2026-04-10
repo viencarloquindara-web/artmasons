@@ -78,7 +78,7 @@ const POPULAR_ART_HAMMER_PRICE_BY_SLUG: Record<string, string> = {
   "lady-in-green-with-a-red-carnation": "$120 - $160",
   "lady-with-a-fan": "$140 - $180 M",
   "lady-with-a-hat-and-featherboa": "$110 - $140 M",
-  "lady-with-an-emine-cecilia-gallerani": "$800M - $1 Billion",
+
   "landscape-by-montecarlo": "$7 - $12 M",
   "landscape-viewed-from-a-window": "$180 - $250 M",
   "large-red-nude-in-red-armchair": "$90M - $120M",
@@ -3008,19 +3008,7 @@ const ARTWORKS_A_TO_M: Artwork[] = [
     letter: "D",
     location: "Louvre Museum Paris France"
   },
-  {
-    name: "Lady With An Emine (Cecilia Gallerani)",
-    artist: "Leonardo Da Vinci",
-    year: "1496",
-    originalDimensions: "53.4 x 39.3",
-    sellingDimensions: "53.4 x 39.3",
-    price: 7570,
-    image: "/image/d/lady with an emine (cecilia gallerani).webp",
-    artistLifespan: "1452-1519",
-    slug: "lady-with-an-emine-cecilia-gallerani",
-    letter: "D",
-    location: "Czartoryski Museum Krakow Poland"
-  },
+
   {
     name: "Salvator Mundi",
     artist: "Leonardo Da Vinci",

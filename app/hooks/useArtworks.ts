@@ -63,6 +63,19 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
   return data;
 }
 
+/** Normalize artist names to prevent duplicates from typos in the database */
+export function normalizeArtistName(name: string): string {
+  const n = name.trim();
+  if (n === 'Hilaire Germain Edgar Degas' || n === 'Edgar Degas') return 'Hilaire Germaine Edgar Degas';
+  if (n === 'Michaelangelo Merisi Da Caravaggio') return 'Michelangelo Merisi Da Caravaggio';
+  if (n === 'Paul Cezanne') return 'Paul Cézanne';
+  if (n === 'Frans Halls') return 'Frans Hals';
+  if (n === 'Jean The Younger Clouet') return 'Francois Clouet';
+  if (n === 'Wasilly Kadinsky') return 'Wassily Kadinsky';
+  if (n === 'Diego Rodriguez De Silva Velazquez') return 'Diego Velázquez';
+  return n;
+}
+
 /** Fetch all artworks. */
 export function useArtworks() {
   const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
@@ -75,13 +88,15 @@ export function useArtworks() {
     // Pass a callback to instantly set data if found in cache
     fetchArtworks(undefined, (fastData) => {
       if (!cancelled) {
-        setArtworks(fastData);
+        const normalizedData = fastData.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
+        setArtworks(normalizedData);
         setLoading(false);
       }
     })
       .then((data) => {
         if (!cancelled) {
-          setArtworks(data);
+          const normalizedData = data.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
+          setArtworks(normalizedData);
           setLoading(false);
         }
       })
@@ -116,13 +131,15 @@ export function useArtworksQuery(params: Record<string, string>) {
     
     fetchArtworks(params, (fastData) => {
       if (!cancelled) {
-        setArtworks(fastData);
+        const normalizedData = fastData.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
+        setArtworks(normalizedData);
         setLoading(false);
       }
     })
       .then((data) => {
         if (!cancelled) {
-          setArtworks(data);
+          const normalizedData = data.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
+          setArtworks(normalizedData);
           setLoading(false);
         }
       })

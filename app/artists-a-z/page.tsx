@@ -440,7 +440,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {filteredArtists.map((artist, idx) => {
                   const artworks = getArtworksByArtist(artist);
                   const dates = getArtistDates(artist, ARTWORKS);
@@ -454,9 +454,9 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
 
                   return (
                     <div key={idx} className="group flex flex-col h-full rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 bg-white border border-gray-100">
-                      <Link href={`/artists-a-z/${generateSlug(artist)}`} onClick={savePageState} className="relative block w-full aspect-[4/3] overflow-hidden cursor-pointer bg-gray-100">
+                      <Link href={`/artists-a-z/${generateSlug(artist)}`} onClick={savePageState} className="relative block w-full aspect-[3/4] overflow-hidden cursor-pointer bg-gray-100">
                         {artistImage ? (
-                          <Image src={artistImage} alt={artist} fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" style={{ aspectRatio: '4/3' }} loading="lazy" />
+                          <Image src={artistImage} alt={artist} fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" style={{ aspectRatio: '3/4' }} loading="lazy" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-400"><User size={48} /></div>
                         )}

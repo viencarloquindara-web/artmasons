@@ -93,9 +93,10 @@ export async function getAllArtworks(): Promise<FirestoreArtwork[]> {
   }
 
   const ref = collection(db, COLLECTION);
-  const q = query(ref, orderBy('name', 'asc'));
-  const snapshot = await getDocs(q);
+  const snapshot = await getDocs(ref);
   const data = snapshot.docs.map(docToArtwork);
+  data.sort((a, b) => a.name.localeCompare(b.name));
+  
   _allArtworksCache = { data, ts: now };
   return data;
 }
@@ -116,10 +117,8 @@ export async function getArtworksByArtistSlug(artistSlug: string): Promise<Fires
 
 /** Get all artworks matching a specific category. */
 export async function getArtworksByCategory(category: string): Promise<FirestoreArtwork[]> {
-  const ref = collection(db, COLLECTION);
-  const q = query(ref, where('category', '==', category), orderBy('name', 'asc'));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map(docToArtwork);
+  const all = await getAllArtworks();
+  return all.filter(a => a.category === category);
 }
 
 /** Get the total count of artworks in the database. */

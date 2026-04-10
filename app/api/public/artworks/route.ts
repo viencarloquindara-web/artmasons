@@ -15,7 +15,7 @@ import {
   type FirestoreArtwork,
 } from '../../../lib/firebasePublic';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // Cache API responses for 5 minutes at the edge CDN
 
 export async function GET(req: Request) {
   try {

@@ -13,25 +13,53 @@ export type { FirestoreArtwork };
 
 // In-memory client-side cache
 const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
-const CLIENT_CACHE_TTL = 5_000; // 5 seconds to reduce admin staleness
+const CLIENT_CACHE_TTL = 300_000; // 5 minutes 
 
-async function fetchArtworks(params?: Record<string, string>): Promise<FirestoreArtwork[]> {
+async function fetchArtworks(params?: Record<string, string>, onFastCache?: (data: FirestoreArtwork[]) => void): Promise<FirestoreArtwork[]> {
   const searchParams = new URLSearchParams(params || {});
-  const cacheKey = searchParams.toString() || '__all__';
+  const cacheKey = 'artmasons_' + (searchParams.toString() || '__all__');
 
-  // Check client cache
+  // Check in-memory cache
   const cached = clientCache[cacheKey];
   if (cached && Date.now() - cached.ts < CLIENT_CACHE_TTL) {
+    onFastCache?.(cached.data);
     return cached.data;
   }
 
+  // Check localStorage cache (persistent across reloads) for instant UI painting
+  try {
+    if (typeof window !== 'undefined') {
+      const storageItem = localStorage.getItem(cacheKey);
+      if (storageItem) {
+        const parsed = JSON.parse(storageItem);
+        // If it's somewhat fresh, we can use it immediately while revalidating
+        if (Date.now() - parsed.ts < 86400_000) { // 24 hours acceptable for immediate paint
+          onFastCache?.(parsed.data);
+          // If strictly within TTL, don't even bother fetching
+          if (Date.now() - parsed.ts < CLIENT_CACHE_TTL) {
+            clientCache[cacheKey] = parsed;
+            return parsed.data;
+          }
+        }
+      }
+    }
+  } catch (e) {} // ignore localstorage errors
+
+  // Fetch fresh data
   const res = await fetch(`/api/public/artworks?${searchParams}`);
   if (!res.ok) throw new Error('Failed to fetch artworks');
   const json = await res.json();
   const data = json.artworks as FirestoreArtwork[];
 
-  // Store in cache
-  clientCache[cacheKey] = { data, ts: Date.now() };
+  // Store in caches
+  const cacheObj = { data, ts: Date.now() };
+  clientCache[cacheKey] = cacheObj;
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(cacheKey, JSON.stringify(cacheObj));
+    }
+  } catch (e) {}
+
   return data;
 }
 
@@ -43,7 +71,14 @@ export function useArtworks() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchArtworks()
+    
+    // Pass a callback to instantly set data if found in cache
+    fetchArtworks(undefined, (fastData) => {
+      if (!cancelled) {
+        setArtworks(fastData);
+        setLoading(false);
+      }
+    })
       .then((data) => {
         if (!cancelled) {
           setArtworks(data);
@@ -56,6 +91,7 @@ export function useArtworks() {
           setLoading(false);
         }
       });
+      
     return () => { cancelled = true; };
   }, []);
 
@@ -77,7 +113,13 @@ export function useArtworksQuery(params: Record<string, string>) {
 
     let cancelled = false;
     setLoading(true);
-    fetchArtworks(params)
+    
+    fetchArtworks(params, (fastData) => {
+      if (!cancelled) {
+        setArtworks(fastData);
+        setLoading(false);
+      }
+    })
       .then((data) => {
         if (!cancelled) {
           setArtworks(data);

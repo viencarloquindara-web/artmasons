@@ -53,7 +53,7 @@ export default function OurQualityPage() {
                 allowFullScreen
               />
             </div>
-            <p className="mt-8 font-serif italic font-bold text-[#800000] text-center px-4 md:px-0 text-xl md:text-2xl leading-relaxed">
+            <p className="mt-8 font-serif italic font-normal text-[#800000] text-center px-4 md:px-0 text-xl md:text-2xl leading-relaxed">
               “In loving memory of my father, whose love remains my guiding light.”
             </p>
           </div>

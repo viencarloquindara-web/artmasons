@@ -43,7 +43,7 @@ export default function PopularArtCarousel() {
 
   // Build carousel items from Firestore data
   const popularArtists = useMemo(() => {
-    if (artworks.length === 0) return CATEGORY_DEFS.map(d => ({ name: d.name, slug: d.slug, image: '/artmasons_logo.webp' }));
+    if (artworks.length === 0) return CATEGORY_DEFS.map(d => ({ name: d.name, slug: d.slug, image: '' }));
     return CATEGORY_DEFS.map(def => ({
       name: def.name,
       slug: def.slug,
@@ -211,16 +211,20 @@ export default function PopularArtCarousel() {
                   href={`/popular-art/${artist.slug}`}
                   className="w-40 h-40 relative rounded-lg overflow-hidden group carousel-item"
                 >
-                  <Image
-                    src={artist.image}
-                    alt={artist.name}
-                    fill
-                    sizes="160px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    style={{ aspectRatio: '1/1' }}
-                    priority={i < 10}
-                    quality={85}
-                  />
+                  {artist.image ? (
+                    <Image
+                      src={artist.image}
+                      alt={artist.name}
+                      fill
+                      sizes="160px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      style={{ aspectRatio: '1/1' }}
+                      priority={i < 10}
+                      quality={85}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 animate-pulse" />
+                  )}
                   <div className="absolute inset-0 pointer-events-none flex flex-col justify-end pb-3">
                     <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent"></div>
                     <span className="relative z-10 text-white font-serif font-bold tracking-wider text-sm text-center">

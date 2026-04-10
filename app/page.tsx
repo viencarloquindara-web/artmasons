@@ -317,7 +317,13 @@ export default function ArtMasonsLanding() {
   const ART_OF_THE_DAY = useMemo(() => {
     const famous = firestoreArtworks.filter(a => a.category === 'famous-art');
     if (famous.length === 0) return EMPTY_ART_ARRAY;
-    return famous.map(item => ({
+    // Sort by SKU to preserve original curated ranking
+    const sorted = [...famous].sort((a, b) => {
+      const numA = parseInt((a.sku || '').replace(/\D/g, '')) || 9999;
+      const numB = parseInt((b.sku || '').replace(/\D/g, '')) || 9999;
+      return numA - numB;
+    });
+    return sorted.map(item => ({
       title: item.name,
       artist: item.artist,
       image: getArtworkImage(item),
@@ -400,12 +406,12 @@ export default function ArtMasonsLanding() {
 
   const top100Order = React.useMemo(() => {
     if (!isClient || TOP_100_ARTS.length === 0) return [];
-    return shuffle(Array.from({ length: TOP_100_ARTS.length }, (_, i) => i));
+    return Array.from({ length: TOP_100_ARTS.length }, (_, i) => i);
   }, [isClient, TOP_100_ARTS.length]);
 
   const famousArtOrder = React.useMemo(() => {
     if (!isClient || ART_OF_THE_DAY.length === 0) return [];
-    return shuffle(Array.from({ length: ART_OF_THE_DAY.length }, (_, i) => i));
+    return Array.from({ length: ART_OF_THE_DAY.length }, (_, i) => i);
   }, [isClient, ART_OF_THE_DAY.length]);
 
   useEffect(() => {

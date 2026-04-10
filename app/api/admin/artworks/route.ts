@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { db } from '../../../lib/firebaseClient';
-import { collection, getDocs, addDoc, query, orderBy, limit, startAfter, where, getCountFromServer, doc as firestoreDoc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, doc as firestoreDoc, getDoc, getCountFromServer } from 'firebase/firestore';
 
 function getJwtSecret() {
   const secret = process.env.ADMIN_JWT_SECRET || 'artmasons-fallback-secret';
@@ -42,26 +42,37 @@ export async function GET(req: Request) {
     const countSnapshot = await getCountFromServer(artworksRef);
     const totalCount = countSnapshot.data().count;
 
-    // Build query - Firestore doesn't support full-text search, so we fetch and filter in-memory for search
-    let artworksQuery;
-    if (category) {
-      artworksQuery = query(artworksRef, where('category', '==', category), orderBy(sortField, sortDir as 'asc' | 'desc'));
-    } else {
-      artworksQuery = query(artworksRef, orderBy(sortField, sortDir as 'asc' | 'desc'));
-    }
+    // Fetch ALL artworks without orderBy/where to avoid composite index requirements
+    const snapshot = await getDocs(artworksRef);
+    let allDocs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Record<string, unknown>));
 
-    const snapshot = await getDocs(artworksQuery);
-    let allDocs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    // Filter by category in-memory
+    if (category) {
+      allDocs = allDocs.filter((doc) => (doc.category as string) === category);
+    }
 
     // Client-side search filter
     if (search) {
       const searchLower = search.toLowerCase();
-      allDocs = allDocs.filter((doc: Record<string, unknown>) =>
+      allDocs = allDocs.filter((doc) =>
         (doc.name as string || '').toLowerCase().includes(searchLower) ||
         (doc.artist as string || '').toLowerCase().includes(searchLower) ||
         (doc.slug as string || '').toLowerCase().includes(searchLower)
       );
     }
+
+    // Sort in-memory
+    allDocs.sort((a, b) => {
+      const valA = (a[sortField] as string | number) ?? '';
+      const valB = (b[sortField] as string | number) ?? '';
+      let cmp = 0;
+      if (typeof valA === 'number' && typeof valB === 'number') {
+        cmp = valA - valB;
+      } else {
+        cmp = String(valA).localeCompare(String(valB));
+      }
+      return sortDir === 'desc' ? -cmp : cmp;
+    });
 
     // Pagination
     const total = allDocs.length;

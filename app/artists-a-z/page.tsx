@@ -9,6 +9,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import { useArtworks, generateSlug, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
 import { useCurrency } from '../context/CurrencyContext';
 import QuoteRequestModal from '../components/QuoteRequestModal';
+import { ARTIST_RECOMMENDED_IMAGES } from '../../data/artistRecommendedImages';
 
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -157,9 +158,22 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
     } catch { }
   };
 
+  const getArtistSurnameForSort = (artistName: string): string => {
+    const cleaned = artistName.replace(/\([^)]*\)/g, '').trim();
+    const parts = cleaned.split(/\s+/).filter(p => p.length > 0);
+    if (parts.length === 0) return artistName;
+    return parts[parts.length - 1];
+  };
+
   const uniqueArtists = useMemo(() => {
     const artists = ARTWORKS.map(item => item.artist);
-    return Array.from(new Set(artists)).sort();
+    return Array.from(new Set(artists)).sort((a, b) => {
+      const surnameA = getArtistSurnameForSort(a).toLowerCase();
+      const surnameB = getArtistSurnameForSort(b).toLowerCase();
+      const cmp = surnameA.localeCompare(surnameB);
+      if (cmp !== 0) return cmp;
+      return a.localeCompare(b);
+    });
   }, [ARTWORKS]);
 
   const letterCounts = useMemo(() => {
@@ -172,8 +186,30 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
 
   const filteredArtists = useMemo(() => {
     if (!selectedLetter) return [];
-    return uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === selectedLetter);
+    const artists = uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === selectedLetter);
+    // Sort within each letter by surname
+    return artists.sort((a, b) => {
+      const surnameA = getArtistSurnameForSort(a).toLowerCase();
+      const surnameB = getArtistSurnameForSort(b).toLowerCase();
+      const cmp = surnameA.localeCompare(surnameB);
+      if (cmp !== 0) return cmp;
+      return a.localeCompare(b);
+    });
   }, [selectedLetter, uniqueArtists, ARTWORKS]);
+
+  // Helper to find the recommended image for an artist
+  const getRecommendedArtistImage = (artistName: string): string | null => {
+    const recommendedTitle = ARTIST_RECOMMENDED_IMAGES[artistName];
+    if (!recommendedTitle) return null;
+    const matchLower = recommendedTitle.toLowerCase();
+    const match = ARTWORKS.find(
+      item => item.artist === artistName && item.name.toLowerCase() === matchLower
+    );
+    if (match) {
+      return match.cloudinaryImages?.medium || match.cloudinaryImages?.full || match.image || null;
+    }
+    return null;
+  };
 
   const getArtworksByArtist = (artist: string) => {
     return ARTWORKS.filter(item => item.artist === artist);
@@ -219,9 +255,20 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
           <div className="mb-12">
             <h1 className="font-serif text-4xl md:text-5xl font-bold mb-4 text-[#800000]">Artists A-Z</h1>
           </div>
-          <div className="flex justify-center items-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#800000]"></div>
-            <span className="ml-4 font-serif text-lg text-gray-600">Loading collection...</span>
+          <div className="flex flex-col justify-center items-center py-20">
+            <div className="relative w-20 h-20 mb-4" style={{ animation: 'pulse 2s ease-in-out infinite' }}>
+              <Image src="/artmasons_logo.webp" alt="Art Masons" fill sizes="80px" className="object-contain" priority />
+            </div>
+            <div className="flex gap-1.5 mt-2">
+              <span className="w-2 h-2 bg-[#800000] rounded-full" style={{ animation: 'bounce 0.6s ease-in-out infinite' }}></span>
+              <span className="w-2 h-2 bg-[#800000] rounded-full" style={{ animation: 'bounce 0.6s ease-in-out 0.2s infinite' }}></span>
+              <span className="w-2 h-2 bg-[#800000] rounded-full" style={{ animation: 'bounce 0.6s ease-in-out 0.4s infinite' }}></span>
+            </div>
+            <span className="mt-4 font-serif text-lg text-gray-600">Loading collection...</span>
+            <style>{`
+              @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+              @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+            `}</style>
           </div>
         </div>
       </main>
@@ -396,10 +443,11 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                   const artworks = getArtworksByArtist(artist);
                   const dates = getArtistDates(artist, ARTWORKS);
 
-                  let artistImage = null;
-                  if (artworks.length > 0) {
+                  // Use recommended image if available, otherwise fallback to first artwork
+                  let artistImage = getRecommendedArtistImage(artist);
+                  if (!artistImage && artworks.length > 0) {
                     const first = artworks[0];
-                    artistImage = first.cloudinaryImages?.medium || first.cloudinaryImages?.full || first.image;
+                    artistImage = first.cloudinaryImages?.medium || first.cloudinaryImages?.full || first.image || null;
                   }
 
                   return (

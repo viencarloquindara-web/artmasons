@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Trophy, Search, Loader2 } from 'lucide-react';
+import { Trophy, Search } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useArtworks, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
 import QuoteRequestModal from '../components/QuoteRequestModal';
@@ -58,7 +58,18 @@ export default function Top100Page() {
   // Filter to famous-art category (top 100 paintings)
   const collectionPaintings: CollectionPainting[] = useMemo(() => {
     const famousArt = allArtworks.filter(a => a.category === 'famous-art');
-    return famousArt.map((artwork, index) => {
+
+    // Sort by SKU to preserve original Top 100 ranking
+    // SKU format: AM-FA-001, AM-FA-002, etc.
+    const sorted = [...famousArt].sort((a, b) => {
+      const skuA = a.sku || '';
+      const skuB = b.sku || '';
+      const numA = parseInt(skuA.replace(/\D/g, '')) || 9999;
+      const numB = parseInt(skuB.replace(/\D/g, '')) || 9999;
+      return numA - numB;
+    });
+
+    return sorted.map((artwork, index) => {
       const hasOptions = Array.isArray(artwork.options) && artwork.options.length > 0;
       const mainOption = hasOptions ? artwork.options![0] : null;
       const price = mainOption?.price ?? artwork.basePrice ?? artwork.price ?? null;
@@ -112,9 +123,20 @@ export default function Top100Page() {
               <h1 className="font-serif text-4xl md:text-5xl font-bold text-[#800000]">Top 100 Paintings</h1>
             </div>
           </div>
-          <div className="flex justify-center items-center py-20">
-            <Loader2 size={40} className="animate-spin text-[#800000]" />
-            <span className="ml-4 font-serif text-lg text-gray-600">Loading collection...</span>
+          <div className="flex flex-col justify-center items-center py-20">
+            <div className="relative w-20 h-20 mb-4" style={{ animation: 'pulse 2s ease-in-out infinite' }}>
+              <img src="/artmasons_logo.webp" alt="Art Masons" className="w-full h-full object-contain" />
+            </div>
+            <div className="flex gap-1.5 mt-2">
+              <span className="w-2 h-2 bg-[#800000] rounded-full" style={{ animation: 'bounce 0.6s ease-in-out infinite' }}></span>
+              <span className="w-2 h-2 bg-[#800000] rounded-full" style={{ animation: 'bounce 0.6s ease-in-out 0.2s infinite' }}></span>
+              <span className="w-2 h-2 bg-[#800000] rounded-full" style={{ animation: 'bounce 0.6s ease-in-out 0.4s infinite' }}></span>
+            </div>
+            <span className="mt-4 font-serif text-lg text-gray-600">Loading collection...</span>
+            <style>{`
+              @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+              @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+            `}</style>
           </div>
         </div>
       </main>

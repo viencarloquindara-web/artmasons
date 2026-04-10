@@ -348,13 +348,13 @@ export default function FrameSizeArtPage() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="relative h-full w-full rounded-lg overflow-hidden shadow-md border-4 border-white">
+                  <div className="relative h-full w-full rounded-lg overflow-hidden shadow-md border-4 border-white bg-gray-200">
                     <Image
                       src="/image/frame-art-size/image_7.webp"
                       alt="Dubai framing example 2"
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </div>
                 </div>

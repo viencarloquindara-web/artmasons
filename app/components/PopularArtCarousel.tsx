@@ -23,17 +23,27 @@ const CATEGORY_DEFS = [
 function getRepresentativeImage(
   def: typeof CATEGORY_DEFS[number],
   artworks: FirestoreArtwork[]
-): string {
+): { image: string, artworkName: string } {
   let match: FirestoreArtwork | undefined;
+  
+  // Try famous artworks first to ensure we get their most renowned piece
+  const famousArtworks = artworks.filter(a => a.category === 'famous-art');
+  
   if (def.artistMatch) {
     const frag = def.artistMatch.toLowerCase();
-    match = artworks.find(a => (a.artist || '').toLowerCase().includes(frag));
+    match = famousArtworks.find(a => (a.artist || '').toLowerCase().includes(frag)) || 
+            artworks.find(a => (a.artist || '').toLowerCase().includes(frag));
   } else if (def.titleMatch) {
     const frag = def.titleMatch.toLowerCase();
-    match = artworks.find(a => (a.name || '').toLowerCase().includes(frag));
+    match = famousArtworks.find(a => (a.name || '').toLowerCase().includes(frag)) || 
+            artworks.find(a => (a.name || '').toLowerCase().includes(frag));
   }
-  if (!match) return '/artmasons_logo.webp';
-  return match.cloudinaryImages?.medium || match.cloudinaryImages?.full || match.image || '/artmasons_logo.webp';
+  
+  if (!match) return { image: '/artmasons_logo.webp', artworkName: '' };
+  return { 
+    image: match.cloudinaryImages?.medium || match.cloudinaryImages?.full || match.image || '/artmasons_logo.webp',
+    artworkName: match.name || ''
+  };
 }
 
 export default function PopularArtCarousel() {
@@ -43,12 +53,16 @@ export default function PopularArtCarousel() {
 
   // Build carousel items from Firestore data
   const popularArtists = useMemo(() => {
-    if (artworks.length === 0) return CATEGORY_DEFS.map(d => ({ name: d.name, slug: d.slug, image: '' }));
-    return CATEGORY_DEFS.map(def => ({
-      name: def.name,
-      slug: def.slug,
-      image: getRepresentativeImage(def, artworks),
-    }));
+    if (artworks.length === 0) return CATEGORY_DEFS.map(d => ({ name: d.name, slug: d.slug, image: '', artworkName: '' }));
+    return CATEGORY_DEFS.map(def => {
+      const { image, artworkName } = getRepresentativeImage(def, artworks);
+      return {
+        name: def.name,
+        slug: def.slug,
+        image,
+        artworkName
+      };
+    });
   }, [artworks]);
   
   // Double the array for seamless infinite scroll
@@ -225,12 +239,20 @@ export default function PopularArtCarousel() {
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 animate-pulse" />
                   )}
-                  <div className="absolute inset-0 pointer-events-none flex flex-col justify-end pb-3">
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent"></div>
-                    <span className="relative z-10 text-white font-serif font-bold tracking-wider text-sm text-center">
+                  <div className="absolute inset-0 pointer-events-none flex flex-col justify-end pb-3 transition-opacity duration-300">
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent group-hover:opacity-0 transition-opacity duration-300"></div>
+                    <span className="relative z-10 text-white font-serif font-bold tracking-wider text-sm text-center group-hover:opacity-0 transition-opacity duration-300">
                       {artist.name}
                     </span>
                   </div>
+                  
+                  {artist.artworkName && (
+                    <div className="absolute inset-0 pointer-events-none flex flex-col justify-center items-center p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/60">
+                      <span className="text-white font-serif font-bold tracking-wider text-xs text-center drop-shadow-md">
+                        {artist.artworkName}
+                      </span>
+                    </div>
+                  )}
                 </Link>
               ))}
             </div>

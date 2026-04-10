@@ -17,9 +17,11 @@ const STORAGE_KEY = 'artistsAZSelectedLetter';
 const PAGE_STATE_KEY = 'artistsAZPageState';
 const ITEMS_PER_PAGE = 24;
 
-const getArtistLetter = (artistName: string, artworks: FirestoreArtwork[]): string => {
-  const artwork = artworks.find(item => item.artist === artistName);
-  return artwork?.letter || 'A';
+const getArtistLetter = (artistName: string): string => {
+  const cleaned = artistName.replace(/\([^)]*\)/g, '').trim();
+  const parts = cleaned.split(/\s+/).filter(p => p.length > 0);
+  const surname = parts.length > 0 ? parts[parts.length - 1] : artistName;
+  return surname.charAt(0).toUpperCase();
 };
 
 const getArtistDates = (artistName: string, artworks: FirestoreArtwork[]): { birth?: number; death?: number } => {
@@ -179,14 +181,14 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
   const letterCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     ALPHABET.forEach(letter => {
-      counts[letter] = uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === letter).length;
+      counts[letter] = uniqueArtists.filter(artist => getArtistLetter(artist) === letter).length;
     });
     return counts;
-  }, [uniqueArtists, ARTWORKS]);
+  }, [uniqueArtists]);
 
   const filteredArtists = useMemo(() => {
     if (!selectedLetter) return [];
-    const artists = uniqueArtists.filter(artist => getArtistLetter(artist, ARTWORKS) === selectedLetter);
+    const artists = uniqueArtists.filter(artist => getArtistLetter(artist) === selectedLetter);
     // Sort within each letter by surname
     return artists.sort((a, b) => {
       const surnameA = getArtistSurnameForSort(a).toLowerCase();
@@ -195,7 +197,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
       if (cmp !== 0) return cmp;
       return a.localeCompare(b);
     });
-  }, [selectedLetter, uniqueArtists, ARTWORKS]);
+  }, [selectedLetter, uniqueArtists]);
 
   // Helper to find the recommended image for an artist
   const getRecommendedArtistImage = (artistName: string): string | null => {

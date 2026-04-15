@@ -3,7 +3,7 @@
 import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { invalidateClientCache } from '../../../hooks/useArtworks';
+import { invalidateClientCache } from '../../../../hooks/useArtworks';
 
 interface SizeOption {
   id: string;

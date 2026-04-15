@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { invalidateClientCache } from '../hooks/useArtworks';
+import { invalidateClientCache } from '../../hooks/useArtworks';
 
 interface ArtworkItem {
   id: string;

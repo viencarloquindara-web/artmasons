@@ -148,6 +148,16 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
     setOptions(prev => prev.filter((_, i) => i !== index));
   };
 
+  const setPrimaryOption = (index: number) => {
+    if (index === 0) return;
+    setOptions(prev => {
+      const updated = [...prev];
+      const selected = updated.splice(index, 1)[0];
+      updated.unshift(selected);
+      return updated;
+    });
+  };
+
   const exceeds270 = (opt: SizeOption) => opt.width > 270 || opt.height > 270;
   const exceeds267 = (opt: SizeOption) => (opt.width > 267 || opt.height > 267) && !exceeds270(opt);
   const hasAnyExceeding270 = options.some(exceeds270);
@@ -404,6 +414,23 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
                           <span style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600, padding: '2px 8px', background: 'rgba(245,158,11,0.15)', borderRadius: 4 }}>
                             FRAME WILL INCLUDE JOIN
                           </span>
+                        )}
+                        {index > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setPrimaryOption(index)}
+                            style={{
+                              background: 'rgba(52, 211, 153, 0.1)',
+                              border: '1px solid rgba(52, 211, 153, 0.3)',
+                              color: '#10b981',
+                              borderRadius: 6,
+                              padding: '4px 8px',
+                              fontSize: 12,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Set as Primary
+                          </button>
                         )}
                         {options.length > 1 && (
                           <button

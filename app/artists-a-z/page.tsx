@@ -390,9 +390,9 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
 
                       <div className="grid grid-cols-2 gap-2.5 mb-4">
                         <Link href={`/artworks/${getArtworkSlug(artwork)}`} onClick={savePageState} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
-                          <div className="font-serif text-xs text-gray-600 mb-1">Original Size</div>
+                          <div className="font-serif text-xs text-gray-600 mb-1">{artwork.options?.[0]?.label || 'Original Size'}</div>
                           <div className="font-serif text-base font-bold text-[#800000]">
-                            {artwork.price ? formatPrice(artwork.price) : 'Price on request'}
+                            {artwork.options?.[0]?.price ? formatPrice(artwork.options[0].price) : (artwork.price ? formatPrice(artwork.price) : 'Price on request')}
                           </div>
                         </Link>
                         <button 

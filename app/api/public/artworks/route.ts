@@ -15,7 +15,7 @@ import {
   type FirestoreArtwork,
 } from '../../../lib/firebasePublic';
 
-export const revalidate = 300; // Cache API responses for 5 minutes at the edge CDN
+export const dynamic = 'force-dynamic'; // Always serve fresh data — the server-side cache (60s TTL) handles performance
 
 export async function GET(req: Request) {
   try {

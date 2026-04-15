@@ -3,6 +3,7 @@
 import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { invalidateClientCache } from '../../../hooks/useArtworks';
 
 interface SizeOption {
   id: string;
@@ -250,6 +251,7 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
       });
 
       if (res.ok) {
+        invalidateClientCache(); // Bust client caches so public pages reflect edits immediately
         showToast('Artwork updated successfully!');
         setTimeout(() => router.push('/admin/items'), 1000);
       } else {

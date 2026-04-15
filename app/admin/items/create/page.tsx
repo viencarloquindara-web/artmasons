@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { invalidateClientCache } from '../../hooks/useArtworks';
 
 export default function CreateArtworkPage() {
   const router = useRouter();
@@ -123,6 +124,7 @@ export default function CreateArtworkPage() {
       });
 
       if (res.ok) {
+        invalidateClientCache(); // Bust client caches so public pages show new artwork immediately
         showToast('Artwork created successfully!');
         setTimeout(() => router.push('/admin/items'), 1000);
       } else {

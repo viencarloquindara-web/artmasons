@@ -164,9 +164,9 @@ export default function ArtistPage({
 
                     <div className="grid grid-cols-2 gap-2.5 mb-4">
                       <Link href={`/artworks/${getArtworkSlug(art)}`} className="flex flex-col items-center justify-center bg-white border-2 border-gray-200 rounded-md px-3 py-2.5 text-center hover:border-[#800000] hover:bg-gray-50 transition-all cursor-pointer">
-                        <div className="font-serif text-xs text-gray-600 mb-1">Original Size</div>
+                        <div className="font-serif text-xs text-gray-600 mb-1">{art.options?.[0]?.label || 'Original Size'}</div>
                         <div className="font-serif text-base font-bold text-[#800000]">
-                          {formatPrice(art.price)}
+                          {art.options?.[0]?.price ? formatPrice(art.options[0].price) : formatPrice(art.price)}
                         </div>
                       </Link>
                       <button

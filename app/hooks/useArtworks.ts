@@ -13,7 +13,31 @@ export type { FirestoreArtwork };
 
 // In-memory client-side cache
 const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
-const CLIENT_CACHE_TTL = 120_000; // 2 minutes — reduced to ensure admin changes propagate quickly
+const CLIENT_CACHE_TTL = 60_000; // 1 minute
+
+/** Invalidate ALL client-side artwork caches (in-memory + localStorage).
+ *  Call this from admin pages after create/edit/delete so that public pages
+ *  pick up the latest data on the very next navigation. */
+export function invalidateClientCache(): void {
+  // 1. Clear in-memory cache
+  for (const key of Object.keys(clientCache)) {
+    delete clientCache[key];
+  }
+
+  // 2. Clear all artmasons-related localStorage entries
+  try {
+    if (typeof window !== 'undefined') {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('artmasons_')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+    }
+  } catch (e) {} // ignore storage errors
+}
 
 async function fetchArtworks(params?: Record<string, string>, onFastCache?: (data: FirestoreArtwork[]) => void): Promise<FirestoreArtwork[]> {
   const searchParams = new URLSearchParams(params || {});
@@ -33,7 +57,7 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
       if (storageItem) {
         const parsed = JSON.parse(storageItem);
         // If it's somewhat fresh, we can use it immediately while revalidating
-        if (Date.now() - parsed.ts < 900_000) { // 15 minutes acceptable for immediate paint (reduced from 24h)
+        if (Date.now() - parsed.ts < 120_000) { // 2 minutes acceptable for immediate paint
           onFastCache?.(parsed.data);
           // If strictly within TTL, don't even bother fetching
           if (Date.now() - parsed.ts < CLIENT_CACHE_TTL) {

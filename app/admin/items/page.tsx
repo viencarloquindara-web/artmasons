@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { invalidateClientCache } from '../hooks/useArtworks';
 
 interface ArtworkItem {
   id: string;
@@ -86,6 +87,7 @@ export default function InventoryPage() {
     try {
       const res = await fetch(`/api/admin/artworks/${deleteTarget.slug}`, { method: 'DELETE' });
       if (res.ok) {
+        invalidateClientCache(); // Bust client caches so public pages stop showing deleted artwork
         showToast(`"${deleteTarget.name}" deleted successfully`);
         setDeleteTarget(null);
         fetchItems(pagination.page);

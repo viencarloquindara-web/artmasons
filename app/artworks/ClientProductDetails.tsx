@@ -66,13 +66,19 @@ export default function ClientProductDetails({
   similarArtworks?: (Artwork & { _slug?: string })[];
 }) {
   const [selectedOption, setSelectedOption] = useState<ArtworkOption>(
-    (artwork.options && artwork.options.length > 0 && artwork.options[0]) || {
-      id: 'opt-default',
-      width: 70,
-      height: 90,
-      price: artwork.basePrice || 0,
-      label: 'Default'
-    }
+    (artwork.options && artwork.options.length > 0 && artwork.options[0]) || (() => {
+      // Parse sellingDimensions to get width/height instead of hardcoded defaults
+      const dims = (artwork.sellingDimensions || '').split('x').map(d => parseFloat(d.trim()));
+      const w = dims.length === 2 && !isNaN(dims[0]) ? dims[0] : 0;
+      const h = dims.length === 2 && !isNaN(dims[1]) ? dims[1] : 0;
+      return {
+        id: 'opt-default',
+        width: w,
+        height: h,
+        price: artwork.basePrice || artwork.price || 0,
+        label: 'Original Size'
+      };
+    })()
   );
   const [quantity, setQuantity] = useState(1);
   const [imageIsPortrait, setImageIsPortrait] = useState<boolean | null>(null);
@@ -263,11 +269,11 @@ export default function ClientProductDetails({
                     <div className="text-base md:text-lg font-bold text-gray-900">
                       {option.width.toFixed(1)} x {option.height.toFixed(1)} cm
                     </div>
-                    {option.id === 'opt1' && (
-                      <span className="text-sm md:text-sm text-gray-500 italic">Original Size</span>
+                    {index === 0 && (
+                      <span className="text-sm md:text-sm text-gray-500 italic">{option.label || 'Original Size'}</span>
                     )}
-                    {(option.id !== 'opt1' && index === 0 && !availableOptions.some(o => o.id === 'opt1')) && (
-                      <span className="text-sm md:text-sm text-gray-500 italic">Original Size</span>
+                    {index > 0 && option.label && (
+                      <span className="text-sm md:text-sm text-gray-500 italic">{option.label}</span>
                     )}
                     {optionExceeds267(option) && (
                       <span className="text-xs text-amber-600 block mt-0.5">Frame will include a join</span>

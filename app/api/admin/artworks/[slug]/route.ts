@@ -115,6 +115,7 @@ export async function DELETE(
     }
 
     await deleteDoc(docRef);
+    invalidateCache(); // Clear server-side cache so deleted artwork disappears immediately
     return NextResponse.json({ success: true, deleted: slug });
   } catch (error: unknown) {
     console.error('Error deleting artwork:', error);

@@ -46,13 +46,13 @@ export default function CreateArtworkPage() {
       [name]: value,
       ...(name === 'name' && !form.slug
         ? {
-            slug: value
-              .toLowerCase()
-              .replace(/[^\w\s-]/g, '')
-              .replace(/\s+/g, '-')
-              .replace(/-+/g, '-')
-              .trim(),
-          }
+          slug: value
+            .toLowerCase()
+            .replace(/[^\w\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .trim(),
+        }
         : {}),
     }));
   };

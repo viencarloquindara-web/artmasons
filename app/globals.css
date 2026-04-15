@@ -4,20 +4,91 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  
+  /* Rich Aesthetic Color Palette */
+  --primary: #800000;          /* Deep rich burgundy for Art Masons */
+  --primary-foreground: #ffffff;
+  --secondary: #e5e5e5;
+  --secondary-foreground: #171717;
+  --accent: #d4af37;           /* Gold accent for a premium feel */
+  --accent-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --border: #e5e5e5;
+  --ring: #800000;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Sleek Dark Mode with depth and low-contrast rich tones */
     --background: #0a0a0a;
     --foreground: #ededed;
+    
+    --primary: #a31111;
+    --primary-foreground: #ffffff;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ededed;
+    --accent: #cfab36;
+    --accent-foreground: #0a0a0a;
+    --muted: #171717;
+    --muted-foreground: #a3a3a3;
+    --border: #262626;
+    --ring: #a31111;
   }
+}
+
+/* Glassmorphism utility for premium feeling */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Rich Gradients suitable for Hero / Banners */
+.bg-premium-gradient {
+  background: linear-gradient(135deg, var(--background) 0%, rgba(128, 0, 0, 0.05) 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .bg-premium-gradient {
+    background: linear-gradient(135deg, var(--background) 0%, rgba(163, 17, 17, 0.15) 100%);
+  }
+}
+
+/* Subtle Hover Animations */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px -10px rgba(0,0,0,0.15);
 }
 
 body {

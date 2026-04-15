@@ -93,6 +93,11 @@ export default function ClientProductDetails({
   const [conflictItem, setConflictItem] = useState<ConflictState | null>(null);
   const [showConflictModal, setShowConflictModal] = useState(false);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
+
+  // 270cm business rule: artworks exceeding 270cm require custom quotation
+  const selectedExceeds270 = selectedOption.width > 270 || selectedOption.height > 270;
+  const optionExceeds270 = (opt: ArtworkOption) => opt.width > 270 || opt.height > 270;
+  const optionExceeds267 = (opt: ArtworkOption) => (opt.width > 267 || opt.height > 267) && !optionExceeds270(opt);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
 
@@ -264,10 +269,16 @@ export default function ClientProductDetails({
                     {(option.id !== 'opt1' && index === 0 && !availableOptions.some(o => o.id === 'opt1')) && (
                       <span className="text-sm md:text-sm text-gray-500 italic">Original Size</span>
                     )}
+                    {optionExceeds267(option) && (
+                      <span className="text-xs text-amber-600 block mt-0.5">Frame will include a join</span>
+                    )}
                   </div>
                 </div>
-                <span className="font-serif font-bold text-base md:text-lg text-gray-800 inline-flex items-end">
-                  {formatPrice(option.price)}
+                <span className="font-serif font-bold text-base md:text-lg inline-flex items-end">
+                  {optionExceeds270(option)
+                    ? <span className="text-red-700 text-sm">Custom Quote</span>
+                    : <span className="text-gray-800">{formatPrice(option.price)}</span>
+                  }
                 </span>
 
                 <input
@@ -362,55 +373,74 @@ export default function ClientProductDetails({
 
         {/* Action Buttons */}
         <div className="space-y-3 pt-3 border-t border-gray-200">
-          <button
-            onClick={() => {
-              const baseId = slug;
-              const existing = cartItems.find((p) => {
-                const parts = String(p.id).split('-');
-                return parts[0] === baseId;
-              });
+          {selectedExceeds270 ? (
+            /* Size exceeds 270cm — show quote request instead of add to cart */
+            <>
+              <div className="bg-red-50 border border-red-200 p-4 text-center font-serif">
+                <p className="text-red-800 font-bold text-base mb-1">Custom Quotation Required</p>
+                <p className="text-red-700 text-sm">This size exceeds 270cm and requires a custom quote for framing and pricing.</p>
+              </div>
+              <button
+                onClick={() => setShowQuoteModal(true)}
+                className="w-full bg-[#800000] hover:bg-[#600000] text-white font-serif font-bold text-base md:text-lg py-3 md:py-3.5 px-4 transition-colors flex items-center justify-center gap-2 shadow-md uppercase tracking-wide cursor-pointer"
+              >
+                Request Custom Quote
+              </button>
+            </>
+          ) : (
+            /* Normal purchaseable size */
+            <>
+              <button
+                onClick={() => {
+                  const baseId = slug;
+                  const existing = cartItems.find((p) => {
+                    const parts = String(p.id).split('-');
+                    return parts[0] === baseId;
+                  });
 
-              const itemId = `${slug}-${selectedOption.id}-${selectedFrame.replace(/\s+/g, '-')}`;
-              const newItem = {
-                id: itemId,
-                title: artwork.name,
-                artist: artwork.artist,
-                image: artwork.image,
-                option: selectedOption,
-                frameOption: selectedFrame,
-                framePrice: framePrice,
-                size: `${selectedOption.width} x ${selectedOption.height} cm`,
-                dimensions: `${selectedOption.width} x ${selectedOption.height} cm`,
-                price: selectedOption.price,
-                quantity,
-              };
+                  const itemId = `${slug}-${selectedOption.id}-${selectedFrame.replace(/\s+/g, '-')}`;
+                  const newItem = {
+                    id: itemId,
+                    title: artwork.name,
+                    artist: artwork.artist,
+                    image: artwork.image,
+                    option: selectedOption,
+                    frameOption: selectedFrame,
+                    framePrice: framePrice,
+                    size: `${selectedOption.width} x ${selectedOption.height} cm`,
+                    dimensions: `${selectedOption.width} x ${selectedOption.height} cm`,
+                    price: selectedOption.price,
+                    quantity,
+                  };
 
-              // If a product with same base id exists but different option/frame, prompt user
-              if (existing && (existing.option?.id !== selectedOption.id || existing.frameOption !== selectedFrame)) {
-                setConflictItem({ existing, newItem: newItem as CartItem });
-                setShowConflictModal(true);
-                return;
-              }
+                  // If a product with same base id exists but different option/frame, prompt user
+                  if (existing && (existing.option?.id !== selectedOption.id || existing.frameOption !== selectedFrame)) {
+                    setConflictItem({ existing, newItem: newItem as CartItem });
+                    setShowConflictModal(true);
+                    return;
+                  }
 
-              addItem(newItem as CartItem);
-              addToast(`${artwork.name} added to cart`, 'success');
-            }}
-            className="w-full bg-[#800000] hover:bg-[#600000] text-white font-serif font-bold text-base md:text-lg py-3 md:py-3.5 px-4 transition-colors flex items-center justify-center gap-2 shadow-md uppercase tracking-wide cursor-pointer"
-          >
-            <ShoppingCart size={18} />
-            <span className="inline-flex items-end">
-              Add to Cart -
-              &nbsp;
-              {formatPrice(selectedOption.price + framePrice)}
-            </span>
-          </button>
+                  addItem(newItem as CartItem);
+                  addToast(`${artwork.name} added to cart`, 'success');
+                }}
+                className="w-full bg-[#800000] hover:bg-[#600000] text-white font-serif font-bold text-base md:text-lg py-3 md:py-3.5 px-4 transition-colors flex items-center justify-center gap-2 shadow-md uppercase tracking-wide cursor-pointer"
+              >
+                <ShoppingCart size={18} />
+                <span className="inline-flex items-end">
+                  Add to Cart -
+                  &nbsp;
+                  {formatPrice(selectedOption.price + framePrice)}
+                </span>
+              </button>
 
-          <button
-            onClick={() => setShowQuoteModal(true)}
-            className="w-full bg-white border border-[#800000] text-[#800000] hover:bg-red-50 font-serif font-bold text-base md:text-lg py-3 md:py-3.5 px-4 transition-colors uppercase tracking-wide cursor-pointer"
-          >
-            Request Custom Size Quote
-          </button>
+              <button
+                onClick={() => setShowQuoteModal(true)}
+                className="w-full bg-white border border-[#800000] text-[#800000] hover:bg-red-50 font-serif font-bold text-base md:text-lg py-3 md:py-3.5 px-4 transition-colors uppercase tracking-wide cursor-pointer"
+              >
+                Request Custom Size Quote
+              </button>
+            </>
+          )}
 
           <div className="flex items-center justify-center gap-2 text-sm md:text-base text-gray-600 font-serif pt-1">
             <Phone size={14} />

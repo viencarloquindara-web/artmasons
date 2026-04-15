@@ -13,7 +13,7 @@ export type { FirestoreArtwork };
 
 // In-memory client-side cache
 const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
-const CLIENT_CACHE_TTL = 300_000; // 5 minutes 
+const CLIENT_CACHE_TTL = 120_000; // 2 minutes — reduced to ensure admin changes propagate quickly
 
 async function fetchArtworks(params?: Record<string, string>, onFastCache?: (data: FirestoreArtwork[]) => void): Promise<FirestoreArtwork[]> {
   const searchParams = new URLSearchParams(params || {});
@@ -33,7 +33,7 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
       if (storageItem) {
         const parsed = JSON.parse(storageItem);
         // If it's somewhat fresh, we can use it immediately while revalidating
-        if (Date.now() - parsed.ts < 86400_000) { // 24 hours acceptable for immediate paint
+        if (Date.now() - parsed.ts < 900_000) { // 15 minutes acceptable for immediate paint (reduced from 24h)
           onFastCache?.(parsed.data);
           // If strictly within TTL, don't even bother fetching
           if (Date.now() - parsed.ts < CLIENT_CACHE_TTL) {

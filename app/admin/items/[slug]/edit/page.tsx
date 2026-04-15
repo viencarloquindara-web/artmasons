@@ -4,6 +4,14 @@ import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+interface SizeOption {
+  id: string;
+  width: number;
+  height: number;
+  price: number;
+  label: string;
+}
+
 export default function EditArtworkPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const router = useRouter();
@@ -38,6 +46,8 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
     sku: '',
   });
 
+  const [options, setOptions] = useState<SizeOption[]>([]);
+
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
@@ -66,6 +76,30 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
             category: data.category || 'popular-art',
             sku: data.sku || '',
           });
+
+          // Load options from Firestore data
+          if (data.options && Array.isArray(data.options) && data.options.length > 0) {
+            setOptions(data.options.map((opt: SizeOption, i: number) => ({
+              id: opt.id || `opt${i + 1}`,
+              width: opt.width || 0,
+              height: opt.height || 0,
+              price: opt.price || 0,
+              label: opt.label || `Option ${i + 1}`,
+            })));
+          } else {
+            // Create a default option from sellingDimensions and price
+            const dims = (data.sellingDimensions || '').split('x').map((d: string) => parseFloat(d.trim()));
+            const w = dims.length === 2 && !isNaN(dims[0]) ? dims[0] : 0;
+            const h = dims.length === 2 && !isNaN(dims[1]) ? dims[1] : 0;
+            setOptions([{
+              id: 'opt1',
+              width: w,
+              height: h,
+              price: parseFloat(data.price) || 0,
+              label: 'Original Size',
+            }]);
+          }
+
           if (data.cloudinaryImages) {
             setCloudinaryImages(data.cloudinaryImages);
           }
@@ -86,6 +120,36 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
+
+  // Options management
+  const handleOptionChange = (index: number, field: keyof SizeOption, value: string | number) => {
+    setOptions(prev => {
+      const updated = [...prev];
+      if (field === 'width' || field === 'height' || field === 'price') {
+        updated[index] = { ...updated[index], [field]: parseFloat(String(value)) || 0 };
+      } else {
+        updated[index] = { ...updated[index], [field]: value };
+      }
+      return updated;
+    });
+  };
+
+  const addOption = () => {
+    const newId = `opt${options.length + 1}`;
+    setOptions(prev => [...prev, { id: newId, width: 0, height: 0, price: 0, label: '' }]);
+  };
+
+  const removeOption = (index: number) => {
+    if (options.length <= 1) {
+      showToast('Must have at least one size option', 'error');
+      return;
+    }
+    setOptions(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const exceeds270 = (opt: SizeOption) => opt.width > 270 || opt.height > 270;
+  const exceeds267 = (opt: SizeOption) => (opt.width > 267 || opt.height > 267) && !exceeds270(opt);
+  const hasAnyExceeding270 = options.some(exceeds270);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -157,10 +221,25 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
     setSaving(true);
 
     try {
+      // Sync price and sellingDimensions from first option
+      const primaryOption = options[0];
+      const syncedPrice = primaryOption ? primaryOption.price : parseFloat(form.price) || 0;
+      const syncedDimensions = primaryOption && primaryOption.width > 0 && primaryOption.height > 0
+        ? `${primaryOption.width} x ${primaryOption.height}`
+        : form.sellingDimensions;
+
       const updateData = {
         ...form,
-        price: parseFloat(form.price) || 0,
-        basePrice: parseFloat(form.price) || 0,
+        price: syncedPrice,
+        basePrice: syncedPrice,
+        sellingDimensions: syncedDimensions,
+        options: options.map((opt, i) => ({
+          id: opt.id || `opt${i + 1}`,
+          width: opt.width,
+          height: opt.height,
+          price: opt.price,
+          label: opt.label || `${opt.width} x ${opt.height} cm`,
+        })),
         ...(Object.keys(cloudinaryImages).length > 0 ? { cloudinaryImages } : {}),
       };
 
@@ -207,59 +286,189 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
           {/* Left Column */}
-          <div className="admin-card">
-            <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 20 }}>Artwork Details</h3>
-            <div style={{ display: 'grid', gap: 16 }}>
-              <div>
-                <label className="admin-label">Name</label>
-                <input className="admin-input" name="name" value={form.name} onChange={handleChange} required />
-              </div>
-              <div>
-                <label className="admin-label">Artist</label>
-                <input className="admin-input" name="artist" value={form.artist} onChange={handleChange} required />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div className="admin-card">
+              <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 20 }}>Artwork Details</h3>
+              <div style={{ display: 'grid', gap: 16 }}>
                 <div>
-                  <label className="admin-label">Year</label>
-                  <input className="admin-input" name="year" value={form.year} onChange={handleChange} />
+                  <label className="admin-label">Name</label>
+                  <input className="admin-input" name="name" value={form.name} onChange={handleChange} required />
                 </div>
                 <div>
-                  <label className="admin-label">Artist Lifespan</label>
-                  <input className="admin-input" name="artistLifespan" value={form.artistLifespan} onChange={handleChange} />
+                  <label className="admin-label">Artist</label>
+                  <input className="admin-input" name="artist" value={form.artist} onChange={handleChange} required />
                 </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div>
+                    <label className="admin-label">Year</label>
+                    <input className="admin-input" name="year" value={form.year} onChange={handleChange} />
+                  </div>
+                  <div>
+                    <label className="admin-label">Artist Lifespan</label>
+                    <input className="admin-input" name="artistLifespan" value={form.artistLifespan} onChange={handleChange} />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div>
+                    <label className="admin-label">Original Dimensions (cm)</label>
+                    <input className="admin-input" name="originalDimensions" value={form.originalDimensions} onChange={handleChange} placeholder="e.g., 92 x 73" />
+                  </div>
+                  <div>
+                    <label className="admin-label">Currency</label>
+                    <select className="admin-select" name="currency" value={form.currency} onChange={handleChange}>
+                      <option value="AED">AED</option>
+                      <option value="AUD">AUD</option>
+                      <option value="USD">USD</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
-                  <label className="admin-label">Original Dimensions</label>
-                  <input className="admin-input" name="originalDimensions" value={form.originalDimensions} onChange={handleChange} />
+                  <label className="admin-label">Location</label>
+                  <input className="admin-input" name="location" value={form.location} onChange={handleChange} />
                 </div>
                 <div>
-                  <label className="admin-label">Selling Dimensions</label>
-                  <input className="admin-input" name="sellingDimensions" value={form.sellingDimensions} onChange={handleChange} />
+                  <label className="admin-label">Hammer Price</label>
+                  <input className="admin-input" name="hammerPrice" value={form.hammerPrice} onChange={handleChange} />
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div>
-                  <label className="admin-label">Price</label>
-                  <input className="admin-input" name="price" type="number" value={form.price} onChange={handleChange} required />
+            </div>
+
+            {/* SIZE & PRICING OPTIONS — THE KEY NEW SECTION */}
+            <div className="admin-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Size &amp; Pricing Options</h3>
+                <button
+                  type="button"
+                  onClick={addOption}
+                  className="admin-btn admin-btn-primary admin-btn-sm"
+                  style={{ fontSize: 13 }}
+                >
+                  + Add Size
+                </button>
+              </div>
+
+              {hasAnyExceeding270 && (
+                <div style={{
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  borderRadius: 8,
+                  padding: '12px 16px',
+                  marginBottom: 16,
+                  fontSize: 13,
+                  color: '#fca5a5',
+                }}>
+                  ⚠️ <strong>Warning:</strong> One or more options exceed 270cm. These will require custom quotation on the website.
+                  Framing is priced for artworks up to a maximum of 270cm on either height or width.
                 </div>
-                <div>
-                  <label className="admin-label">Currency</label>
-                  <select className="admin-select" name="currency" value={form.currency} onChange={handleChange}>
-                    <option value="AED">AED</option>
-                    <option value="AUD">AUD</option>
-                    <option value="USD">USD</option>
-                  </select>
-                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {options.map((opt, index) => (
+                  <div
+                    key={opt.id + '-' + index}
+                    style={{
+                      border: exceeds270(opt)
+                        ? '1px solid rgba(239, 68, 68, 0.4)'
+                        : exceeds267(opt)
+                          ? '1px solid rgba(245, 158, 11, 0.4)'
+                          : '1px solid rgba(248, 250, 252, 0.08)',
+                      borderRadius: 10,
+                      padding: 16,
+                      background: exceeds270(opt)
+                        ? 'rgba(239, 68, 68, 0.05)'
+                        : exceeds267(opt)
+                          ? 'rgba(245, 158, 11, 0.05)'
+                          : 'rgba(248, 250, 252, 0.02)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#94a3b8' }}>
+                        Option {index + 1}
+                        {index === 0 && <span style={{ color: '#34d399', marginLeft: 8 }}>● Primary</span>}
+                      </span>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        {exceeds270(opt) && (
+                          <span style={{ fontSize: 11, color: '#f87171', fontWeight: 600, padding: '2px 8px', background: 'rgba(239,68,68,0.15)', borderRadius: 4 }}>
+                            CUSTOM QUOTE REQUIRED
+                          </span>
+                        )}
+                        {exceeds267(opt) && (
+                          <span style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600, padding: '2px 8px', background: 'rgba(245,158,11,0.15)', borderRadius: 4 }}>
+                            FRAME WILL INCLUDE JOIN
+                          </span>
+                        )}
+                        {options.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeOption(index)}
+                            style={{
+                              background: 'rgba(239, 68, 68, 0.1)',
+                              border: '1px solid rgba(239, 68, 68, 0.3)',
+                              color: '#f87171',
+                              borderRadius: 6,
+                              padding: '4px 8px',
+                              fontSize: 12,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ✕ Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+                      <div>
+                        <label className="admin-label" style={{ fontSize: 11 }}>Width (cm)</label>
+                        <input
+                          className="admin-input"
+                          type="number"
+                          step="0.1"
+                          value={opt.width || ''}
+                          onChange={(e) => handleOptionChange(index, 'width', e.target.value)}
+                          style={{ fontSize: 14 }}
+                        />
+                      </div>
+                      <div>
+                        <label className="admin-label" style={{ fontSize: 11 }}>Height (cm)</label>
+                        <input
+                          className="admin-input"
+                          type="number"
+                          step="0.1"
+                          value={opt.height || ''}
+                          onChange={(e) => handleOptionChange(index, 'height', e.target.value)}
+                          style={{ fontSize: 14 }}
+                        />
+                      </div>
+                      <div>
+                        <label className="admin-label" style={{ fontSize: 11 }}>Price ({form.currency})</label>
+                        <input
+                          className="admin-input"
+                          type="number"
+                          step="0.01"
+                          value={opt.price || ''}
+                          onChange={(e) => handleOptionChange(index, 'price', e.target.value)}
+                          style={{ fontSize: 14, fontWeight: 600, color: '#fbbf24' }}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ marginTop: 8 }}>
+                      <label className="admin-label" style={{ fontSize: 11 }}>Label</label>
+                      <input
+                        className="admin-input"
+                        value={opt.label}
+                        onChange={(e) => handleOptionChange(index, 'label', e.target.value)}
+                        placeholder={`${opt.width} x ${opt.height} cm`}
+                        style={{ fontSize: 13 }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div>
-                <label className="admin-label">Location</label>
-                <input className="admin-input" name="location" value={form.location} onChange={handleChange} />
-              </div>
-              <div>
-                <label className="admin-label">Hammer Price</label>
-                <input className="admin-input" name="hammerPrice" value={form.hammerPrice} onChange={handleChange} />
-              </div>
+
+              <p style={{ fontSize: 12, color: '#64748b', marginTop: 12 }}>
+                The primary option&apos;s price will be used as the base price. Selling dimensions auto-sync from the primary option.
+              </p>
             </div>
           </div>
 
@@ -362,6 +571,28 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
                     </button>
                   )}
                 </div>
+              </div>
+            </div>
+
+            {/* Quick Price Summary */}
+            <div className="admin-card" style={{
+              background: 'linear-gradient(135deg, rgba(251,191,36,0.08), rgba(251,191,36,0.02))',
+              border: '1px solid rgba(251,191,36,0.2)',
+            }}>
+              <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, color: '#fbbf24' }}>💰 Price Summary</h3>
+              <div style={{ fontSize: 13, color: '#94a3b8' }}>
+                {options.map((opt, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, padding: '4px 0', borderBottom: i < options.length - 1 ? '1px solid rgba(248,250,252,0.06)' : 'none' }}>
+                    <span>{opt.label || `${opt.width} x ${opt.height} cm`}</span>
+                    <span style={{ fontWeight: 600, color: exceeds270(opt) ? '#f87171' : '#fbbf24' }}>
+                      {exceeds270(opt) ? 'Custom Quote' : `${form.currency} ${opt.price.toLocaleString()}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(248,250,252,0.1)', fontSize: 12, color: '#64748b' }}>
+                Base price: {form.currency} {options[0]?.price?.toLocaleString() || '0'}
+                {' '}• {options.length} option{options.length !== 1 ? 's' : ''}
               </div>
             </div>
           </div>

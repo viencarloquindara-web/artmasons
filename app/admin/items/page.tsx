@@ -233,7 +233,26 @@ export default function InventoryPage() {
                         {item.artist}
                       </td>
                       <td style={{ fontWeight: 600, color: '#fbbf24', whiteSpace: 'nowrap' }}>
-                        {item.currency || 'AED'} {item.price?.toLocaleString()}
+                        {(() => {
+                          const opts = item.options;
+                          if (opts && opts.length > 1) {
+                            const prices = opts.map(o => o.price).filter(p => p > 0).sort((a, b) => a - b);
+                            if (prices.length > 1 && prices[0] !== prices[prices.length - 1]) {
+                              return (
+                                <div>
+                                  <div>{item.currency || 'AED'} {prices[0]?.toLocaleString()} – {prices[prices.length - 1]?.toLocaleString()}</div>
+                                  <div style={{ fontSize: 11, color: '#64748b', fontWeight: 400, marginTop: 2 }}>{opts.length} sizes</div>
+                                </div>
+                              );
+                            }
+                          }
+                          return (
+                            <div>
+                              <div>{item.currency || 'AED'} {item.price?.toLocaleString()}</div>
+                              {opts && opts.length > 1 && <div style={{ fontSize: 11, color: '#64748b', fontWeight: 400, marginTop: 2 }}>{opts.length} sizes</div>}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td>
                         <span className={`admin-badge ${item.category === 'famous-art' ? 'admin-badge-amber' : 'admin-badge-blue'}`}>

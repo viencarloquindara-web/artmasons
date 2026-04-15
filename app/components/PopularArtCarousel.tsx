@@ -25,22 +25,22 @@ function getRepresentativeImage(
   artworks: FirestoreArtwork[]
 ): { image: string, artworkName: string } {
   let match: FirestoreArtwork | undefined;
-  
+
   // Try famous artworks first to ensure we get their most renowned piece
   const famousArtworks = artworks.filter(a => a.category === 'famous-art');
-  
+
   if (def.artistMatch) {
     const frag = def.artistMatch.toLowerCase();
-    match = famousArtworks.find(a => (a.artist || '').toLowerCase().includes(frag)) || 
-            artworks.find(a => (a.artist || '').toLowerCase().includes(frag));
+    match = famousArtworks.find(a => (a.artist || '').toLowerCase().includes(frag)) ||
+      artworks.find(a => (a.artist || '').toLowerCase().includes(frag));
   } else if (def.titleMatch) {
     const frag = def.titleMatch.toLowerCase();
-    match = famousArtworks.find(a => (a.name || '').toLowerCase().includes(frag)) || 
-            artworks.find(a => (a.name || '').toLowerCase().includes(frag));
+    match = famousArtworks.find(a => (a.name || '').toLowerCase().includes(frag)) ||
+      artworks.find(a => (a.name || '').toLowerCase().includes(frag));
   }
-  
+
   if (!match) return { image: '/artmasons_logo.webp', artworkName: '' };
-  return { 
+  return {
     image: match.cloudinaryImages?.medium || match.cloudinaryImages?.full || match.image || '/artmasons_logo.webp',
     artworkName: match.name || ''
   };
@@ -64,14 +64,14 @@ export default function PopularArtCarousel() {
       };
     });
   }, [artworks]);
-  
+
   // Double the array for seamless infinite scroll
   const extendedArtists = [...popularArtists, ...popularArtists];
 
   // Auto-scroll effect optimized for Apple devices
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    
+
     const container = trackRef.current;
     if (!container) return;
 
@@ -82,7 +82,7 @@ export default function PopularArtCarousel() {
 
     const step = (time: number) => {
       if (!isRunning) return;
-      
+
       // Pause when document is hidden or user is hovering
       if (document.hidden || isPaused) {
         lastTime = time;
@@ -101,10 +101,10 @@ export default function PopularArtCarousel() {
 
       // Calculate the width of one set (half of total)
       const singleSetWidth = container.scrollWidth / 2;
-      
+
       // Move left
       currentX -= deltaPx;
-      
+
       // Reset to start when we've scrolled through one complete set
       if (Math.abs(currentX) >= singleSetWidth) {
         currentX = 0;
@@ -122,7 +122,7 @@ export default function PopularArtCarousel() {
     };
 
     document.addEventListener('visibilitychange', handleVisibility);
-    
+
     // Start animation with delay for Safari compatibility
     const timeoutId = setTimeout(() => {
       lastTime = performance.now();
@@ -141,20 +141,20 @@ export default function PopularArtCarousel() {
 
   const handleScroll = useCallback((direction: 'left' | 'right') => {
     if (!trackRef.current) return;
-    
+
     const track = trackRef.current;
     const scrollAmount = 400;
-    
+
     // Get current position
     const currentTransform = window.getComputedStyle(track).transform;
     const matrix = new DOMMatrix(currentTransform);
     const currentX = matrix.m41;
     const targetX = direction === 'left' ? currentX + scrollAmount : currentX - scrollAmount;
-    
+
     // Pause auto-scroll temporarily
     setIsPaused(true);
     track.style.transform = `translateX(${targetX}px)`;
-    
+
     // Resume after a delay
     setTimeout(() => setIsPaused(false), 2000);
   }, []);
@@ -245,7 +245,7 @@ export default function PopularArtCarousel() {
                       {artist.name}
                     </span>
                   </div>
-                  
+
                   {artist.artworkName && (
                     <div className="absolute inset-0 pointer-events-none flex flex-col justify-center items-center p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/60">
                       <span className="text-white font-serif font-bold tracking-wider text-xs text-center drop-shadow-md">

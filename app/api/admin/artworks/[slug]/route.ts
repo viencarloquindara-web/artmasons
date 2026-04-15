@@ -72,13 +72,18 @@ export async function PUT(
       updatedAt: new Date().toISOString(),
     };
 
-    // If options exist, sync the primary option's price so interface minPrice calculates correctly
-    if (docSnap.data().options && Array.isArray(docSnap.data().options) && docSnap.data().options.length > 0) {
-      updateData.options = [...docSnap.data().options];
-      updateData.options[0] = {
-        ...updateData.options[0],
-        price: updateData.price || docSnap.data().price
-      };
+    // If options are provided from the admin form, use them directly
+    // This ensures ALL option prices/sizes are saved as the admin intended
+    if (updateData.options && Array.isArray(updateData.options) && updateData.options.length > 0) {
+      // Sync price and basePrice from the primary (first) option
+      updateData.price = updateData.options[0].price;
+      updateData.basePrice = updateData.options[0].price;
+
+      // Sync sellingDimensions from the primary option
+      const primaryOpt = updateData.options[0];
+      if (primaryOpt.width > 0 && primaryOpt.height > 0) {
+        updateData.sellingDimensions = `${primaryOpt.width} x ${primaryOpt.height}`;
+      }
     }
 
     await updateDoc(docRef, updateData);

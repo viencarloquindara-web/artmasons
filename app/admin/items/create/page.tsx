@@ -149,12 +149,12 @@ export default function CreateArtworkPage() {
     setLoading(true);
 
     try {
-      // Sync price and sellingDimensions from first option
+      // Sync price from the first option. Only sync sellingDimensions if empty.
       const primaryOption = options[0];
       const syncedPrice = primaryOption ? primaryOption.price : 0;
-      const syncedDimensions = primaryOption && primaryOption.width > 0 && primaryOption.height > 0
+      const syncedDimensions = form.sellingDimensions || (primaryOption && primaryOption.width > 0 && primaryOption.height > 0
         ? `${primaryOption.width} x ${primaryOption.height}`
-        : form.sellingDimensions;
+        : form.sellingDimensions);
 
       const artworkData = {
         ...form,
@@ -235,6 +235,12 @@ export default function CreateArtworkPage() {
                     <label className="admin-label">Original Dimensions</label>
                     <input className="admin-input" name="originalDimensions" value={form.originalDimensions} onChange={handleChange} placeholder="e.g., 92 x 73" />
                   </div>
+                  <div>
+                    <label className="admin-label">Selling Dimensions (Text)</label>
+                    <input className="admin-input" name="sellingDimensions" value={form.sellingDimensions} onChange={handleChange} placeholder="Override display text..." />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div>
                     <label className="admin-label">Currency</label>
                     <select className="admin-select" name="currency" value={form.currency} onChange={handleChange}>

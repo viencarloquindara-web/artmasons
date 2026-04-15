@@ -222,12 +222,12 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
     setSaving(true);
 
     try {
-      // Sync price and sellingDimensions from first option
+      // Sync price from the first option. Only sync sellingDimensions if the user hasn't explicitly set it.
       const primaryOption = options[0];
       const syncedPrice = primaryOption ? primaryOption.price : parseFloat(form.price) || 0;
-      const syncedDimensions = primaryOption && primaryOption.width > 0 && primaryOption.height > 0
+      const syncedDimensions = form.sellingDimensions || (primaryOption && primaryOption.width > 0 && primaryOption.height > 0
         ? `${primaryOption.width} x ${primaryOption.height}`
-        : form.sellingDimensions;
+        : form.sellingDimensions);
 
       const updateData = {
         ...form,
@@ -315,6 +315,12 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
                     <label className="admin-label">Original Dimensions (cm)</label>
                     <input className="admin-input" name="originalDimensions" value={form.originalDimensions} onChange={handleChange} placeholder="e.g., 92 x 73" />
                   </div>
+                  <div>
+                    <label className="admin-label">Selling Dimensions (Text)</label>
+                    <input className="admin-input" name="sellingDimensions" value={form.sellingDimensions} onChange={handleChange} placeholder="Override display text..." />
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div>
                     <label className="admin-label">Currency</label>
                     <select className="admin-select" name="currency" value={form.currency} onChange={handleChange}>

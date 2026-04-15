@@ -100,16 +100,22 @@ export function normalizeArtistName(name: string): string {
   return n;
 }
 
-/** Fetch all artworks. */
+/** Fetch all artworks. Auto-refetches when the browser tab regains focus. */
 export function useArtworks() {
   const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [fetchCount, setFetchCount] = useState(0);
 
+  // Re-fetch whenever fetchCount changes (initial mount + focus events)
   useEffect(() => {
     let cancelled = false;
     
-    // Pass a callback to instantly set data if found in cache
+    // On refetch triggered by focus, bust caches first
+    if (fetchCount > 0) {
+      invalidateClientCache();
+    }
+
     fetchArtworks(undefined, (fastData) => {
       if (!cancelled) {
         const normalizedData = fastData.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
@@ -132,6 +138,19 @@ export function useArtworks() {
       });
       
     return () => { cancelled = true; };
+  }, [fetchCount]);
+
+  // Listen for window focus — when user switches back from admin tab, refetch
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const onFocus = () => {
+      // Trigger a refetch by incrementing the counter
+      setFetchCount(c => c + 1);
+    };
+
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
   }, []);
 
   return { artworks, loading, error };

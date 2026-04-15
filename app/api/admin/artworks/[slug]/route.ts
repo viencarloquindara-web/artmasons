@@ -79,9 +79,9 @@ export async function PUT(
       updateData.price = updateData.options[0].price;
       updateData.basePrice = updateData.options[0].price;
 
-      // Sync sellingDimensions from the primary option
+      // Sync sellingDimensions from the primary option ONLY if it wasn't explicitly provided/modified
       const primaryOpt = updateData.options[0];
-      if (primaryOpt.width > 0 && primaryOpt.height > 0) {
+      if (!updateData.sellingDimensions && primaryOpt.width > 0 && primaryOpt.height > 0) {
         updateData.sellingDimensions = `${primaryOpt.width} x ${primaryOpt.height}`;
       }
     }

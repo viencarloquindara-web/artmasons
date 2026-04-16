@@ -344,7 +344,7 @@ export default function ClientProductDetails({
             <div className="mt-3 p-3 bg-gray-50 border border-gray-200">
               <p className="text-sm md:text-base text-gray-700 font-serif italic flex items-start gap-2">
                 <Info size={16} className="text-[#800000] flex-shrink-0 mt-0.5" />
-                <span>Frame price includes <span className="font-bold">stretching, framing, delivery and installation</span>.</span>
+                <span>Frame price includes <span className="font-bold">stretching and framing</span>.</span>
               </p>
             </div>
           )}

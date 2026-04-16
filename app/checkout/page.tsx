@@ -9,7 +9,7 @@ import { ArrowRight, Lock, ShoppingBag } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useRouter } from 'next/navigation';
 import StripePaymentModal from './StripePaymentModal';
-
+import { COUNTRIES } from '../lib/countries';
 
 export default function CheckoutPage() {
   const { items, subtotal } = useCart();
@@ -262,7 +262,10 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
                         <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Country</label>
-                        <input name="country" value={homeDelivery.country} onChange={handleHomeChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                        <select name="country" value={homeDelivery.country} onChange={handleHomeChange as any} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] bg-white text-gray-800">
+                          <option value="">Select country...</option>
+                          {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                        </select>
                       </div>
                       <div>
                         <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">City</label>
@@ -336,12 +339,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                         <p className="text-xs text-gray-500 mb-2 font-serif">The destination country.</p>
                         <select name="country" value={localDeliveryAddress.country} onChange={handleLocalChange as any} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] bg-white text-gray-800">
                           <option value="">Select country...</option>
-                          <option value="Australia">Australia</option>
-                          <option value="United States">United States</option>
-                          <option value="United Kingdom">United Kingdom</option>
-                          <option value="Canada">Canada</option>
-                          <option value="United Arab Emirates">United Arab Emirates</option>
-                          <option value="New Zealand">New Zealand</option>
+                          {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </div>
                       <div className="md:col-span-2">

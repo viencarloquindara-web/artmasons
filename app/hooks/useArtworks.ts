@@ -97,6 +97,7 @@ export function normalizeArtistName(name: string): string {
   if (n === 'Jean The Younger Clouet') return 'Francois Clouet';
   if (n === 'Wasilly Kadinsky') return 'Wassily Kadinsky';
   if (n === 'Diego Rodriguez De Silva Velazquez') return 'Diego Velázquez';
+  if (n === 'Johannes Vermeer Van Delft') return 'Johannes Vermeer';
   return n;
 }
 

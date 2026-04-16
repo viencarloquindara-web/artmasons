@@ -155,8 +155,8 @@ export default function ClientProductDetails({
                 {artwork.year ?? 'Unknown'}
               </p>
               <p>
-                <span className="font-bold text-gray-900">Size:</span>{' '}
-                {artwork.options?.[0] ? `${artwork.options[0].width} x ${artwork.options[0].height} cm` : (artwork.originalDimensions ?? (selectedOption ? `${selectedOption.width} x ${selectedOption.height} cm` : 'Varies'))}
+                <span className="font-bold text-gray-900">Original Size:</span>{' '}
+                {artwork.originalDimensions || 'Varies'}
               </p>
               {artwork.location && (
                 <p>

@@ -373,7 +373,7 @@ export default function CreateArtworkPage() {
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
                       <div>
-                        <label className="admin-label" style={{ fontSize: 11 }}>Width (cm)</label>
+                        <label className="admin-label" style={{ fontSize: 11 }}>Height (cm)</label>
                         <input
                           className="admin-input"
                           type="number"
@@ -384,7 +384,7 @@ export default function CreateArtworkPage() {
                         />
                       </div>
                       <div>
-                        <label className="admin-label" style={{ fontSize: 11 }}>Height (cm)</label>
+                        <label className="admin-label" style={{ fontSize: 11 }}>Width (cm)</label>
                         <input
                           className="admin-input"
                           type="number"

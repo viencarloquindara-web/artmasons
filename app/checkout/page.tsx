@@ -57,8 +57,6 @@ export default function CheckoutPage() {
 
   // Delivery Address Fields
   const [localDeliveryAddress, setLocalDeliveryAddress] = useState({
-    fullName: '',
-    phoneNumber: '',
     addressLine1: '',
     addressLine2: '',
     city: '',
@@ -77,8 +75,8 @@ export default function CheckoutPage() {
   const postcodeValid = isAustralian && isValidAustralianPostcode(activePostcode);
   const postcodeInfo = postcodeValid ? classifyPostcode(activePostcode) : null;
 
-  // Show delivery/hanging section only for Australian customers with framed items
-  const showDeliveryServices = isAustralian && hasFramedItems && postcodeValid && postcodeInfo;
+  // Show delivery/installation info for framed items (if country is selected)
+  const showDeliveryServices = hasFramedItems && activeCountry !== '';
 
   // Framed items only (delivery/hanging applies to these)
   const framedItems = items.filter(it => it.frameOption && it.frameOption !== "Unframed");
@@ -172,8 +170,8 @@ ZIP: ${homeDelivery.postalCode}`;
     } else {
       customerPhone = customerDetails.mobileNumber;
       compiledAddress = `DELIVERY ADDRESS:
-Full Name: ${localDeliveryAddress.fullName}
-Phone: ${localDeliveryAddress.phoneNumber}
+Full Name: ${customerDetails.firstName} ${customerDetails.lastName}
+Phone: ${customerDetails.mobileNumber}
 Address Line 1: ${localDeliveryAddress.addressLine1}
 Address Line 2: ${localDeliveryAddress.addressLine2}
 City: ${localDeliveryAddress.city}
@@ -418,16 +416,6 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                       <h3 className="font-serif text-xl font-bold text-gray-800 border-b border-gray-100 pb-2">Delivery Address</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="md:col-span-2">
-                          <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Full Name</label>
-                          <p className="text-xs text-gray-500 mb-2 font-serif">The first and last name of the person receiving the package.</p>
-                          <input name="fullName" value={localDeliveryAddress.fullName} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                        </div>
-                        <div className="md:col-span-2">
-                          <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Phone Number</label>
-                          <p className="text-xs text-gray-500 mb-2 font-serif">A contact number for delivery notifications or driver assistance.</p>
-                          <input type="tel" name="phoneNumber" value={localDeliveryAddress.phoneNumber} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
-                        </div>
-                        <div className="md:col-span-2">
                           <label className="font-serif text-sm font-semibold text-gray-700 mb-1 block">Address Line 1</label>
                           <p className="text-xs text-gray-500 mb-2 font-serif">The primary street address (e.g., &quot;123 Maple Avenue&quot;).</p>
                           <input name="addressLine1" value={localDeliveryAddress.addressLine1} onChange={handleLocalChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
@@ -466,10 +454,6 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                           <textarea name="deliveryInstructions" value={localDeliveryAddress.deliveryInstructions} onChange={handleLocalChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] resize-y min-h-[100px]" />
                         </div>
                       </div>
-
-                      <div className="mt-6 p-4 bg-orange-50 border border-orange-100 rounded-lg text-sm text-gray-700 font-serif leading-relaxed">
-                        <strong>Note:</strong> Don&apos;t have these details now? No problem you can e-mail them together with your email order number to <a href="mailto:info@artmasons.com" className="text-[#800000] underline">info@artmasons.com</a> we will need them within 5 business days of placing your online order.
-                      </div>
                     </div>
                   )}
                 </div>
@@ -486,30 +470,33 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                     </p>
 
                     {/* Postcode classification badge */}
-                    <div className="flex items-center gap-2 mb-6 p-3 bg-gray-50 rounded-lg border border-gray-100">
-                      <MapPin size={16} className="text-[#800000] flex-shrink-0" />
-                      <div className="font-serif text-sm text-gray-700">
-                        <span className="font-semibold">{activePostcode}</span>
-                        {' '}&mdash;{' '}
-                        <span>{getStateName(postcodeInfo.state)}</span>
-                        {' '}&bull;{' '}
-                        <span className={`font-semibold ${postcodeInfo.zone === 'metro' ? 'text-green-700' : 'text-amber-700'}`}>
-                          {postcodeInfo.zone === 'metro' ? 'Metro' : 'Rural'} area
-                        </span>
-                        {postcodeInfo.metroCity && (
-                          <span className="text-gray-500"> ({postcodeInfo.metroCity})</span>
-                        )}
-                        {postcodeInfo.state === 'SA' && (
-                          <span className="text-xs text-amber-600 ml-2">(SA uses rural pricing)</span>
-                        )}
-                        {postcodeInfo.state === 'WA' && (
-                          <span className="text-xs text-amber-600 ml-2">(+20% WA surcharge)</span>
-                        )}
+                    {postcodeInfo && (
+                      <div className="flex items-center gap-2 mb-6 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                        <MapPin size={16} className="text-[#800000] flex-shrink-0" />
+                        <div className="font-serif text-sm text-gray-700">
+                          <span className="font-semibold">{activePostcode}</span>
+                          {' '}&mdash;{' '}
+                          <span>{getStateName(postcodeInfo.state)}</span>
+                          {' '}&bull;{' '}
+                          <span className={`font-semibold ${postcodeInfo.zone === 'metro' ? 'text-green-700' : 'text-amber-700'}`}>
+                            {postcodeInfo.zone === 'metro' ? 'Metro' : 'Rural'} area
+                          </span>
+                          {postcodeInfo.metroCity && (
+                            <span className="text-gray-500"> ({postcodeInfo.metroCity})</span>
+                          )}
+                          {postcodeInfo.state === 'SA' && (
+                            <span className="text-xs text-amber-600 ml-2">(SA uses rural pricing)</span>
+                          )}
+                          {postcodeInfo.state === 'WA' && (
+                            <span className="text-xs text-amber-600 ml-2">(+20% WA surcharge)</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Delivery Toggle */}
-                    <div className={`border rounded-lg p-5 mb-4 transition-all ${wantDelivery ? 'border-[#800000] bg-red-50/30' : 'border-gray-200'}`}>
+                    {deliveryCalcs.length > 0 && (
+                      <div className={`border rounded-lg p-5 mb-4 transition-all ${wantDelivery ? 'border-[#800000] bg-red-50/30' : 'border-gray-200'}`}>
                       <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -557,6 +544,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                         </div>
                       )}
                     </div>
+                    )}
 
                     {/* Hanging Toggle */}
                     {hangingAvailable ? (
@@ -600,7 +588,18 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                     ) : (
                       <div className="flex items-start gap-2 p-4 bg-gray-50 border border-gray-100 rounded-lg text-sm text-gray-600 font-serif">
                         <Info size={16} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                        <span>Professional hanging is currently available in metro Melbourne, Sydney &amp; Brisbane only. <a href="mailto:info@artmasons.com" className="text-[#800000] underline">Contact us</a> for hanging enquiries in other areas.</span>
+                        <div>
+                          <p>Installation is available in major cities within your selected country.</p>
+                          {activeCountry === 'Australia' && (
+                            <div className="mt-2 text-sm font-medium">Australia:<br/>metro Melbourne, Sydney<br/>Brisbane</div>
+                          )}
+                          {activeCountry === 'United Arab Emirates' && (
+                            <div className="mt-2 text-sm font-medium">UAE:<br/>Dubai<br/>Abu Dhabi<br/>Sharjah</div>
+                          )}
+                          <div className="mt-2 text-xs">
+                            <a href="mailto:info@artmasons.com" className="text-[#800000] underline">Contact us</a> for hanging enquiries in other areas.
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>

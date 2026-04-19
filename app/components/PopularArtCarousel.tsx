@@ -239,20 +239,12 @@ export default function PopularArtCarousel() {
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 animate-pulse" />
                   )}
-                  <div className="absolute inset-0 pointer-events-none flex flex-col justify-end pb-3 transition-opacity duration-300">
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent group-hover:opacity-0 transition-opacity duration-300"></div>
-                    <span className="relative z-10 text-white font-serif font-bold tracking-wider text-sm text-center group-hover:opacity-0 transition-opacity duration-300">
+                  <div className="absolute inset-0 pointer-events-none flex flex-col justify-end pb-3">
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <span className="relative z-10 text-white font-serif font-bold tracking-wider text-sm text-center">
                       {artist.name}
                     </span>
                   </div>
-
-                  {artist.artworkName && (
-                    <div className="absolute inset-0 pointer-events-none flex flex-col justify-center items-center p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/60">
-                      <span className="text-white font-serif font-bold tracking-wider text-xs text-center drop-shadow-md">
-                        {artist.artworkName}
-                      </span>
-                    </div>
-                  )}
                 </Link>
               ))}
             </div>

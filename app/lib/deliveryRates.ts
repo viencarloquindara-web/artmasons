@@ -125,6 +125,23 @@ export function calculateHangingAUD(widthCm: number, heightCm: number): HangingR
 /** Cities where hanging service is currently available */
 const HANGING_CITIES = ['melbourne', 'sydney', 'brisbane'];
 
+/** 
+ * Centralized list of cities where professional installation 
+ * is available, categorized by country.
+ */
+export const INSTALLATION_AVAILABILITY: Record<string, string[]> = {
+  'Australia': [
+    'Metro Melbourne',
+    'Sydney',
+    'Brisbane'
+  ],
+  'United Arab Emirates': [
+    'Dubai',
+    'Abu Dhabi',
+    'Sharjah'
+  ]
+};
+
 /**
  * Check if hanging service is available in the customer's city.
  *

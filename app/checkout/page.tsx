@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useToast } from '../context/ToastContext';
 import Link from 'next/link';
-import { ArrowRight, Lock, ShoppingBag, Truck, Wrench, Info, MapPin } from 'lucide-react';
+import { ArrowRight, Lock, ShoppingBag, Truck, Wrench, Info, MapPin, Search, ChevronDown } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useRouter } from 'next/navigation';
 import StripePaymentModal from './StripePaymentModal';
-import { COUNTRIES } from '../lib/countries';
-import { calculateDeliveryAUD, calculateHangingAUD, isHangingAvailable, convertAUDtoAED } from '../lib/deliveryRates';
+import { COUNTRIES, COUNTRY_DATA } from '../lib/countries';
+import { calculateDeliveryAUD, calculateHangingAUD, isHangingAvailable, convertAUDtoAED, INSTALLATION_AVAILABILITY } from '../lib/deliveryRates';
 import { classifyPostcode, isValidAustralianPostcode, getStateName } from '../lib/australianPostcodes';
 
 export default function CheckoutPage() {
@@ -44,6 +44,7 @@ export default function CheckoutPage() {
     mobileNumber: '',
   });
 
+
   // Home Delivery Fields
   const [homeDelivery, setHomeDelivery] = useState({
     country: '',
@@ -65,6 +66,37 @@ export default function CheckoutPage() {
     country: '',
     deliveryInstructions: ''
   });
+
+  const [mobilePrefix, setMobilePrefix] = useState('+971');
+  const [isPrefixDropdownOpen, setIsPrefixDropdownOpen] = useState(false);
+  const [prefixSearchQuery, setPrefixSearchQuery] = useState('');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsPrefixDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const filteredCountries = useMemo(() => {
+    return COUNTRY_DATA.filter(c => 
+      c.name.toLowerCase().includes(prefixSearchQuery.toLowerCase()) || 
+      c.dial_code.includes(prefixSearchQuery)
+    );
+  }, [prefixSearchQuery]);
+
+  // Auto-set prefix based on selected country
+  useEffect(() => {
+    const country = deliveryType === 'local' ? localDeliveryAddress.country : homeDelivery.country;
+    if (country) {
+      const found = COUNTRY_DATA.find(c => c.name === country);
+      if (found) setMobilePrefix(found.dial_code);
+    }
+  }, [localDeliveryAddress.country, homeDelivery.country, deliveryType]);
 
   // ─── Postcode Classification (for delivery/hanging) ────────────────────────
   const activePostcode = deliveryType === 'local' ? localDeliveryAddress.postalCode : homeDelivery.postalCode;
@@ -156,7 +188,7 @@ export default function CheckoutPage() {
     }
 
     let compiledAddress = '';
-    let customerPhone = customerDetails.mobileNumber;
+    let customerPhone = `${mobilePrefix} ${customerDetails.mobileNumber}`;
 
     if (deliveryType === 'home') {
       compiledAddress = `HOME DELIVERY:
@@ -223,7 +255,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
       if (wantDelivery && deliveryTotalAED > 0) {
         const deliveryWithTax = deliveryTotalAED * (1 + taxRate);
         itemsWithConditionalTax.push({
-          title: 'Delivery Service (Fantastic Framing)',
+          title: 'Delivery Service',
           price: deliveryWithTax,
           quantity: 1,
           currency: 'aed',
@@ -236,7 +268,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
       if (wantHanging && hangingAvailable && hangingTotalAED > 0) {
         const hangingWithTax = hangingTotalAED * (1 + taxRate);
         itemsWithConditionalTax.push({
-          title: 'Professional Hanging Service (Fantastic Framing)',
+          title: 'Professional Hanging Service',
           price: hangingWithTax,
           quantity: 1,
           currency: 'aed',
@@ -365,7 +397,66 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                     </div>
                     <div>
                       <label className="font-serif text-sm font-semibold text-gray-700 mb-2 block">Mobile Number</label>
-                      <input type="tel" name="mobileNumber" value={customerDetails.mobileNumber} onChange={handleCustomerChange} required className="w-full px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000]" />
+                      <div className="flex gap-2">
+                        <div className="relative" ref={dropdownRef}>
+                          <button
+                            type="button"
+                            onClick={() => setIsPrefixDropdownOpen(!isPrefixDropdownOpen)}
+                            className="w-[140px] px-3 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] bg-white text-sm cursor-pointer shadow-sm flex items-center justify-between"
+                          >
+                            <span>
+                              {COUNTRY_DATA.find(c => c.dial_code === mobilePrefix)?.flag || '🌍'} {mobilePrefix}
+                            </span>
+                            <ChevronDown size={16} className={`text-gray-500 transition-transform ${isPrefixDropdownOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                          
+                          {isPrefixDropdownOpen && (
+                            <div className="absolute z-50 top-full left-0 mt-1 w-[260px] bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+                              <div className="p-2 border-b border-gray-100 flex items-center gap-2">
+                                <Search size={14} className="text-gray-400" />
+                                <input
+                                  type="text"
+                                  placeholder="Search country or code..."
+                                  value={prefixSearchQuery}
+                                  onChange={(e) => setPrefixSearchQuery(e.target.value)}
+                                  className="w-full text-sm font-serif focus:outline-none bg-transparent"
+                                  onClick={(e) => e.stopPropagation()}
+                                />
+                              </div>
+                              <ul className="max-h-60 overflow-y-auto py-1">
+                                {filteredCountries.length > 0 ? (
+                                  filteredCountries.map(c => (
+                                    <li
+                                      key={`${c.code}-${c.dial_code}`}
+                                      onClick={() => {
+                                        setMobilePrefix(c.dial_code);
+                                        setIsPrefixDropdownOpen(false);
+                                        setPrefixSearchQuery('');
+                                      }}
+                                      className="px-3 py-2 hover:bg-gray-50 cursor-pointer text-sm font-serif flex items-center gap-2"
+                                    >
+                                      <span>{c.flag}</span>
+                                      <span className="text-gray-500 w-12">{c.dial_code}</span>
+                                      <span className="truncate">{c.name}</span>
+                                    </li>
+                                  ))
+                                ) : (
+                                  <li className="px-3 py-2 text-sm text-gray-500 font-serif text-center">No countries found</li>
+                                )}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                        <input 
+                          type="tel" 
+                          name="mobileNumber" 
+                          value={customerDetails.mobileNumber} 
+                          onChange={handleCustomerChange} 
+                          required 
+                          placeholder="Number"
+                          className="flex-1 px-4 py-3 border border-gray-300 rounded-lg font-serif focus:outline-none focus:border-[#800000] shadow-sm" 
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -466,7 +557,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                       <h3 className="font-serif text-xl font-bold text-gray-800">Delivery &amp; Installation Services</h3>
                     </div>
                     <p className="font-serif text-sm text-gray-500 mb-4">
-                      Optional services provided by our partner, Fantastic Framing.
+                      Optional services provided.
                     </p>
 
                     {/* Postcode classification badge */}
@@ -588,18 +679,26 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                     ) : (
                       <div className="flex items-start gap-2 p-4 bg-gray-50 border border-gray-100 rounded-lg text-sm text-gray-600 font-serif">
                         <Info size={16} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                        <div>
-                          <p>Installation is available in major cities within your selected country.</p>
-                          {activeCountry === 'Australia' && (
-                            <div className="mt-2 text-sm font-medium">Australia:<br/>metro Melbourne, Sydney<br/>Brisbane</div>
-                          )}
-                          {activeCountry === 'United Arab Emirates' && (
-                            <div className="mt-2 text-sm font-medium">UAE:<br/>Dubai<br/>Abu Dhabi<br/>Sharjah</div>
-                          )}
-                          <div className="mt-2 text-xs">
-                            <a href="mailto:info@artmasons.com" className="text-[#800000] underline">Contact us</a> for hanging enquiries in other areas.
+                          <div>
+                            <p className="mb-3">Professional installation is available in major cities within your selected country.</p>
+                            
+                            {INSTALLATION_AVAILABILITY[activeCountry] ? (
+                              <div className="space-y-1.5 mb-4">
+                                <p className="font-bold text-gray-900 border-b border-gray-100 pb-1 mb-2">
+                                  {activeCountry === 'United Arab Emirates' ? 'UAE' : activeCountry}:
+                                </p>
+                                {INSTALLATION_AVAILABILITY[activeCountry].map((city) => (
+                                  <p key={city} className="font-medium pl-1 text-gray-800">{city}</p>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="mb-4">Installation is available in most major metropolitan areas.</p>
+                            )}
+
+                            <div className="mt-2 text-xs pt-2 border-t border-gray-200">
+                              <a href="mailto:info@artmasons.com" className="text-[#800000] underline">Contact us</a> for hanging enquiries in other areas.
+                            </div>
                           </div>
-                        </div>
                       </div>
                     )}
                   </div>
@@ -639,11 +738,11 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                   {items.map((it) => (
                     <div key={it.id} className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-serif text-sm font-semibold text-gray-800 truncate">{it.title}</p>
+                        <p className="font-serif text-base font-bold text-gray-800 truncate">{it.title}</p>
                         <p className="font-serif text-xs text-gray-500 mb-0.5">Size: {it.size || it.dimensions}</p>
                         <p className="font-serif text-xs text-gray-500 mb-0.5">Qty: {it.quantity}</p>
                         {it.frameOption && it.frameOption !== "Unframed" && (
-                          <p className="font-serif text-xs text-gray-500">
+                          <p className="font-serif text-base font-bold text-gray-800">
                             Frame: {it.frameOption} (+{formatPrice(it.framePrice || 0, true)})
                           </p>
                         )}
@@ -657,42 +756,42 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
 
                 <div className="space-y-3 mb-6 pb-6 border-b border-gray-300">
                   <div className="flex justify-between items-baseline font-serif">
-                    <span className="text-gray-700">Subtotal:</span>
-                    <span className="font-semibold tabular-nums">{formatPrice(subtotal, true)}</span>
+                    <span className="text-gray-800 font-bold">Subtotal:</span>
+                    <span className="font-bold tabular-nums">{formatPrice(subtotal, true)}</span>
                   </div>
 
                   {/* Delivery service line */}
                   {wantDelivery && deliveryTotalAED > 0 && (
                     <div className="flex justify-between items-baseline font-serif">
-                      <span className="text-gray-700 flex items-center gap-1">
+                      <span className="text-gray-800 font-bold flex items-center gap-1">
                         <Truck size={14} className="text-[#800000]" />
                         Delivery:
                       </span>
-                      <span className="font-semibold tabular-nums">{formatPrice(deliveryTotalAED, true)}</span>
+                      <span className="font-bold tabular-nums">{formatPrice(deliveryTotalAED, true)}</span>
                     </div>
                   )}
 
                   {/* Hanging service line */}
                   {wantHanging && hangingAvailable && hangingTotalAED > 0 && (
                     <div className="flex justify-between items-baseline font-serif">
-                      <span className="text-gray-700 flex items-center gap-1">
+                      <span className="text-gray-800 font-bold flex items-center gap-1">
                         <Wrench size={14} className="text-[#800000]" />
                         Hanging:
                       </span>
-                      <span className="font-semibold tabular-nums">{formatPrice(hangingTotalAED, true)}</span>
+                      <span className="font-bold tabular-nums">{formatPrice(hangingTotalAED, true)}</span>
                     </div>
                   )}
 
                   {tax > 0 && (
                     <div className="flex justify-between items-baseline font-serif">
-                      <span className="text-gray-700">{taxLabel}</span>
-                      <span className="font-semibold tabular-nums">{formatPrice(tax, true)}</span>
+                      <span className="text-gray-800 font-bold">{taxLabel}</span>
+                      <span className="font-bold tabular-nums">{formatPrice(tax, true)}</span>
                     </div>
                   )}
                   {!wantDelivery && (
                     <div className="flex justify-between items-baseline font-serif">
-                      <span className="text-gray-700">Shipping:</span>
-                      <span className="font-semibold text-green-600">FREE</span>
+                      <span className="text-gray-800 font-bold">Shipping:</span>
+                      <span className="font-bold text-green-600">FREE</span>
                     </div>
                   )}
                 </div>

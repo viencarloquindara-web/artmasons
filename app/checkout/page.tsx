@@ -113,23 +113,32 @@ export default function CheckoutPage() {
   // Framed items only (delivery/hanging applies to these)
   const framedItems = items.filter(it => it.frameOption && it.frameOption !== "Unframed");
 
-  // ─── Per-item Delivery Calculations ────────────────────────────────────────
+  // ─── Order-level Delivery Calculation ────────────────────────────────────────
   const deliveryCalcs = useMemo(() => {
-    if (!postcodeInfo) return [];
-    return framedItems.map(it => {
+    if (!postcodeInfo || framedItems.length === 0) return [];
+
+    // Find the largest item by W+H for the single delivery charge
+    const largestItem = framedItems.reduce((max, it) => {
       const w = it.option?.width || 0;
       const h = it.option?.height || 0;
-      const result = calculateDeliveryAUD(w, h, postcodeInfo.zone, postcodeInfo.state);
-      return {
-        itemId: it.id,
-        title: it.title,
-        width: w,
-        height: h,
-        wh: w + h,
-        delivery: result,
-        deliveryAED: result.priceAUD !== null ? convertAUDtoAED(result.priceAUD) : null,
-      };
-    });
+      const maxW = max.option?.width || 0;
+      const maxH = max.option?.height || 0;
+      return (w + h) > (maxW + maxH) ? it : max;
+    }, framedItems[0]);
+
+    const w = largestItem.option?.width || 0;
+    const h = largestItem.option?.height || 0;
+    const result = calculateDeliveryAUD(w, h, postcodeInfo.zone, postcodeInfo.state);
+    
+    return [{
+      itemId: 'combined-delivery',
+      title: `Combined Delivery (Based on: ${largestItem.title})`,
+      width: w,
+      height: h,
+      wh: w + h,
+      delivery: result,
+      deliveryAED: result.priceAUD !== null ? convertAUDtoAED(result.priceAUD) : null,
+    }];
   }, [framedItems, postcodeInfo]);
 
   const hangingCalcs = useMemo(() => {

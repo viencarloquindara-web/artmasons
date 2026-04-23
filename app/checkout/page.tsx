@@ -745,20 +745,29 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
 
                 <div className="space-y-3 mb-6">
                   {items.map((it) => (
-                    <div key={it.id} className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-serif text-base font-bold text-gray-800 truncate">{it.title}</p>
-                        <p className="font-serif text-xs text-gray-500 mb-0.5">Size: {it.size || it.dimensions}</p>
-                        <p className="font-serif text-xs text-gray-500 mb-0.5">Qty: {it.quantity}</p>
-                        {it.frameOption && it.frameOption !== "Unframed" && (
-                          <p className="font-serif text-base font-bold text-gray-800">
-                            Frame: {it.frameOption} (+{formatPrice(it.framePrice || 0, true)})
-                          </p>
-                        )}
+                    <div key={it.id} className="flex flex-col gap-1 pb-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-serif text-base font-bold text-gray-800 truncate">{it.title}</p>
+                          <p className="font-serif text-xs text-gray-500 mb-0.5">Size: {it.size || it.dimensions}</p>
+                          <p className="font-serif text-xs text-gray-500 mb-0.5">Qty: {it.quantity}</p>
+                        </div>
+                        <div className="font-serif text-sm font-bold text-[#800000] tabular-nums whitespace-nowrap pt-0.5">
+                          {formatPrice(it.price * it.quantity, true)}
+                        </div>
                       </div>
-                      <div className="font-serif text-sm font-bold text-[#800000] tabular-nums whitespace-nowrap">
-                        {formatPrice(it.price * it.quantity, true)}
-                      </div>
+                      {it.frameOption && it.frameOption !== "Unframed" && (
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-serif text-base font-bold text-gray-800">
+                              Frame: {it.frameOption}
+                            </p>
+                          </div>
+                          <div className="font-serif text-base font-bold text-gray-800 tabular-nums whitespace-nowrap">
+                            (+{formatPrice((it.framePrice || 0) * it.quantity, true)})
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

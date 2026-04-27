@@ -92,6 +92,7 @@ export async function PUT(req: Request) {
       slug: item.slug,
       ...(item.artistMatch ? { artistMatch: item.artistMatch } : {}),
       ...(item.titleMatch ? { titleMatch: item.titleMatch } : {}),
+      ...(item.preferredArtworkSlug ? { preferredArtworkSlug: item.preferredArtworkSlug } : {}),
       order: index,
     }));
 

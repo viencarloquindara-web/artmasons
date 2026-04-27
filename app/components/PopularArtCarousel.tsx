@@ -25,6 +25,7 @@ interface CategoryDef {
   slug: string;
   artistMatch?: string;
   titleMatch?: string;
+  preferredArtworkSlug?: string;
 }
 
 function getRepresentativeImage(
@@ -33,7 +34,18 @@ function getRepresentativeImage(
 ): { image: string, artworkName: string } {
   let match: FirestoreArtwork | undefined;
 
-  // Try famous artworks first to ensure we get their most renowned piece
+  // If admin chose a specific artwork, use that first
+  if (def.preferredArtworkSlug) {
+    match = artworks.find(a => a.slug === def.preferredArtworkSlug);
+    if (match) {
+      return {
+        image: match.cloudinaryImages?.medium || match.cloudinaryImages?.full || match.image || '/artmasons_logo.webp',
+        artworkName: match.name || ''
+      };
+    }
+  }
+
+  // Fallback: auto-match by artist/title (famous artworks prioritized)
   const famousArtworks = artworks.filter(a => a.category === 'famous-art');
 
   if (def.artistMatch) {

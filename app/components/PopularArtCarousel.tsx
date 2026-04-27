@@ -6,8 +6,8 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useArtworks, type FirestoreArtwork } from '../hooks/useArtworks';
 
-// Category definitions for the carousel navigation
-const CATEGORY_DEFS = [
+// Hardcoded fallback — used only if the API call fails
+const FALLBACK_CATEGORY_DEFS = [
   { name: 'MONET', slug: 'monet', artistMatch: 'monet' },
   { name: 'KLIMT', slug: 'klimt', artistMatch: 'klimt' },
   { name: 'MATISSE', slug: 'matisse', artistMatch: 'matisse' },
@@ -20,8 +20,15 @@ const CATEGORY_DEFS = [
   { name: 'PORTRAITS', slug: 'portraits', titleMatch: 'portrait' },
 ];
 
+interface CategoryDef {
+  name: string;
+  slug: string;
+  artistMatch?: string;
+  titleMatch?: string;
+}
+
 function getRepresentativeImage(
-  def: typeof CATEGORY_DEFS[number],
+  def: CategoryDef,
   artworks: FirestoreArtwork[]
 ): { image: string, artworkName: string } {
   let match: FirestoreArtwork | undefined;
@@ -50,11 +57,32 @@ export default function PopularArtCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
   const { artworks, loading } = useArtworks();
+  const [categoryDefs, setCategoryDefs] = useState<CategoryDef[]>(FALLBACK_CATEGORY_DEFS);
+
+  // Fetch carousel config from API
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchConfig() {
+      try {
+        const res = await fetch('/api/public/carousel');
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled && data.items && data.items.length > 0) {
+            setCategoryDefs(data.items);
+          }
+        }
+      } catch {
+        // Silently fall back to defaults
+      }
+    }
+    fetchConfig();
+    return () => { cancelled = true; };
+  }, []);
 
   // Build carousel items from Firestore data
   const popularArtists = useMemo(() => {
-    if (artworks.length === 0) return CATEGORY_DEFS.map(d => ({ name: d.name, slug: d.slug, image: '', artworkName: '' }));
-    return CATEGORY_DEFS.map(def => {
+    if (artworks.length === 0) return categoryDefs.map(d => ({ name: d.name, slug: d.slug, image: '', artworkName: '' }));
+    return categoryDefs.map(def => {
       const { image, artworkName } = getRepresentativeImage(def, artworks);
       return {
         name: def.name,
@@ -63,7 +91,7 @@ export default function PopularArtCarousel() {
         artworkName
       };
     });
-  }, [artworks]);
+  }, [artworks, categoryDefs]);
 
   // Double the array for seamless infinite scroll
   const extendedArtists = [...popularArtists, ...popularArtists];

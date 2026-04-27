@@ -13,7 +13,11 @@
 //  < 250       $40       $120
 //  250–350     $70       $210
 //  350–450     $90       $290
-//  450+        null (custom quote required)
+//  450–540     $90       $290  (same as 350–450 band, covers max 270+270)
+//
+//  Custom quote: only if either H > 270 cm OR W > 270 cm individually.
+//  Since all artwork on the site is ≤ 270 cm in both dimensions, this
+//  should never trigger.
 //
 //  Surcharges:
 //    WA  → +20% on calculated delivery
@@ -39,12 +43,20 @@ const DELIVERY_RATES: { maxWH: number; metro: number; rural: number; band: strin
   { maxWH: 250, metro: 40, rural: 120, band: 'Under 250 cm' },
   { maxWH: 350, metro: 70, rural: 210, band: '250–350 cm' },
   { maxWH: 450, metro: 90, rural: 290, band: '350–450 cm' },
+  { maxWH: 541, metro: 90, rural: 290, band: '450–540 cm' },
 ];
 
 const WA_SURCHARGE = 0.20; // +20%
 
+/** Max individual dimension (cm) before requiring a custom quote */
+const CUSTOM_QUOTE_THRESHOLD = 270;
+
 /**
  * Calculate delivery cost in AUD based on artwork dimensions and customer location.
+ *
+ * Custom quote is required only if either individual dimension (H or W)
+ * exceeds 270 cm. Since all artwork on the site is ≤ 270 cm, this should
+ * never be triggered.
  *
  * @param widthCm  Artwork width in cm
  * @param heightCm Artwork height in cm
@@ -65,17 +77,34 @@ export function calculateDeliveryAUD(
   const saRuralOverride = upperState === 'SA';
   const effectiveZone: DeliveryZone = saRuralOverride ? 'rural' : zone;
 
+  // Custom quote only if EITHER individual dimension exceeds 270 cm
+  if (widthCm > CUSTOM_QUOTE_THRESHOLD || heightCm > CUSTOM_QUOTE_THRESHOLD) {
+    return {
+      priceAUD: null,
+      band: 'Over 270 cm (single dimension)',
+      waSurchargeApplied: false,
+      saRuralOverride,
+      requiresCustomQuote: true,
+    };
+  }
+
   // Find the matching rate band
   const rateBand = DELIVERY_RATES.find(r => wh < r.maxWH);
 
   if (!rateBand) {
-    // W+H ≥ 450 → custom quote required
+    // Fallback — use the highest band
+    const highestBand = DELIVERY_RATES[DELIVERY_RATES.length - 1];
+    let price = effectiveZone === 'metro' ? highestBand.metro : highestBand.rural;
+    const waSurchargeApplied = upperState === 'WA';
+    if (waSurchargeApplied) {
+      price = price * (1 + WA_SURCHARGE);
+    }
     return {
-      priceAUD: null,
-      band: '450+ cm',
-      waSurchargeApplied: false,
+      priceAUD: Math.round(price * 100) / 100,
+      band: highestBand.band,
+      waSurchargeApplied,
       saRuralOverride,
-      requiresCustomQuote: true,
+      requiresCustomQuote: false,
     };
   }
 

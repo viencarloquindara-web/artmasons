@@ -158,8 +158,7 @@ export default function CheckoutPage() {
   }, [framedItems]);
 
   const hangingAvailable = postcodeInfo?.metroCity ? isHangingAvailable(postcodeInfo.metroCity) : false;
-  const hasAnyOversized = deliveryCalcs.some(d => d.delivery.requiresCustomQuote);
-  const allOversized = deliveryCalcs.length > 0 && deliveryCalcs.every(d => d.delivery.requiresCustomQuote);
+
 
   // Delivery total in AED (for items with calculable prices)
   const deliveryTotalAED = wantDelivery
@@ -621,21 +620,12 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                                 <span className="text-gray-800 font-medium truncate block">{d.title}</span>
                                 <span className="text-xs text-gray-400">{d.width.toFixed(1)} × {d.height.toFixed(1)} cm &bull; W+H = {d.wh.toFixed(0)} cm &bull; {d.delivery.band}</span>
                               </div>
-                              <span className={`font-bold whitespace-nowrap ml-3 ${d.delivery.requiresCustomQuote ? 'text-red-600 text-xs' : 'text-[#800000]'}`}>
-                                {d.delivery.requiresCustomQuote
-                                  ? 'Custom Quote'
-                                  : formatPrice(d.deliveryAED!, true)
-                                }
+                              <span className={`font-bold whitespace-nowrap ml-3 text-[#800000]`}>
+                                {formatPrice(d.deliveryAED!, true)}
                               </span>
                             </div>
                           ))}
-                          {hasAnyOversized && !allOversized && (
-                            <div className="flex items-start gap-2 mt-2 p-2 bg-amber-50 border border-amber-100 rounded text-xs text-amber-800 font-serif">
-                              <Info size={14} className="flex-shrink-0 mt-0.5" />
-                              <span>Oversized items require a custom delivery quote. We&apos;ll contact you after purchase to arrange pricing.</span>
-                            </div>
-                          )}
-                          {!allOversized && (
+                          {(
                             <div className="flex justify-between font-serif text-sm font-bold pt-2 mt-1 border-t border-gray-200">
                               <span className="text-gray-700">Delivery subtotal:</span>
                               <span className="text-[#800000]">{formatPrice(deliveryTotalAED, true)}</span>
@@ -764,7 +754,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                             </p>
                           </div>
                           <div className="font-serif text-base font-bold text-gray-800 tabular-nums whitespace-nowrap">
-                            (+{formatPrice((it.framePrice || 0) * it.quantity, true)})
+                            +{formatPrice((it.framePrice || 0) * it.quantity, true)}
                           </div>
                         </div>
                       )}
@@ -819,11 +809,7 @@ Instructions: ${localDeliveryAddress.deliveryInstructions}`;
                   <span className="text-[#800000] tabular-nums">{formatPrice(total, true)}</span>
                 </div>
 
-                {hasAnyOversized && wantDelivery && (
-                  <div className="mt-3 p-2 bg-amber-50 border border-amber-100 rounded text-xs text-amber-800 font-serif">
-                    * Some items require a custom delivery quote. The total above does not include delivery for oversized items.
-                  </div>
-                )}
+
 
                 <div className="pt-6">
                   <Link

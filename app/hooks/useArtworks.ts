@@ -13,7 +13,7 @@ export type { FirestoreArtwork };
 
 // In-memory client-side cache
 const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
-const CLIENT_CACHE_TTL = 60_000; // 1 minute
+const CLIENT_CACHE_TTL = 5 * 60_000; // 5 minutes
 
 /** Invalidate ALL client-side artwork caches (in-memory + localStorage).
  *  Call this from admin pages after create/edit/delete so that public pages
@@ -57,7 +57,7 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
       if (storageItem) {
         const parsed = JSON.parse(storageItem);
         // If it's somewhat fresh, we can use it immediately while revalidating
-        if (Date.now() - parsed.ts < 120_000) { // 2 minutes acceptable for immediate paint
+        if (Date.now() - parsed.ts < 30 * 60_000) { // 30 minutes acceptable for immediate paint
           onFastCache?.(parsed.data);
           // If strictly within TTL, don't even bother fetching
           if (Date.now() - parsed.ts < CLIENT_CACHE_TTL) {
@@ -69,22 +69,50 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
     }
   } catch (e) {} // ignore localstorage errors
 
-  // Fetch fresh data
-  const res = await fetch(`/api/public/artworks?${searchParams}`);
-  if (!res.ok) throw new Error('Failed to fetch artworks');
-  const json = await res.json();
-  const data = json.artworks as FirestoreArtwork[];
+  // Fetch fresh data with retry logic
+  let lastError: Error | null = null;
+  const MAX_RETRIES = 3;
+  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+    try {
+      const res = await fetch(`/api/public/artworks?${searchParams}`);
+      if (!res.ok) throw new Error('Failed to fetch artworks');
+      const json = await res.json();
+      const data = json.artworks as FirestoreArtwork[];
 
-  // Store in caches
-  const cacheObj = { data, ts: Date.now() };
-  clientCache[cacheKey] = cacheObj;
+      // Store in caches
+      const cacheObj = { data, ts: Date.now() };
+      clientCache[cacheKey] = cacheObj;
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(cacheKey, JSON.stringify(cacheObj));
+        }
+      } catch (e) {}
+
+      return data;
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      // Wait before retry (exponential backoff: 500ms, 1s, 2s)
+      if (attempt < MAX_RETRIES - 1) {
+        await new Promise(resolve => setTimeout(resolve, 500 * Math.pow(2, attempt)));
+      }
+    }
+  }
+
+  // All retries failed — try to return stale cached data if any
   try {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(cacheKey, JSON.stringify(cacheObj));
+      const storageItem = localStorage.getItem(cacheKey);
+      if (storageItem) {
+        const parsed = JSON.parse(storageItem);
+        if (parsed.data?.length > 0) {
+          onFastCache?.(parsed.data);
+          return parsed.data;
+        }
+      }
     }
   } catch (e) {}
 
-  return data;
+  throw lastError || new Error('Failed to fetch artworks');
 }
 
 /** Normalize artist names to prevent duplicates from typos in the database */
@@ -111,11 +139,6 @@ export function useArtworks() {
   // Re-fetch whenever fetchCount changes (initial mount + focus events)
   useEffect(() => {
     let cancelled = false;
-    
-    // On refetch triggered by focus, bust caches first
-    if (fetchCount > 0) {
-      invalidateClientCache();
-    }
 
     fetchArtworks(undefined, (fastData) => {
       if (!cancelled) {
@@ -142,11 +165,12 @@ export function useArtworks() {
   }, [fetchCount]);
 
   // Listen for window focus — when user switches back from admin tab, refetch
+  // but DON'T invalidate caches so the UI stays painted with existing data
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const onFocus = () => {
-      // Trigger a refetch by incrementing the counter
+      // Trigger a background revalidation without clearing displayed data
       setFetchCount(c => c + 1);
     };
 

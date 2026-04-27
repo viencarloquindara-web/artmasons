@@ -524,6 +524,10 @@ export default function EditArtworkPage({ params }: { params: Promise<{ slug: st
                       <option value="popular-art">Popular Art</option>
                       <option value="famous-art">Famous Art</option>
                     </select>
+                    <p style={{ fontSize: 11, color: '#64748b', marginTop: 4, lineHeight: 1.5 }}>
+                      <strong style={{ color: '#94a3b8' }}>Popular Art</strong> — Appears on Artists A-Z, search results, and artist pages.<br />
+                      <strong style={{ color: '#fbbf24' }}>Famous Art</strong> — Same as above, <em>plus</em> featured in the <strong>homepage slideshow</strong> and <strong>Top 100</strong> page.
+                    </p>
                   </div>
                   <div>
                     <label className="admin-label">Letter</label>

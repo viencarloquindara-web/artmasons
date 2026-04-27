@@ -311,12 +311,22 @@ export default function ArtMasonsLanding() {
   const [famousAutoPlay, setFamousAutoPlay] = useState(true);
 
   // Fetch artworks from Firestore
-  const { artworks: firestoreArtworks } = useArtworks();
+  const { artworks: firestoreArtworks, loading: artworksLoading } = useArtworks();
 
   // Derive ART_OF_THE_DAY and TOP_100_ARTS from Firestore data
   const ART_OF_THE_DAY = useMemo(() => {
-    const famous = firestoreArtworks.filter(a => a.category === 'famous-art');
+    let famous = firestoreArtworks.filter(a => a.category === 'famous-art');
+    
+    // Fallbacks if 'famous-art' category is missing or empty
+    if (famous.length === 0) {
+      famous = firestoreArtworks.filter(a => a.category === 'popular-art');
+    }
+    if (famous.length === 0 && firestoreArtworks.length > 0) {
+      famous = firestoreArtworks.slice(0, 10);
+    }
+    
     if (famous.length === 0) return EMPTY_ART_ARRAY;
+    
     // Sort by SKU to preserve original curated ranking
     const sorted = [...famous].sort((a, b) => {
       const numA = parseInt((a.sku || '').replace(/\D/g, '')) || 9999;
@@ -546,11 +556,13 @@ export default function ArtMasonsLanding() {
 
           <div className="w-full order-1 md:order-2 md:w-2/3 relative bg-gray-50 group overflow-hidden h-[55vh] min-h-[400px] md:h-auto">
             {!currentArt ? (
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-gray-50 to-gray-200 animate-pulse flex flex-col items-center justify-center">
-                 <div className="w-24 h-24 relative opacity-30 mb-4">
+              <div className={`absolute inset-0 w-full h-full flex flex-col items-center justify-center ${artworksLoading ? 'bg-gradient-to-br from-gray-50 to-gray-200 animate-pulse' : 'bg-gray-50'}`}>
+                 <div className={`w-24 h-24 relative mb-4 ${artworksLoading ? 'opacity-30' : 'opacity-10'}`}>
                     <Image src="/artmasons_logo.webp" alt="Loading" fill className="object-contain" />
                  </div>
-                 <span className="font-serif text-xs tracking-[0.2em] uppercase text-gray-400">Loading Masterpieces...</span>
+                 <span className="font-serif text-xs tracking-[0.2em] uppercase text-gray-400">
+                    {artworksLoading ? "Loading Masterpieces..." : "Collection Coming Soon"}
+                 </span>
               </div>
             ) : (
               <>

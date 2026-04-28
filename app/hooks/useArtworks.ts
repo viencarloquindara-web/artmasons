@@ -74,8 +74,11 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
   const MAX_RETRIES = 3;
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     try {
-      const res = await fetch(`/api/public/artworks?${searchParams}&_v=${Date.now()}`, {
-        cache: 'no-store',
+      const paramStr = searchParams.toString();
+      const separator = paramStr ? '&' : '';
+      const url = `/api/public/artworks?${paramStr}${separator}_v=${Date.now()}`;
+      const res = await fetch(url, {
+        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
       });
       if (!res.ok) throw new Error('Failed to fetch artworks');
       const json = await res.json();

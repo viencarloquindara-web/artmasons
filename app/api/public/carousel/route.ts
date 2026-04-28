@@ -23,19 +23,31 @@ export async function GET() {
     const docRef = doc(db, 'settings', 'homepage-carousel');
     const docSnap = await getDoc(docRef);
 
+    const noCacheHeaders = {
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'CDN-Cache-Control': 'no-store',
+      'Vercel-CDN-Cache-Control': 'no-store',
+    };
+
     if (docSnap.exists()) {
       const data = docSnap.data();
       const items = (data.items || []).sort(
         (a: { order: number }, b: { order: number }) => a.order - b.order
       );
-      return NextResponse.json({ items });
+      const response = NextResponse.json({ items });
+      Object.entries(noCacheHeaders).forEach(([k, v]) => response.headers.set(k, v));
+      return response;
     }
 
     // Return defaults if no Firestore config exists
-    return NextResponse.json({ items: DEFAULT_CAROUSEL });
+    const defaultResponse = NextResponse.json({ items: DEFAULT_CAROUSEL });
+    Object.entries(noCacheHeaders).forEach(([k, v]) => defaultResponse.headers.set(k, v));
+    return defaultResponse;
   } catch (error: unknown) {
     console.error('Carousel API error:', error);
     // Return defaults on error
-    return NextResponse.json({ items: DEFAULT_CAROUSEL });
+    const errResponse = NextResponse.json({ items: DEFAULT_CAROUSEL });
+    errResponse.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    return errResponse;
   }
 }

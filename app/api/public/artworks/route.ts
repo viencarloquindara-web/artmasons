@@ -40,9 +40,15 @@ export async function GET(req: Request) {
       artworks = await getAllArtworks();
     }
 
-    return NextResponse.json({ artworks });
+    const response = NextResponse.json({ artworks });
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    response.headers.set('CDN-Cache-Control', 'no-store');
+    response.headers.set('Vercel-CDN-Cache-Control', 'no-store');
+    return response;
   } catch (error: unknown) {
     console.error('Public artworks API error:', error);
-    return NextResponse.json({ error: 'Failed to fetch artworks' }, { status: 500 });
+    const errResponse = NextResponse.json({ error: 'Failed to fetch artworks' }, { status: 500 });
+    errResponse.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    return errResponse;
   }
 }

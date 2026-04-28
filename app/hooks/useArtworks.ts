@@ -13,7 +13,7 @@ export type { FirestoreArtwork };
 
 // In-memory client-side cache
 const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
-const CLIENT_CACHE_TTL = 5 * 60_000; // 5 minutes
+const CLIENT_CACHE_TTL = 60_000; // 60 seconds — keep short so visitors see admin changes quickly
 
 /** Invalidate ALL client-side artwork caches (in-memory + localStorage).
  *  Call this from admin pages after create/edit/delete so that public pages
@@ -57,7 +57,7 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
       if (storageItem) {
         const parsed = JSON.parse(storageItem);
         // If it's somewhat fresh, we can use it immediately while revalidating
-        if (Date.now() - parsed.ts < 30 * 60_000) { // 30 minutes acceptable for immediate paint
+        if (Date.now() - parsed.ts < 2 * 60_000) { // 2 minutes acceptable for immediate paint
           onFastCache?.(parsed.data);
           // If strictly within TTL, don't even bother fetching
           if (Date.now() - parsed.ts < CLIENT_CACHE_TTL) {
@@ -74,7 +74,9 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
   const MAX_RETRIES = 3;
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     try {
-      const res = await fetch(`/api/public/artworks?${searchParams}`);
+      const res = await fetch(`/api/public/artworks?${searchParams}&_v=${Date.now()}`, {
+        cache: 'no-store',
+      });
       if (!res.ok) throw new Error('Failed to fetch artworks');
       const json = await res.json();
       const data = json.artworks as FirestoreArtwork[];

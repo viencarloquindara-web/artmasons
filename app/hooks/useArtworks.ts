@@ -40,7 +40,10 @@ export function invalidateClientCache(): void {
 }
 
 async function fetchArtworks(params?: Record<string, string>, onFastCache?: (data: FirestoreArtwork[]) => void): Promise<FirestoreArtwork[]> {
-  const searchParams = new URLSearchParams(params || {});
+  const searchParams = new URLSearchParams();
+  if (params) {
+    Object.entries(params).forEach(([k, v]) => searchParams.append(k, v));
+  }
   const cacheKey = 'artmasons_' + (searchParams.toString() || '__all__');
 
   // Check in-memory cache
@@ -77,9 +80,7 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
       const paramStr = searchParams.toString();
       const separator = paramStr ? '&' : '';
       const url = `/api/public/artworks?${paramStr}${separator}_v=${Date.now()}`;
-      const res = await fetch(url, {
-        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
-      });
+      const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch artworks');
       const json = await res.json();
       const data = json.artworks as FirestoreArtwork[];

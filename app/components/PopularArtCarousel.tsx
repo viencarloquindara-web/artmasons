@@ -78,9 +78,7 @@ export default function PopularArtCarousel() {
     let cancelled = false;
     async function fetchConfig() {
       try {
-        const res = await fetch(`/api/public/carousel?_v=${Date.now()}`, {
-          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-        });
+        const res = await fetch(`/api/public/carousel?_v=${Date.now()}`);
         if (res.ok) {
           const data = await res.json();
           if (!cancelled && data.items && data.items.length > 0) {

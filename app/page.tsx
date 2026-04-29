@@ -570,7 +570,7 @@ export default function ArtMasonsLanding() {
                     >
                       <Image
                         src={currentArt?.image ? currentArt.image.replace(/ /g, '%20') : '/artmasons_logo.webp'}
-                        alt={currentArt?.name || 'Artwork Preview'}
+                        alt={currentArt?.title || 'Artwork Preview'}
                         fill
                         sizes="(max-width: 768px) 100vw, 66vw"
                         className="object-contain z-10 drop-shadow-2xl"

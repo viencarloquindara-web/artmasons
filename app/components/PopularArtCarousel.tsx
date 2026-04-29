@@ -186,7 +186,7 @@ export default function PopularArtCarousel() {
       }
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [isPaused]);
+  }, [isPaused, extendedArtists]);
 
   const handleScroll = useCallback((direction: 'left' | 'right') => {
     if (!trackRef.current) return;
@@ -267,6 +267,7 @@ export default function PopularArtCarousel() {
             <div
               ref={trackRef}
               className="carousel-track"
+              key={extendedArtists.map(a => a.image).join(',')}
             >
               {extendedArtists.map((artist, i) => (
                 <Link
@@ -276,7 +277,7 @@ export default function PopularArtCarousel() {
                 >
                   {artist.image ? (
                     <Image
-                      src={artist.image}
+                      src={artist.image.replace(/ /g, '%20')}
                       alt={artist.name}
                       fill
                       sizes="160px"

@@ -26,6 +26,8 @@ interface CategoryDef {
   artistMatch?: string;
   titleMatch?: string;
   preferredArtworkSlug?: string;
+  image?: string;
+  artworkName?: string;
 }
 
 function getRepresentativeImage(
@@ -93,8 +95,15 @@ export default function PopularArtCarousel() {
 
   // Build carousel items from Firestore data
   const popularArtists = useMemo(() => {
-    if (artworks.length === 0) return categoryDefs.map(d => ({ name: d.name, slug: d.slug, image: '', artworkName: '' }));
     return categoryDefs.map(def => {
+      // If the admin saved the pre-computed image, use it! (Fixes missing images for non-famous categories)
+      if (def.image) {
+        return { name: def.name, slug: def.slug, image: def.image, artworkName: def.artworkName || '' };
+      }
+      
+      // Fallback logic if the config hasn't been saved yet
+      if (artworks.length === 0) return { name: def.name, slug: def.slug, image: '', artworkName: '' };
+      
       const { image, artworkName } = getRepresentativeImage(def, artworks);
       return {
         name: def.name,

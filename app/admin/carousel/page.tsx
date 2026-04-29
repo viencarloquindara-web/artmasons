@@ -20,6 +20,8 @@ interface CarouselItem {
   titleMatch?: string;
   preferredArtworkSlug?: string;
   order: number;
+  image?: string;
+  artworkName?: string;
 }
 
 type MatchType = 'artist' | 'title';
@@ -126,10 +128,20 @@ export default function AdminCarouselPage() {
   const handleSave = async () => {
     setSaving(true);
     try {
+      // Pre-compute the images and names for the frontend
+      const itemsToSave = items.map(item => {
+        const selected = getSelectedArtwork(item);
+        return {
+          ...item,
+          image: selected ? getArtworkImage(selected) : '',
+          artworkName: selected ? selected.name : ''
+        };
+      });
+
       const res = await fetch('/api/admin/carousel', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ items: itemsToSave }),
       });
 
       if (res.ok) {
@@ -371,6 +383,7 @@ export default function AdminCarouselPage() {
                     background: 'rgba(248, 250, 252, 0.02)',
                     transition: 'all 0.15s',
                     position: 'relative',
+                    zIndex: isPickerOpen ? 100 : 1,
                   }}
                 >
                   {/* Order Number */}

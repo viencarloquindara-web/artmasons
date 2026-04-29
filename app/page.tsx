@@ -166,7 +166,32 @@ const TESTIMONIALS_DATA = [
 
 // These will be computed from Firestore data inside the component
 // (kept as placeholders for static fallback)
-const EMPTY_ART_ARRAY: { title: string; artist: string; image: string; slug: string }[] = [];
+const FALLBACK_HERO_ARTS: { title: string; artist: string; image: string; slug: string }[] = [
+  {
+    title: "Mona Lisa",
+    artist: "Leonardo da Vinci",
+    image: "/popular-art/davinci.webp",
+    slug: "mona-lisa",
+  },
+  {
+    title: "Starry Night",
+    artist: "Vincent van Gogh",
+    image: "/popular-art/gogh.webp",
+    slug: "starry-night",
+  },
+  {
+    title: "The Kiss",
+    artist: "Gustav Klimt",
+    image: "/popular-art/klimt.webp",
+    slug: "the-kiss",
+  },
+  {
+    title: "Water Lilies",
+    artist: "Claude Monet",
+    image: "/popular-art/monet.webp",
+    slug: "water-lilies",
+  },
+];
 
 // --- QUIZ DATA ---
 interface QuizQuestion {
@@ -315,7 +340,7 @@ export default function ArtMasonsLanding() {
 
   // Derive ART_OF_THE_DAY and TOP_100_ARTS from Firestore data
   const ART_OF_THE_DAY = useMemo(() => {
-    if (firestoreArtworks.length === 0) return EMPTY_ART_ARRAY;
+    if (firestoreArtworks.length === 0) return FALLBACK_HERO_ARTS;
     
     // All fetched artworks are already famous-art, so use directly
     const famous = firestoreArtworks;

@@ -569,8 +569,8 @@ export default function ArtMasonsLanding() {
                       className="absolute inset-0"
                     >
                       <Image
-                        src={currentArt.image}
-                        alt={currentArt.title}
+                        src={currentArt?.image || '/artmasons_logo.webp'}
+                        alt={currentArt?.title || 'Artwork'}
                         fill
                         sizes="(max-width: 768px) 100vw, 66vw"
                         className="object-contain z-10 drop-shadow-2xl"
@@ -597,10 +597,10 @@ export default function ArtMasonsLanding() {
                       transition={{ duration: 0.3 }}
                     >
                       <h2 className="font-serif text-2xl text-black">
-                        {currentArt.title}
+                        {currentArt?.title}
                       </h2>
                       <p className="font-serif text-sm text-gray-600 mt-1">
-                        {currentArt.artist}
+                        {currentArt?.artist}
                       </p>
                     </motion.div>
                   </AnimatePresence>
@@ -631,13 +631,13 @@ export default function ArtMasonsLanding() {
                 </button>
 
                 <Link
-                  href={isClient && currentArt.slug ? `/artworks/${currentArt.slug}` : "#"}
+                  href={isClient && currentArt?.slug ? `/artworks/${currentArt.slug}` : "#"}
                   className="absolute inset-0 z-30 cursor-pointer"
                 >
                   <div className="w-full h-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="text-center text-white p-6 border-2 border-white">
                       <p className="font-serif text-3xl italic mb-2">
-                        {isClient ? currentArt.title : ""}
+                        {isClient ? currentArt?.title : ""}
                       </p>
                       <p className="font-serif text-xs uppercase tracking-widest">
                         Click to View Details
@@ -647,7 +647,7 @@ export default function ArtMasonsLanding() {
                 </Link>
 
                 <Link
-                  href={isClient && currentArt.slug ? `/artworks/${currentArt.slug}` : "#"}
+                  href={isClient && currentArt?.slug ? `/artworks/${currentArt.slug}` : "#"}
                   onClick={(e) => { e.stopPropagation(); }}
                   aria-label="Buy now"
                   className="absolute z-50 inline-flex items-center justify-center bg-[#800000] text-white w-20 h-20 md:w-24 md:h-24 rounded-full font-bold uppercase tracking-wider shadow-lg hover:bg-[#9a0000] transition-all duration-300 text-xs md:text-sm bottom-23 left-1/2 -translate-x-1/2 md:bottom-[105px] transform scale-100"

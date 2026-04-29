@@ -4,7 +4,7 @@ import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useArtworks, type FirestoreArtwork } from '../hooks/useArtworks';
+import { useArtworksByCategory, type FirestoreArtwork } from '../hooks/useArtworks';
 
 // Hardcoded fallback — used only if the API call fails
 const FALLBACK_CATEGORY_DEFS = [
@@ -68,7 +68,7 @@ function getRepresentativeImage(
 export default function PopularArtCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const { artworks, loading } = useArtworks();
+  const { artworks, loading } = useArtworksByCategory('famous-art');
   const [categoryDefs, setCategoryDefs] = useState<CategoryDef[]>(FALLBACK_CATEGORY_DEFS);
 
   // Fetch carousel config from API

@@ -351,7 +351,7 @@ export default function AdminCarouselPage() {
       )}
 
       {/* Carousel Items List */}
-      <div className="admin-card">
+      <div className="admin-card" style={{ position: 'relative', zIndex: pickerOpenFor !== null ? 50 : 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Carousel Items</h3>
           <span style={{ fontSize: 13, color: '#64748b' }}>

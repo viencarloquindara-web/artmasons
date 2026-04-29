@@ -93,6 +93,8 @@ export async function PUT(req: Request) {
       ...(item.artistMatch ? { artistMatch: item.artistMatch } : {}),
       ...(item.titleMatch ? { titleMatch: item.titleMatch } : {}),
       ...(item.preferredArtworkSlug ? { preferredArtworkSlug: item.preferredArtworkSlug } : {}),
+      ...(item.image ? { image: item.image } : {}),
+      ...(item.artworkName ? { artworkName: item.artworkName } : {}),
       order: index,
     }));
 

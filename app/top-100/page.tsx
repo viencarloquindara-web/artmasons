@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Trophy, Search } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { useArtworks, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
+import { useArtworksByCategory, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
 import QuoteRequestModal from '../components/QuoteRequestModal';
 import { useCurrency } from '../context/CurrencyContext';
 
@@ -52,12 +52,12 @@ export default function Top100Page() {
   const [selectedArtwork, setSelectedArtwork] = useState<{ title: string; artist: string } | null>(null);
   const { formatPrice } = useCurrency();
 
-  // Fetch from Firestore
-  const { artworks: allArtworks, loading } = useArtworks();
+  // Fetch only famous-art category from Firestore (much smaller payload)
+  const { artworks: allArtworks, loading } = useArtworksByCategory('famous-art');
 
-  // Filter to famous-art category (top 100 paintings)
+  // All fetched artworks are already famous-art
   const collectionPaintings: CollectionPainting[] = useMemo(() => {
-    const famousArt = allArtworks.filter(a => a.category === 'famous-art');
+    const famousArt = allArtworks;
 
     // Sort by SKU to preserve original Top 100 ranking
     // SKU format: AM-FA-001, AM-FA-002, etc.

@@ -228,6 +228,52 @@ export function useArtworksQuery(params: Record<string, string>) {
   return { artworks, loading, error };
 }
 
+/** Fetch artworks filtered by category (e.g., 'famous-art').
+ *  This is much lighter than useArtworks() for pages that only need one category. */
+export function useArtworksByCategory(category: string) {
+  const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [fetchCount, setFetchCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchArtworks({ category }, (fastData) => {
+      if (!cancelled) {
+        const normalizedData = fastData.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
+        setArtworks(normalizedData);
+        setLoading(false);
+      }
+    })
+      .then((data) => {
+        if (!cancelled) {
+          const normalizedData = data.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
+          setArtworks(normalizedData);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message);
+          setLoading(false);
+        }
+      });
+
+    return () => { cancelled = true; };
+  }, [category, fetchCount]);
+
+  // Re-fetch on focus
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onFocus = () => setFetchCount(c => c + 1);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
+
+  return { artworks, loading, error };
+}
+
 // ---------- Slug Utilities (shared with firebasePublic.ts) ----------
 
 export function generateSlug(text: string): string {

@@ -13,7 +13,7 @@ import {
   Sparkles,
   CheckCircle,
 } from "lucide-react";
-import { useArtworks, generateSlug, getArtworkImage, type FirestoreArtwork } from "./hooks/useArtworks";
+import { useArtworksByCategory, generateSlug, getArtworkImage, type FirestoreArtwork } from "./hooks/useArtworks";
 
 function shuffle<T>(arr: T[]) {
   const a = arr.slice();
@@ -310,24 +310,15 @@ export default function ArtMasonsLanding() {
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [famousAutoPlay, setFamousAutoPlay] = useState(true);
 
-  // Fetch artworks from Firestore
-  const { artworks: firestoreArtworks, loading: artworksLoading } = useArtworks();
+  // Fetch only famous-art from Firestore (much smaller payload than all artworks)
+  const { artworks: firestoreArtworks, loading: artworksLoading } = useArtworksByCategory('famous-art');
 
   // Derive ART_OF_THE_DAY and TOP_100_ARTS from Firestore data
   const ART_OF_THE_DAY = useMemo(() => {
-    let famous = firestoreArtworks.filter(a => a.category === 'famous-art');
+    if (firestoreArtworks.length === 0) return EMPTY_ART_ARRAY;
     
-    // Fallbacks if 'famous-art' category is missing or empty
-    if (famous.length === 0) {
-      famous = firestoreArtworks.filter(a => a.category === 'popular-art');
-    }
-    if (famous.length === 0 && firestoreArtworks.length > 0) {
-      famous = firestoreArtworks.slice(0, 10);
-    }
-    
-    if (famous.length === 0) return EMPTY_ART_ARRAY;
-    
-    // Sort by SKU to preserve original curated ranking
+    // All fetched artworks are already famous-art, so use directly
+    const famous = firestoreArtworks;
     const sorted = [...famous].sort((a, b) => {
       const numA = parseInt((a.sku || '').replace(/\D/g, '')) || 9999;
       const numB = parseInt((b.sku || '').replace(/\D/g, '')) || 9999;

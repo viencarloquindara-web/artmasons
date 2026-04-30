@@ -40,10 +40,10 @@ export interface DeliveryResult {
 }
 
 const DELIVERY_RATES: { maxWH: number; metro: number; rural: number; band: string }[] = [
-  { maxWH: 250, metro: 40, rural: 120, band: 'Under 250 cm' },
-  { maxWH: 350, metro: 70, rural: 210, band: '250–350 cm' },
-  { maxWH: 450, metro: 90, rural: 290, band: '350–450 cm' },
-  { maxWH: 541, metro: 90, rural: 290, band: '450–540 cm' },
+  { maxWH: 250, metro: 48, rural: 144, band: 'Under 250 cm' },
+  { maxWH: 350, metro: 84, rural: 252, band: '250–350 cm' },
+  { maxWH: 450, metro: 108, rural: 348, band: '350–450 cm' },
+  { maxWH: 541, metro: 108, rural: 348, band: '450–540 cm' },
 ];
 
 const WA_SURCHARGE = 0.20; // +20%
@@ -145,7 +145,7 @@ export interface HangingResult {
  * @returns HangingResult with price in AUD
  */
 export function calculateHangingAUD(widthCm: number, heightCm: number): HangingResult {
-  const price = (widthCm + heightCm) * 0.5;
+  const price = (widthCm + heightCm) * 0.6; // 0.5 + 20% margin
   return {
     priceAUD: Math.round(price * 100) / 100,
   };

@@ -25,20 +25,11 @@ type ArtworkOption = NonNullable<Artwork['options']>[number];
 
 const calculateFramePriceAED = (width: number, height: number): number => {
   const lcm = (width + height) * 2;
-  let rate = 0;
   
-  if (lcm <= 250) {
-    rate = 0.90;
-  } else if (lcm <= 350) {
-    rate = 0.95;
-  } else if (lcm <= 450) {
-    rate = 1.00;
-  } else {
-    rate = 1.05;
-  }
+  // 1.3775 per lcm if either dimension is > 250, otherwise 1.305 per lcm
+  const rate = (width > 250 || height > 250) ? 1.3775 : 1.305;
   
-  const baseFramePrice = lcm * rate;
-  const totalFramePriceAUD = baseFramePrice * 1.30; // + 30% margin (GST handled at checkout)
+  const totalFramePriceAUD = lcm * rate;
   
   // Convert AUD to AED (1 AED = 0.41 AUD)
   return totalFramePriceAUD / 0.41;

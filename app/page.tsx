@@ -344,12 +344,8 @@ export default function ArtMasonsLanding() {
     
     // All fetched artworks are already famous-art, so use directly
     const famous = firestoreArtworks;
-    const sorted = [...famous].sort((a, b) => {
-      const numA = parseInt((a.sku || '').replace(/\D/g, '')) || 9999;
-      const numB = parseInt((b.sku || '').replace(/\D/g, '')) || 9999;
-      return numA - numB;
-    });
-    return sorted.map(item => ({
+    const shuffled = shuffle([...famous]);
+    return shuffled.map(item => ({
       title: item.name,
       artist: item.artist,
       image: getArtworkImage(item),

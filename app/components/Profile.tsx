@@ -19,7 +19,7 @@ const EducatedMastery = () => {
       {/* --- TEXT --- */}
       <div className="w-full max-w-4xl text-center mx-auto">
         <p className="text-lg md:text-xl font-serif text-gray-800 leading-relaxed">
-          The founder holds a art history degree from <strong className="text-[#880000] font-bold">Sorbonne Université</strong>, an institution synonymous with academic prestige since 1257. Renowned for its distinguished legacy in Paris, the university is a global leader in the study of humanities and the fine arts.
+          The founder holds an art history degree from <strong className="text-[#880000] font-bold">Sorbonne Université</strong>, an institution synonymous with academic prestige since 1257. Renowned for its distinguished legacy in Paris, France, the university is a global leader in the study of humanities and the fine arts.
         </p>
       </div>
 
@@ -56,13 +56,13 @@ const EducatedMastery = () => {
             <div className="bg-[#880000] p-1 shadow-md">
               <div className="bg-[#fdfbf7] p-2 md:p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.15)]">
                 <div className="relative aspect-video shadow-inner border border-gray-200 bg-black overflow-hidden flex items-center justify-center">
-                  <img 
-                    src="/image/profile/sorbonne-certificate.png" 
-                    alt="Sorbonne University Art History Certificate" 
+                  <img
+                    src="/image/profile/sorbonne-certificate.png"
+                    alt="Sorbonne University Art History Certificate"
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
-                      target.onerror = null; 
+                      target.onerror = null;
                       target.src = 'https://via.placeholder.com/800x450/fdfbf7/880000?text=Please+Upload+sorbonne-certificate.png';
                     }}
                   />

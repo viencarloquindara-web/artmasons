@@ -16,9 +16,9 @@ const EducatedMastery = () => {
         </p>
       </div>
 
-      <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16 w-full">
+      <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 w-full">
         {/* --- THE FRAME (VIDEO) --- */}
-        <div className="relative shrink-0 drop-shadow-2xl hover:scale-[1.01] transition-transform duration-500 ease-in-out w-full lg:w-1/2 max-w-3xl">
+        <div className="relative drop-shadow-2xl hover:scale-[1.01] transition-transform duration-500 ease-in-out w-full lg:flex-1 max-w-3xl">
           <div className="bg-[#000] p-4 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
             <div className="bg-[#880000] p-1 shadow-md">
               <div className="bg-[#fdfbf7] p-2 md:p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.15)]">
@@ -39,26 +39,33 @@ const EducatedMastery = () => {
           </div>
         </div>
 
+        {/* --- DIVIDER --- */}
+        <div className="hidden lg:block w-px bg-gradient-to-b from-transparent via-[#880000]/50 to-transparent self-stretch mx-2"></div>
+        <div className="block lg:hidden w-full h-px bg-gradient-to-r from-transparent via-[#880000]/50 to-transparent my-2"></div>
+
         {/* --- CERTIFICATE & TEXT --- */}
-        <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-start text-center lg:text-left space-y-8 max-w-2xl">
+        <div className="w-full lg:flex-1 flex flex-col items-center lg:items-start text-center lg:text-left space-y-8 max-w-2xl">
           <p className="text-lg md:text-xl font-serif text-gray-800 leading-relaxed">
             The founder is a proud holder of a certification from <strong className="text-[#880000] font-bold">Sorbonne University</strong>, a globally renowned institution with over 750 years of academic excellence in the study of art, located in the heart of Paris, France.
           </p>
           
-          <div className="relative w-full max-w-lg drop-shadow-xl hover:scale-[1.02] transition-transform duration-500">
-            {/* Simple matte frame for the certificate */}
-            <div className="bg-white p-3 border border-gray-200 shadow-md rounded-sm">
-              <div className="border border-gray-100 bg-gray-50 aspect-[1.414/1] relative flex items-center justify-center overflow-hidden">
-                <img 
-                  src="/image/profile/sorbonne-certificate.png" 
-                  alt="Sorbonne University Art History Certificate" 
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.onerror = null; 
-                    target.src = 'https://via.placeholder.com/800x565/f8f9fa/880000?text=Please+Upload+sorbonne-certificate.png';
-                  }}
-                />
+          <div className="relative w-full drop-shadow-2xl hover:scale-[1.01] transition-transform duration-500 ease-in-out">
+            <div className="bg-[#000] p-4 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
+              <div className="bg-[#880000] p-1 shadow-md">
+                <div className="bg-[#fdfbf7] p-2 md:p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.15)]">
+                  <div className="relative aspect-video shadow-inner border border-gray-200 bg-black overflow-hidden flex items-center justify-center">
+                    <img 
+                      src="/image/profile/sorbonne-certificate.png" 
+                      alt="Sorbonne University Art History Certificate" 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.onerror = null; 
+                        target.src = 'https://via.placeholder.com/800x450/fdfbf7/880000?text=Please+Upload+sorbonne-certificate.png';
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>

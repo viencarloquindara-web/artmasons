@@ -192,18 +192,14 @@ export function useArtworksQuery(params: Record<string, string>) {
   const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const paramsRef = useRef(JSON.stringify(params));
+  const paramsString = JSON.stringify(params);
 
   useEffect(() => {
-    const currentParams = JSON.stringify(params);
-    if (paramsRef.current !== currentParams) {
-      paramsRef.current = currentParams;
-    }
-
     let cancelled = false;
     setLoading(true);
     
-    fetchArtworks(params, (fastData) => {
+    const currentParams = JSON.parse(paramsString);
+    fetchArtworks(currentParams, (fastData) => {
       if (!cancelled) {
         const normalizedData = fastData.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
         setArtworks(normalizedData);
@@ -224,7 +220,7 @@ export function useArtworksQuery(params: Record<string, string>) {
         }
       });
     return () => { cancelled = true; };
-  }, [paramsRef.current]);
+  }, [paramsString]);
 
   return { artworks, loading, error };
 }

@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import PageTransition from "./components/PageTransition";
 import PopularArtCarousel from "./components/PopularArtCarousel";
+import OpeningScreen from "./components/OpeningScreen";
 import {
   ChevronLeft,
   ChevronRight,
@@ -327,7 +328,7 @@ const essenceResults: { [key: string]: EssenceResult } = {
   }
 };
 
-export default function ArtMasonsLanding() {
+function StorefrontLanding() {
   const [currentArtIndex, setCurrentArtIndex] = useState(0);
   const [playTop100Random] = useState(false);
   const [isTop100AutoPlay, setIsTop100AutoPlay] = useState(true);
@@ -1073,5 +1074,18 @@ export default function ArtMasonsLanding() {
         </section>
       </PageTransition>
     </main>
+  );
+}
+
+export default function ArtMasonsLanding() {
+  return (
+    <>
+      <div className="am-home-opening">
+        <OpeningScreen onBrowseCollections={() => window.scrollTo({ top: 0, behavior: "auto" })} />
+      </div>
+      <div className="am-home-storefront">
+        <StorefrontLanding />
+      </div>
+    </>
   );
 }

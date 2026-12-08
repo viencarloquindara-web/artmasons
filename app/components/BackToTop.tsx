@@ -47,10 +47,10 @@ export default function BackToTop() {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
   };
 
-  if ((!showTop && !showBottom) || pathname?.startsWith('/admin')) return null;
+  if ((!showTop && !showBottom) || pathname?.startsWith('/admin') || pathname === '/opening') return null;
 
   return (
-    <div className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[10000] flex flex-col gap-3">
+    <div className="am-site-chrome fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[10000] flex flex-col gap-3">
       {showTop && (
         <button
           aria-label="Back to top"

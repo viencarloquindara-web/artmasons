@@ -30,7 +30,7 @@ export default function CookieConsentBanner() {
     }
   }, [isVisible, showBanner]);
 
-  if (!showBanner || pathname?.startsWith('/admin')) return null;
+  if (!showBanner || pathname?.startsWith('/admin') || pathname === '/opening') return null;
 
   const handleAccept = () => {
     setIsVisible(false);
@@ -43,7 +43,7 @@ export default function CookieConsentBanner() {
 
   return (
     <div 
-      className={`fixed bottom-0 left-0 right-0 z-[10001] transition-all duration-300 ease-in-out transform ${
+      className={`am-site-chrome fixed bottom-0 left-0 right-0 z-[10001] transition-all duration-300 ease-in-out transform ${
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
       }`}
     >

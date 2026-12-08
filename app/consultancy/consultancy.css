@@ -1,0 +1,415 @@
+/* Scoped design tokens, typography, and motion for the Art Masons consultancy pages,
+   opening screen, and updated global header/footer. Strictly scoped so existing storefront
+   styles remain unaffected. */
+
+:root {
+  --am-maroon: #800000;
+  --am-maroon-dark: #600000;
+  --am-maroon-deep: #5e0000;
+  --am-maroon-border: #8f3a3a;
+  --am-gold: #c9a87a;
+  --am-gold-dark: #b5976e;
+  --am-bronze: #8a6537;
+  --am-light-gold: #e3c79f;
+  --am-ink: #1a1a1a;
+  --am-ink-footer: #141414;
+  --am-ink-card: #262320;
+  --am-body: #2e2923;
+  --am-cream: #f8f4ee;
+  --am-line: #e0d8cc;
+  --am-line-tan: #c9b9a3;
+  --am-line-dark: #463e36;
+  --am-light-text: #e6e0d8;
+  --am-muted-dark: #c4bcb2;
+  --am-ivory: #f3e9de;
+  --am-error: #f28b7d;
+  --am-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Pre-hydration first-visit splash lock: prevents flash of storefront before JS mounts */
+html[data-am-intro="1"] .am-site-chrome {
+  display: none !important;
+}
+
+html[data-am-intro="1"] .am-home-storefront {
+  display: none !important;
+}
+
+html:not([data-am-intro="1"]) .am-home-opening {
+  display: none !important;
+}
+
+html[data-am-intro="1"] body {
+  background-color: #1a1a1a;
+  overflow-x: hidden;
+}
+
+.am-opening,
+.am-consultancy,
+.am-header,
+.am-footer {
+  font-family: var(--font-playfair-optical), var(--font-serif), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-stretch: 100%;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Comfortable top breathing room when jumping to anchor sections */
+.am-anchor-target {
+  scroll-margin-top: 24px;
+}
+
+/* Scoped responsive heading classes with (0,2,0) specificity to cleanly beat
+   unlayered globals.css h1/h2 clamp rules without suppressing utility sizing */
+.am-opening .am-opening-title {
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .am-opening .am-opening-title {
+    font-size: 80px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .am-opening .am-opening-title {
+    font-size: 104px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .am-opening .am-opening-title {
+    font-size: 120px;
+  }
+}
+
+.am-consultancy .am-hero-title {
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .am-consultancy .am-hero-title {
+    font-size: 66px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .am-consultancy .am-hero-title {
+    font-size: 84px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .am-consultancy .am-hero-title {
+    font-size: 88px;
+  }
+}
+
+.am-consultancy .am-sector-title {
+  font-weight: 300;
+  font-size: 42px;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .am-consultancy .am-sector-title {
+    font-size: 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .am-consultancy .am-sector-title {
+    font-size: 72px;
+  }
+}
+
+.am-consultancy .am-case-title {
+  font-weight: 300;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .am-consultancy .am-case-title {
+    font-size: 52px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .am-consultancy .am-case-title {
+    font-size: 64px;
+  }
+}
+
+/* Typography utilities matching Figma 02 Colour and type */
+.am-eyebrow {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+@media (max-width: 767px) {
+  .am-eyebrow {
+    letter-spacing: 0.12em;
+  }
+}
+
+.am-consultancy .am-h2 {
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .am-consultancy .am-h2 {
+    font-size: 40px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .am-consultancy .am-h2 {
+    font-size: 48px;
+  }
+}
+
+.am-consultancy .am-card-h2 {
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .am-consultancy .am-card-h2 {
+    font-size: 32px;
+  }
+}
+
+.am-consultancy .am-h3 {
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+@media (min-width: 768px) {
+  .am-consultancy .am-h3 {
+    font-size: 24px;
+  }
+}
+
+.am-consultancy .am-sub-h3 {
+  font-weight: 300;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+@media (min-width: 640px) {
+  .am-consultancy .am-sub-h3 {
+    font-size: 32px;
+  }
+}
+
+.am-lead {
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+@media (min-width: 768px) {
+  .am-lead {
+    font-size: 18px;
+    line-height: 1.7;
+  }
+}
+
+.am-body {
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+@media (min-width: 1100px) {
+  .am-body {
+    font-size: 17px;
+    line-height: 1.7;
+  }
+}
+
+/* Interactive buttons & links matching Figma 03 Hover states and motion */
+.am-btn-maroon {
+  background-color: var(--am-maroon);
+  border: 1px solid var(--am-maroon);
+  color: #ffffff;
+  border-radius: 2px;
+  transition: background-color 150ms var(--am-ease), border-color 150ms var(--am-ease), opacity 150ms var(--am-ease);
+}
+
+.am-btn-maroon:hover:not(:disabled) {
+  background-color: var(--am-maroon-dark);
+  border-color: var(--am-maroon-dark);
+}
+
+.am-btn-gold {
+  background-color: var(--am-gold);
+  border: 1px solid var(--am-gold);
+  color: var(--am-ink);
+  border-radius: 2px;
+  transition: background-color 150ms var(--am-ease), border-color 150ms var(--am-ease), opacity 150ms var(--am-ease);
+}
+
+.am-btn-gold:hover:not(:disabled) {
+  background-color: var(--am-gold-dark);
+  border-color: var(--am-gold-dark);
+}
+
+.am-btn-outline-dark {
+  background-color: rgba(20, 12, 8, 0.45);
+  border: 1px solid var(--am-ivory);
+  color: #ffffff;
+  border-radius: 2px;
+  transition: background-color 200ms var(--am-ease), border-color 200ms var(--am-ease);
+}
+
+.am-btn-outline-dark:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.am-btn-outline-gold {
+  background-color: transparent;
+  border: 1px solid var(--am-gold);
+  color: var(--am-light-gold);
+  border-radius: 2px;
+  transition: background-color 200ms var(--am-ease), color 150ms var(--am-ease);
+}
+
+.am-btn-outline-gold:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.am-nav-link {
+  position: relative;
+  color: #000000;
+  transition: color 150ms var(--am-ease);
+}
+
+.am-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background-color: var(--am-maroon);
+  transition: width 300ms var(--am-ease);
+}
+
+.am-nav-link:hover,
+.am-nav-link[data-active="true"] {
+  color: var(--am-maroon);
+}
+
+.am-nav-link:hover::after,
+.am-nav-link[data-active="true"]::after {
+  width: 100%;
+}
+
+.am-text-link-maroon {
+  color: var(--am-maroon);
+  transition: color 150ms var(--am-ease);
+}
+
+.am-text-link-maroon:hover {
+  color: var(--am-maroon-dark);
+}
+
+.am-case-card {
+  transition: box-shadow 300ms var(--am-ease), transform 300ms var(--am-ease);
+}
+
+.am-case-card:hover {
+  box-shadow: 0 12px 32px rgba(26, 26, 26, 0.08);
+}
+
+.am-case-card-img {
+  transition: transform 700ms var(--am-ease);
+}
+
+.am-case-card:hover .am-case-card-img {
+  transform: scale(1.05);
+}
+
+.am-input {
+  width: 100%;
+  background-color: #2b2723;
+  border: 1px solid #463e36;
+  border-radius: 2px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 300;
+  padding: 13px 16px;
+  outline: none;
+  transition: border-color 150ms var(--am-ease), box-shadow 150ms var(--am-ease);
+}
+
+.am-input::placeholder {
+  color: #9e9589;
+}
+
+.am-input:focus {
+  border-color: var(--am-gold);
+  box-shadow: 0 0 0 2px rgba(201, 168, 122, 0.2);
+}
+
+.am-input[data-error="true"] {
+  border-color: var(--am-error);
+  box-shadow: 0 0 0 2px rgba(242, 139, 125, 0.2);
+}
+
+/* Animated accordion / tab panel */
+@keyframes amFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.am-fade-up {
+  animation: amFadeUp 300ms var(--am-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-btn-maroon,
+  .am-btn-gold,
+  .am-btn-outline-dark,
+  .am-btn-outline-gold,
+  .am-nav-link,
+  .am-nav-link::after,
+  .am-text-link-maroon,
+  .am-case-card,
+  .am-case-card-img,
+  .am-input,
+  .am-fade-up {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .am-case-card:hover .am-case-card-img {
+    transform: none !important;
+  }
+}

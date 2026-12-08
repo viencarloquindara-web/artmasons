@@ -148,6 +148,24 @@ function parseAddress(addressString?: string): ParsedAddress {
   return { type: 'unknown', rawAddress: addressString };
 }
 
+/** Returns true when required SMTP credentials are configured in the environment. */
+export function hasSmtpConfig(): boolean {
+  return Boolean(
+    process.env.SMTP_HOST?.trim() &&
+      process.env.SMTP_USER?.trim() &&
+      process.env.SMTP_PASS?.trim()
+  );
+}
+
+/** Resolves the configured sender address with fallbacks for SMTP_FROM and SMTP_USER. */
+function getFromAddress(): string | undefined {
+  return (
+    process.env.MAIL_FROM?.trim() ||
+    process.env.SMTP_FROM?.trim() ||
+    process.env.SMTP_USER?.trim()
+  );
+}
+
 function getTransporter() {
   const host = process.env.SMTP_HOST?.trim();
   const port = process.env.SMTP_PORT ? Number(String(process.env.SMTP_PORT).trim()) : 587;
@@ -1232,7 +1250,7 @@ function formatQuoteRequestHtml(quote: QuoteRequest) {
 }
 
 export async function sendQuoteRequest(quote: QuoteRequest) {
-  const from = process.env.MAIL_FROM || process.env.SMTP_USER;
+  const from = getFromAddress();
   if (!quote.email) throw new Error('Customer email is required');
 
   const transporter = getTransporter();
@@ -1251,4 +1269,142 @@ export async function sendQuoteRequest(quote: QuoteRequest) {
   });
 
   return info;
+}
+
+export interface ConsultationRequestPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  jobTitle?: string;
+  company?: string;
+  projectType?: string;
+  projectLocation?: string;
+  projectStage?: string;
+  artBudget?: string;
+  projectDetails?: string;
+  requestedAt: string;
+}
+
+export async function sendConsultationRequest(payload: ConsultationRequestPayload) {
+  const from = getFromAddress();
+  if (!payload.email) throw new Error('Customer email is required');
+
+  const fullName = `${payload.firstName} ${payload.lastName}`.trim();
+  const transporter = getTransporter();
+  const subject = `Strategic Art Consultation Request — ${fullName}${payload.company ? ` (${payload.company})` : ''}`;
+
+  const rows: Array<[string, string | undefined]> = [
+    ['Name', fullName],
+    ['Email', payload.email],
+    ['Phone', payload.phone],
+    ['Job Title', payload.jobTitle],
+    ['Company / Organisation', payload.company],
+    ['Project Type', payload.projectType],
+    ['Project Location', payload.projectLocation],
+    ['Project Stage', payload.projectStage],
+    ['Indicative Art Budget', payload.artBudget],
+    ['Submitted At', formatDateLabel(payload.requestedAt)],
+  ];
+
+  const text = [
+    'ART MASONS — STRATEGIC ART CONSULTATION REQUEST',
+    '',
+    ...rows.filter(([, val]) => Boolean(val)).map(([label, val]) => `${label}: ${val}`),
+    ...(payload.projectDetails ? ['', 'Project Brief:', payload.projectDetails] : []),
+  ].join('\n');
+
+  const detailRowsHtml = rows
+    .filter(([, val]) => Boolean(val))
+    .map(
+      ([label, val]) =>
+        `<tr><td style="padding:8px 12px;border-bottom:1px solid ${BRAND_BORDER};font-size:13px;color:${BRAND_MUTED_RGB};width:180px;"><strong>${escapeHtml(label)}</strong></td><td style="padding:8px 12px;border-bottom:1px solid ${BRAND_BORDER};font-size:13px;color:${BRAND_TEXT};">${escapeHtml(String(val))}</td></tr>`
+    )
+    .join('');
+
+  const bodyHtml = `
+    <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:${BRAND_ACCENT};margin:0 0 8px 0;">
+      Strategic Art Integration™ Consultation
+    </div>
+    <div style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.25;color:${BRAND_TEXT};">
+      New Consultation Request from ${escapeHtml(fullName)}
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;margin:0 0 16px 0;border:1px solid ${BRAND_BORDER};">
+      ${detailRowsHtml}
+    </table>
+    ${
+      payload.projectDetails
+        ? `<div style="padding:12px;background:#f9fafb;border:1px solid ${BRAND_BORDER};font-size:13px;line-height:1.6;color:${BRAND_TEXT};">
+            <strong style="color:${BRAND_ACCENT};">About the Project</strong><br />
+            ${escapeHtml(payload.projectDetails).replace(/\n/g, '<br />')}
+          </div>`
+        : ''
+    }
+  `;
+
+  const html = buildEmailShell({
+    title: subject,
+    preheader: `Consultation inquiry from ${fullName}`,
+    bodyHtml,
+  });
+
+  return transporter.sendMail({
+    from,
+    to: 'info@artmasons.com',
+    replyTo: payload.email,
+    subject,
+    text,
+    html,
+  });
+}
+
+/** Sends a footer newsletter signup notification to info@artmasons.com. */
+export async function sendNewsletterSubscription(email: string, subscribedAt: string) {
+  const from = getFromAddress();
+  if (!email) throw new Error('Subscriber email is required');
+
+  const transporter = getTransporter();
+  const subject = `New Newsletter Subscription — ${email}`;
+  const formattedDate = formatDateLabel(subscribedAt);
+
+  const text = [
+    'ART MASONS — NEW NEWSLETTER SUBSCRIBER',
+    '',
+    `Email: ${email}`,
+    `Subscribed At: ${formattedDate}`,
+  ].join('\n');
+
+  const bodyHtml = `
+    <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:${BRAND_ACCENT};margin:0 0 8px 0;">
+      Newsletter Subscription
+    </div>
+    <div style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.25;color:${BRAND_TEXT};">
+      New Newsletter Subscriber
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;border:1px solid ${BRAND_BORDER};">
+      <tr>
+        <td style="padding:8px 12px;border-bottom:1px solid ${BRAND_BORDER};font-size:13px;color:${BRAND_MUTED_RGB};width:180px;"><strong>Email</strong></td>
+        <td style="padding:8px 12px;border-bottom:1px solid ${BRAND_BORDER};font-size:13px;color:${BRAND_TEXT};">${escapeHtml(email)}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 12px;font-size:13px;color:${BRAND_MUTED_RGB};width:180px;"><strong>Subscribed At</strong></td>
+        <td style="padding:8px 12px;font-size:13px;color:${BRAND_TEXT};">${escapeHtml(formattedDate)}</td>
+      </tr>
+    </table>
+  `;
+
+  const html = buildEmailShell({
+    title: 'New Newsletter Subscription',
+    preheader: `New subscriber: ${email}`,
+    bodyHtml,
+  });
+
+  return transporter.sendMail({
+    from,
+    to: 'info@artmasons.com',
+    replyTo: email,
+    subject,
+    text,
+    html,
+  });
 }

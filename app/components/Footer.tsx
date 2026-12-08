@@ -1,21 +1,19 @@
-"use client";
+'use client';
 
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
-import {
-  Mail,
-  Video,
-} from "lucide-react";
-import { usePathname } from "next/navigation";
+import React, { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Mail, ChevronDown } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { markIntroSeen } from '../lib/introCookie';
 
 export default function Footer() {
   const pathname = usePathname();
-  const [email, setEmail] = React.useState('');
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [message, setMessage] = React.useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith('/admin') || pathname === '/opening') return null;
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,204 +39,306 @@ export default function Footer() {
         setMessage({ type: 'success', text: data.message });
         setEmail('');
       } else {
-        setMessage({ type: 'error', text: data.error || 'An error occurred. Please try again.' });
+        setMessage({
+          type: 'error',
+          text: data.error || 'An error occurred. Please try again.',
+        });
       }
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Network error. Please check your connection and try again.' });
+    } catch {
+      setMessage({
+        type: 'error',
+        text: 'Network error. Please check your connection and try again.',
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const exploreLinks = [
+    { label: 'Collection', href: '/', dismissIntro: true },
+    { label: 'Consultancy', href: '/consultancy' },
+    { label: 'PMEO™', href: '/consultancy#pmeo' },
+    { label: 'Built Environments', href: '/consultancy#built-environments' },
+    { label: 'Case Studies', href: '/consultancy#case-studies' },
+    { label: 'Research Library™', href: '/research-library' },
+  ];
+
+  const customerServiceLinks = [
+    { label: 'FAQs', href: '/faqs' },
+    { label: 'Exchange Policy', href: '/return-policy' },
+    { label: 'Delivery Information', href: '/delivery-information' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Terms & Conditions', href: '/terms-conditions' },
+    { label: 'Contact Us', href: '/consultancy#contact' },
+  ];
+
   return (
-    <footer className="bg-[#1a1a1a] text-white pt-10 pb-10 md:pt-20">
-      <div className="w-full px-4 grid grid-cols-1 md:grid-cols-4 gap-12">
-        <div>
-          <h4 className="font-serif text-xl mb-6">About Art Masons</h4>
-          <p className="font-serif text-gray-400 text-sm leading-relaxed mb-6">
-            We are a small, highly specialised team of artists, academically
-            trained according to European standards, and we never compromise
-            on detail, technique, or materials.
-          </p>
-          <div className="flex gap-4 items-center">
-            <a href="https://instagram.com/Theartmasons" className="block cursor-pointer">
-              <Image src="/image/icons/instagram.webp" alt="Instagram" width={24} height={24} />
-            </a>
-
-            <a href="https://www.tiktok.com/@theartmasons" className="block cursor-pointer" target="_blank" rel="noopener noreferrer">
-              <Image src="/image/icons/tiktok.webp" alt="TikTok" width={24} height={24} />
-            </a>
-          </div>
-        </div>
-
-        <div>
-          <h4 className="font-serif text-xs font-bold uppercase tracking-widest text-gray-500 mb-6">
-            Customer Service
-          </h4>
-          <ul className="space-y-3 font-serif text-gray-300">
-            <li>
-              <Link href="/faqs" className="hover:text-white transition-colors">
-                FAQs
-              </Link>
-            </li>
-            <li>
-              <Link href="/return-policy" className="hover:text-white transition-colors">
-                Exchange Policy
-              </Link>
-            </li>
-            <li>
-              <Link href="/delivery-information" className="hover:text-white transition-colors">
-                Delivery Information
-              </Link>
-            </li>
-            <li>
-              <Link href="/privacy-policy" className="hover:text-white transition-colors">
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms-conditions" className="hover:text-white transition-colors">
-                Terms & Conditions
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-serif text-xs font-bold uppercase tracking-widest text-gray-500 mb-6">
-            Contact Us
-          </h4>
-          <div className="space-y-4">
-            <a
-              href="mailto:info@artmasons.com"
-              className="flex items-center gap-3 text-white hover:underline transition-colors font-serif font-normal cursor-pointer"
-            >
-              <Mail size={18} /> info@artmasons.com
-            </a>
-            <a
-              href="https://wa.me/971561704788"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 text-gray-300 font-serif cursor-pointer hover:text-white transition-colors"
-            >
-              <Image src="/image/icons/whatsapp.webp" alt="WhatsApp" width={20} height={20} />
-              <span>+971 56 170 4788</span>
-            </a>
-          </div>
-
-          <h4 className="font-serif text-xs font-bold uppercase tracking-widest text-gray-500 mb-6 mt-8">
-            Shipping Companies
-          </h4>
-          <div className="flex flex-wrap gap-2">
-            {[
-              { src: 'dhl.webp', alt: 'DHL' },
-              { src: 'fedex.webp', alt: 'FedEx' },
-              { src: 'ups.webp', alt: 'UPS' }
-            ].map((logo) => (
-              <div key={logo.src} className="bg-white rounded px-2 py-1 h-8 w-12 flex items-center justify-center shadow-md">
-                <Image
-                  src={`/image/icons/${logo.src}`}
-                  alt={logo.alt}
-                  width={40}
-                  height={25}
-                  className="object-contain w-full h-full"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-
-        <div className="flex flex-col gap-8">
+    <footer className="am-site-chrome am-footer bg-[#141414] text-[#e6e0d8]">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-12 lg:px-[65px] pt-16 lg:pt-24">
+        {/* Desktop & Tablet 4-column top grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 pb-14">
+          {/* Column 1: About Art Masons */}
           <div>
-            <h4 className="font-serif text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">
-              Secure Online Payment
+            <h4 className="text-[26px] leading-[1.2] font-light text-[#f3e9de] mb-5">
+              About Art Masons
             </h4>
-            <div className="flex gap-2">
-              <div className="bg-white rounded px-2 py-1 h-8 w-12 flex items-center justify-center shadow-md">
-                <span className="text-blue-900 font-bold text-[10px] italic font-serif">
-                  VISA
-                </span>
+            <p className="text-[17px] leading-[1.75] font-light text-[#e6e0d8]">
+              Art Masons® is an international art consultancy specialising in Strategic Art
+              Integration™ and museum-grade, hand-painted artworks on 100% linen canvas.
+            </p>
+          </div>
+
+          {/* Column 2: Explore (collapsible on mobile, open on md+) */}
+          <div>
+            <FooterMobileAccordion title="Explore">
+              <ul className="space-y-3.5 text-[16px] font-light">
+                {exploreLinks.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      onClick={item.dismissIntro ? () => markIntroSeen() : undefined}
+                      className="text-[#e6e0d8] hover:text-white transition-colors duration-150"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FooterMobileAccordion>
+          </div>
+
+          {/* Column 3: Customer Service */}
+          <div>
+            <FooterMobileAccordion title="Customer Service">
+              <ul className="space-y-3.5 text-[16px] font-light">
+                {customerServiceLinks.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className="text-[#e6e0d8] hover:text-white transition-colors duration-150"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FooterMobileAccordion>
+          </div>
+
+          {/* Column 4: Contact + Shipping + Payment */}
+          <div className="space-y-8">
+            <FooterMobileAccordion title="Contact">
+              <div className="space-y-3.5 text-[16px] font-light">
+                <a
+                  href="mailto:info@artmasons.com"
+                  className="flex items-center gap-3 text-[#e6e0d8] hover:text-white hover:underline transition-colors duration-150"
+                >
+                  <Mail size={16} strokeWidth={1.4} className="text-[#c9a87a] shrink-0" />
+                  <span>info@artmasons.com</span>
+                </a>
+                <a
+                  href="https://wa.me/971561704788"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-[#e6e0d8] hover:text-white transition-colors duration-150"
+                >
+                  <Image
+                    src="/consultancy/figma/footer-whatsapp.png"
+                    alt="WhatsApp"
+                    width={18}
+                    height={18}
+                    loading="eager"
+                    className="shrink-0"
+                  />
+                  <span>+971 56 170 4788</span>
+                </a>
               </div>
-              <div className="bg-white rounded px-2 py-1 h-8 w-12 flex items-center justify-center shadow-md">
-                <div className="flex -space-x-1 relative">
-                  <div className="w-3 h-3 rounded-full bg-red-600 opacity-90"></div>
-                  <div className="w-3 h-3 rounded-full bg-orange-500 opacity-90"></div>
+            </FooterMobileAccordion>
+
+            <div>
+              <h5 className="am-eyebrow text-[#c9a87a] mb-3">Shipping Partners</h5>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { src: '/consultancy/figma/footer-dhl.png', alt: 'DHL' },
+                  { src: '/consultancy/figma/footer-fedex.png', alt: 'FedEx' },
+                  { src: '/consultancy/figma/footer-ups.png', alt: 'UPS' },
+                ].map((logo) => (
+                  <div
+                    key={logo.alt}
+                    className="bg-white rounded-[2px] h-[26px] w-[42px] relative overflow-hidden"
+                  >
+                    <Image
+                      src={logo.src}
+                      alt={logo.alt}
+                      width={42}
+                      height={42}
+                      loading="eager"
+                      className="w-[40px] h-[40px] -mt-[7px] mx-auto object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h5 className="am-eyebrow text-[#c9a87a] mb-3">Secure Online Payment</h5>
+              <div className="flex gap-2">
+                <div className="bg-white rounded-[2px] h-[26px] w-[42px] flex items-center justify-center">
+                  <span className="text-[#1c398e] italic text-[10px] font-semibold">VISA</span>
                 </div>
-              </div>
-              <div className="bg-white rounded px-2 py-1 h-8 w-12 flex items-center justify-center shadow-md">
-                <span className="text-blue-500 font-bold text-[8px] uppercase font-serif">
-                  AMEX
-                </span>
+                <div className="bg-white rounded-[2px] h-[26px] w-[42px] flex items-center justify-center">
+                  <div className="flex -space-x-1">
+                    <span className="w-[11px] h-[11px] rounded-full bg-[#eb001b] block" />
+                    <span className="w-[11px] h-[11px] rounded-full bg-[#f79e1b] opacity-90 block" />
+                  </div>
+                </div>
+                <div className="bg-white rounded-[2px] h-[26px] w-[42px] flex items-center justify-center">
+                  <span className="text-[#2b7fff] text-[9px] font-medium uppercase">AMEX</span>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
+        {/* Newsletter Section */}
+        <div className="border-t border-[#463e36] py-14 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
           <div>
-            <h4 className="font-serif text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">
-              Newsletter
+            <p className="am-eyebrow text-[#c9a87a] mb-3">Newsletter</p>
+            <h4 className="text-[28px] sm:text-[32px] leading-[1.2] font-light text-[#f3e9de] mb-2">
+              Art, Insight{' '}
+              <span className="italic text-[#c9a87a]">&amp;</span> Inspiration
             </h4>
-            <form onSubmit={handleSubscribe} className="flex flex-col gap-3">
+            <p className="text-[16px] font-light text-[#c4bcb2]">
+              Subscribe to receive special offers, updates and news.
+            </p>
+          </div>
+
+          <div className="w-full lg:max-w-[554px]">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3">
+              <label htmlFor="footer-newsletter-email" className="sr-only">
+                Email address for newsletter
+              </label>
               <input
+                id="footer-newsletter-email"
                 type="email"
                 placeholder="Your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
-                className="bg-white text-black px-4 py-2 outline-none rounded-sm w-full font-serif text-sm disabled:opacity-50"
+                className="flex-1 h-[52px] bg-[#34302b] border border-[#7a6f64] rounded-[2px] px-4 text-[16px] font-light text-white placeholder-[#b8ad9f] outline-none focus:border-[#c9a87a] focus:ring-2 focus:ring-[#c9a87a]/20 disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-[#800000] text-white px-4 py-2 font-bold uppercase text-xs tracking-widest hover:bg-[#600000] transition-colors rounded-sm font-serif cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="am-btn-gold h-[52px] px-6 sm:px-8 sm:w-[162px] inline-flex items-center justify-center text-center whitespace-nowrap text-[14px] font-semibold uppercase tracking-[0.14em] shrink-0 disabled:opacity-50"
               >
-                {isSubmitting ? 'Subscribing...' : 'Subscribe*'}
+                {isSubmitting ? 'Sending...' : 'Subscribe'}
               </button>
-              {message && (
-                <p className={`text-xs font-serif leading-tight ${message.type === 'success' ? 'text-green-400' : 'text-red-400'
-                  }`}>
-                  {message.text}
-                </p>
-              )}
-              <p className="text-[10px] text-gray-500 font-serif leading-tight">
-                *Subscribe to receive special offers, updates and news.
-              </p>
             </form>
+            {message && (
+              <p
+                className={`mt-2.5 text-[14px] ${
+                  message.type === 'success' ? 'text-[#c9a87a]' : 'text-[#f28b7d]'
+                }`}
+              >
+                {message.text}
+              </p>
+            )}
           </div>
         </div>
       </div>
 
-      <div className="w-full px-4 mt-16 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
-        <p className="text-xs text-gray-500 font-serif">
-          Trade Mark 1990/{new Date().getFullYear()} Art Masons. All rights reserved.
-        </p>
-        <div className="flex items-center gap-4">
-          <span className="text-xs font-bold uppercase text-gray-500 tracking-widest font-serif">
-            Follow Us
-          </span>
-          <div className="flex items-center gap-4">
+      {/* Bottom copyright + social bar */}
+      <div className="border-t border-[#463e36]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-12 lg:px-[65px] py-6 sm:pr-20 lg:pr-24 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-[14px] text-[#c4bcb2]">
+            © {new Date().getFullYear()} Art Masons®. All rights reserved.
+          </p>
 
-            <a
-              href="https://instagram.com/Theartmasons"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block cursor-pointer"
-            >
-              <Image src="/image/icons/instagram.webp" alt="Instagram" width={20} height={20} />
-            </a>
-            <a
-              href="https://wa.me/971561704788"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block cursor-pointer hover:opacity-70 transition-opacity"
-            >
-              <Image src="/image/icons/whatsapp.webp" alt="WhatsApp" width={20} height={20} />
-            </a>
-            <a href="https://www.tiktok.com/@theartmasons" className="block cursor-pointer" target="_blank" rel="noopener noreferrer">
-              <Image src="/image/icons/tiktok.webp" alt="TikTok" width={20} height={20} />
-            </a>
+          <div className="flex items-center gap-4">
+            <span className="am-eyebrow text-[#c9a87a]">Follow Us</span>
+            <div className="flex items-center gap-4">
+              <a
+                href="https://instagram.com/Theartmasons"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="hover:opacity-75 transition-opacity"
+              >
+                <Image
+                  src="/consultancy/figma/footer-instagram.png"
+                  alt="Instagram"
+                  width={22}
+                  height={22}
+                  loading="eager"
+                />
+              </a>
+              <a
+                href="https://wa.me/971561704788"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="hover:opacity-75 transition-opacity"
+              >
+                <Image
+                  src="/consultancy/figma/footer-whatsapp.png"
+                  alt="WhatsApp"
+                  width={22}
+                  height={22}
+                  loading="eager"
+                />
+              </a>
+              <a
+                href="https://www.tiktok.com/@theartmasons"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="hover:opacity-75 transition-opacity"
+              >
+                <Image
+                  src="/consultancy/figma/footer-tiktok.png"
+                  alt="TikTok"
+                  width={22}
+                  height={22}
+                  loading="eager"
+                />
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterMobileAccordion({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="border-b border-[#463e36] pb-4 md:border-b-0 md:pb-0">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="md:hidden w-full flex items-center justify-between py-2 text-left"
+      >
+        <span className="am-eyebrow text-[#c9a87a]">{title}</span>
+        <ChevronDown
+          size={16}
+          strokeWidth={1.4}
+          className={`text-[#c9a87a] transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      <h5 className="hidden md:block am-eyebrow text-[#c9a87a] mb-6">{title}</h5>
+
+      <div className={`${open ? 'block pt-3 am-fade-up' : 'hidden'} md:block`}>{children}</div>
+    </div>
   );
 }

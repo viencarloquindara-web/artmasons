@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display, Playfair } from "next/font/google";
 import "./globals.css";
 import "./watermark-overrides.css";
+import "./consultancy/consultancy.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
@@ -29,6 +30,15 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   display: "swap",
   preload: false,
+});
+
+const playfairOptical = Playfair({
+  variable: "--font-playfair-optical",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz", "wdth"],
+  display: "swap",
+  preload: true,
 });
 
 export const metadata: Metadata = {
@@ -69,11 +79,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${playfairOptical.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=window.location.pathname;var seen=localStorage.getItem('artmasons_intro_seen')==='1'||document.cookie.indexOf('artmasons_intro_seen=1')!==-1;if(p==='/'&&!seen){document.documentElement.dataset.amIntro='1';}else if(p!=='/'&&p!=='/opening'){localStorage.setItem('artmasons_intro_seen','1');document.cookie='artmasons_intro_seen=1;path=/;max-age=31536000;SameSite=Lax';}}catch(e){}})();`,
+          }}
+        />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}>
+      <body className="antialiased">
         <ErrorBoundary>
           <ConsentProvider>
             <ToastProvider>

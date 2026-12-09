@@ -1,27 +1,165 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ExternalLink, Play } from 'lucide-react';
 import ConsultationForm from './ConsultationForm';
+import ViewTransitionLink from './ViewTransitionLink';
 import type { CaseStudyData } from '../lib/consultancyData';
+import { SITE_URL } from '../lib/seo';
+
+const AUTO_GALLERY_INTERVAL_MS = 3500;
+
+function scrollGalleryToIndex(
+  container: HTMLDivElement | null,
+  idx: number,
+  reducedMotion: boolean,
+  targetRef: React.MutableRefObject<number | null>,
+  timerRef: React.MutableRefObject<number | undefined>
+) {
+  if (!container) return;
+  targetRef.current = idx;
+  window.clearTimeout(timerRef.current);
+  timerRef.current = window.setTimeout(() => {
+    targetRef.current = null;
+  }, 650);
+
+  container.scrollTo({
+    left: idx * container.clientWidth,
+    behavior: reducedMotion ? 'auto' : 'smooth',
+  });
+}
 
 interface CaseStudyViewProps {
   caseStudy: CaseStudyData;
 }
 
 export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDocumentHidden, setIsDocumentHidden] = useState(false);
+
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const thumbStripRef = useRef<HTMLDivElement | null>(null);
+  const activeIndexRef = useRef(0);
+  const programmaticTargetRef = useRef<number | null>(null);
+  const programmaticTimerRef = useRef<number | undefined>(undefined);
+
   const total = caseStudy.gallery.length;
   const activeSlide = caseStudy.gallery[activeIndex] ?? caseStudy.gallery[0];
+  const nextIndex = total > 1 ? (activeIndex + 1) % total : 0;
+  const isAutoPaused = isDocumentHidden || prefersReducedMotion || total <= 1;
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsDocumentHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    const container = galleryRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+
+    const ro = new ResizeObserver(() => {
+      container.scrollTo({
+        left: activeIndexRef.current * container.clientWidth,
+        behavior: 'auto',
+      });
+    });
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const strip = thumbStripRef.current;
+    if (!strip || total <= 1) return;
+    const activeThumb = strip.children[activeIndex] as HTMLElement | undefined;
+    if (!activeThumb) return;
+
+    const targetLeft =
+      activeThumb.offsetLeft - strip.clientWidth / 2 + activeThumb.clientWidth / 2;
+    strip.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [activeIndex, total, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (total <= 1 || isAutoPaused) return;
+
+    const next = activeIndex >= total - 1 ? 0 : activeIndex + 1;
+    const timer = window.setTimeout(() => {
+      setActiveIndex(next);
+      activeIndexRef.current = next;
+      scrollGalleryToIndex(
+        galleryRef.current,
+        next,
+        prefersReducedMotion,
+        programmaticTargetRef,
+        programmaticTimerRef
+      );
+    }, AUTO_GALLERY_INTERVAL_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, total, isAutoPaused, prefersReducedMotion]);
+
+  const goToImage = (idx: number) => {
+    if (total <= 1) return;
+    const normalized = ((idx % total) + total) % total;
+    setActiveIndex(normalized);
+    activeIndexRef.current = normalized;
+    scrollGalleryToIndex(
+      galleryRef.current,
+      normalized,
+      prefersReducedMotion,
+      programmaticTargetRef,
+      programmaticTimerRef
+    );
+  };
+
+  const cancelProgrammaticScroll = () => {
+    if (programmaticTargetRef.current !== null) {
+      programmaticTargetRef.current = null;
+      window.clearTimeout(programmaticTimerRef.current);
+    }
+  };
+
+  const handleGalleryScroll = () => {
+    const container = galleryRef.current;
+    if (!container || container.clientWidth <= 0 || total <= 1) return;
+
+    const current = Math.max(
+      0,
+      Math.min(total - 1, Math.round(container.scrollLeft / container.clientWidth))
+    );
+
+    if (programmaticTargetRef.current !== null) {
+      const dist = Math.abs(
+        container.scrollLeft - programmaticTargetRef.current * container.clientWidth
+      );
+      if (dist < 4) {
+        programmaticTargetRef.current = null;
+        window.clearTimeout(programmaticTimerRef.current);
+      }
+      return;
+    }
+
+    if (current !== activeIndexRef.current) {
+      activeIndexRef.current = current;
+      setActiveIndex(current);
+    }
+  };
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? total - 1 : prev - 1));
+    goToImage(activeIndex === 0 ? total - 1 : activeIndex - 1);
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev === total - 1 ? 0 : prev + 1));
+    goToImage(activeIndex === total - 1 ? 0 : activeIndex + 1);
   };
 
   const tocItems = [
@@ -37,8 +175,60 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
 
   const formatCounter = (n: number) => String(n).padStart(2, '0');
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: caseStudy.title,
+        alternativeHeadline: caseStudy.subtitle,
+        description: caseStudy.overview,
+        image: `${SITE_URL}${caseStudy.gallery[0]?.src ?? caseStudy.outcome.figureSrc}`,
+        url: `${SITE_URL}${caseStudy.href}`,
+        author: {
+          '@type': 'Organization',
+          name: 'Art Masons',
+          url: SITE_URL,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Art Masons',
+          url: SITE_URL,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Research Library',
+            item: `${SITE_URL}/research-library`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: caseStudy.sectorName,
+            item: `${SITE_URL}${caseStudy.sectorHref}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: caseStudy.title,
+            item: `${SITE_URL}${caseStudy.href}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="am-consultancy bg-white text-[#2e2923]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* 1. Breadcrumb & Hero Title */}
       <section className="bg-white pt-10 pb-10 md:pt-12 md:pb-12">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-12 lg:px-[65px]">
@@ -66,10 +256,16 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
           <p className="am-eyebrow text-[#8a6537] mb-3">
             Strategic Art Integration™ · Case Study
           </p>
-          <h1 className="am-case-title text-[#1a1a1a] mb-4 max-w-[1140px]">
+          <h1
+            style={{ viewTransitionName: 'am-case-title' }}
+            className="am-case-title text-[#1a1a1a] mb-4 max-w-[1140px]"
+          >
             {caseStudy.title}
           </h1>
-          <p className="italic font-light text-[20px] sm:text-[26px] leading-[1.35] text-[#800000]">
+          <p
+            style={{ viewTransitionName: 'am-case-category' }}
+            className="italic font-light text-[20px] sm:text-[26px] leading-[1.35] text-[#800000]"
+          >
             {caseStudy.subtitle}
           </p>
         </div>
@@ -78,25 +274,41 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
       {/* 2. Interactive Project Gallery */}
       <section aria-label="Project gallery" className="bg-white pb-14 md:pb-20">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-12 lg:px-[65px]">
-          <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:h-[680px] lg:aspect-auto bg-[#141210] overflow-hidden">
-            {caseStudy.gallery.map((slide, idx) => (
-              <div
-                key={slide.src}
-                aria-hidden={idx !== activeIndex}
-                className={`absolute inset-0 transition-opacity duration-[800ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                  idx === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                }`}
-              >
-                <Image
-                  src={slide.src}
-                  alt={slide.alt}
-                  fill
-                  priority={idx === 0}
-                  sizes="(max-width: 1440px) 100vw, 1310px"
-                  className="object-cover object-center"
-                />
-              </div>
-            ))}
+          <div
+            style={{ viewTransitionName: 'am-case-hero' }}
+            className="relative w-full h-[320px] sm:h-[480px] lg:h-[680px] bg-[#141210] overflow-hidden"
+          >
+            {/* Horizontal CSS Scroll-Snap gallery track */}
+            <div
+              ref={galleryRef}
+              onScroll={handleGalleryScroll}
+              onPointerDown={cancelProgrammaticScroll}
+              onTouchStart={cancelProgrammaticScroll}
+              onWheel={cancelProgrammaticScroll}
+              className={`flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide ${
+                prefersReducedMotion ? '' : 'scroll-smooth'
+              }`}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Project interior photographs"
+            >
+              {caseStudy.gallery.map((slide, idx) => (
+                <div
+                  key={slide.src}
+                  className="relative w-full h-full shrink-0 snap-center snap-always"
+                >
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    fill
+                    priority={idx === 0}
+                    loading={idx < 3 ? 'eager' : undefined}
+                    sizes="(max-width: 1440px) 100vw, 1310px"
+                    className="object-contain object-center select-none"
+                  />
+                </div>
+              ))}
+            </div>
 
             {total > 1 && (
               <>
@@ -104,34 +316,76 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                   type="button"
                   aria-label="Previous image"
                   onClick={handlePrev}
-                  className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 bg-white/75 hover:bg-white text-[#1a1a1a] flex items-center justify-center transition-colors shadow-sm"
+                  className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full text-white/90 hover:text-white hover:bg-black/25 hover:scale-110 flex items-center justify-center transition-all duration-150 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] cursor-pointer"
                 >
-                  <ChevronLeft size={20} strokeWidth={1.4} />
+                  <ChevronLeft size={30} strokeWidth={1.6} />
                 </button>
                 <button
                   type="button"
                   aria-label="Next image"
                   onClick={handleNext}
-                  className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 bg-white/75 hover:bg-white text-[#1a1a1a] flex items-center justify-center transition-colors shadow-sm"
+                  className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full text-white/90 hover:text-white hover:bg-black/25 hover:scale-110 flex items-center justify-center transition-all duration-150 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] cursor-pointer"
                 >
-                  <ChevronRight size={20} strokeWidth={1.4} />
+                  <ChevronRight size={30} strokeWidth={1.6} />
                 </button>
+
+                {/* Minimal bottom hairline progress sweep */}
+                {!prefersReducedMotion && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 inset-x-0 h-[3px] bg-white/10 z-20 overflow-hidden"
+                  >
+                    <span
+                      key={`gallery-bar-${activeIndex}`}
+                      style={{
+                        animationPlayState: isAutoPaused ? 'paused' : 'running',
+                      }}
+                      className="am-gallery-progress block w-full h-full bg-[#c9a87a]"
+                    />
+                  </div>
+                )}
               </>
             )}
           </div>
 
-          {/* Counter, active caption, and thumbnail strip */}
+          {/* Counter, minimal next-image indicator, active caption, and thumbnail strip */}
           <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
               <span className="text-[14px] tracking-[0.12em] font-medium text-[#1a1a1a] shrink-0">
                 {formatCounter(activeIndex + 1)} / {formatCounter(total)}
               </span>
+              {total > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label={`Advance to image ${nextIndex + 1}`}
+                    className="group/next inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#8a6537] hover:text-[#800000] transition-colors shrink-0"
+                  >
+                    <span className="w-7 h-[2px] bg-[#e0d8cc] overflow-hidden block">
+                      {!prefersReducedMotion && (
+                        <span
+                          key={`mini-bar-${activeIndex}`}
+                          style={{
+                            animationPlayState: isAutoPaused ? 'paused' : 'running',
+                          }}
+                          className="am-gallery-progress block w-full h-full bg-[#800000]"
+                        />
+                      )}
+                    </span>
+                    <span>Next {formatCounter(nextIndex + 1)} →</span>
+                  </button>
+                </>
+              )}
               <span className="w-px h-4 bg-[#e0d8cc]" aria-hidden="true" />
               <p className="text-[15px] italic font-light text-[#2e2923]">{activeSlide.caption}</p>
             </div>
 
             {total > 1 && (
-              <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-hide">
+              <div
+                ref={thumbStripRef}
+                className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-hide"
+              >
                 {caseStudy.gallery.map((slide, idx) => {
                   const active = idx === activeIndex;
                   return (
@@ -140,7 +394,7 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                       type="button"
                       aria-label={`Show image ${idx + 1}: ${slide.caption}`}
                       aria-pressed={active}
-                      onClick={() => setActiveIndex(idx)}
+                      onClick={() => goToImage(idx)}
                       className={`relative w-[72px] h-[54px] shrink-0 overflow-hidden border transition-opacity duration-150 ${
                         active
                           ? 'opacity-100 border-[#800000] ring-1 ring-[#800000]'
@@ -149,7 +403,7 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                     >
                       <Image
                         src={slide.src}
-                        alt=""
+                        alt={slide.caption}
                         fill
                         sizes="72px"
                         className="object-cover"
@@ -310,13 +564,13 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
               <p className="am-body text-[#2e2923] mb-8">{caseStudy.outcome.body}</p>
 
               <figure>
-                <div className="relative w-full aspect-[16/10] bg-[#1a1a1a] overflow-hidden">
+                <div className="relative w-full h-[280px] sm:h-[400px] lg:h-[520px] bg-[#f8f4ee] border border-[#e0d8cc] overflow-hidden">
                   <Image
                     src={caseStudy.outcome.figureSrc}
                     alt={caseStudy.outcome.figureAlt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 760px"
-                    className="object-cover"
+                    className="object-contain object-center"
                   />
                 </div>
                 <figcaption className="mt-3 text-[15px] italic font-light text-[#2e2923]">
@@ -377,7 +631,7 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                               <p className="am-eyebrow text-[#c9a87a] mb-1">Video Feature</p>
                               <p className="text-[20px] font-light">{item.title}</p>
                               <p className="text-[13px] font-light text-[#e6e0d8]/80 mt-2">
-                                Video recording pending final upload
+                                Video coming soon
                               </p>
                             </div>
                           </div>
@@ -430,7 +684,7 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
 
           <div className="sm:text-right">
             <p className="am-eyebrow text-[#8a6537] mb-2">Next case study</p>
-            <Link
+            <ViewTransitionLink
               href={caseStudy.nextCaseStudy.href}
               className="group inline-flex items-center gap-3 text-[22px] sm:text-[26px] font-light text-[#1a1a1a] hover:text-[#800000] transition-colors"
             >
@@ -442,7 +696,7 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                 height={10}
                 className="transition-transform duration-150 group-hover:translate-x-1"
               />
-            </Link>
+            </ViewTransitionLink>
             <p className="am-eyebrow text-[#8a6537] mt-1">{caseStudy.nextCaseStudy.subtitle}</p>
           </div>
         </div>

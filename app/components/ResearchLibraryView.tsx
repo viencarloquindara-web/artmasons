@@ -4,14 +4,51 @@ import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import ConsultationForm from './ConsultationForm';
 import { RESEARCH_SECTORS, type SectorData } from '../lib/consultancyData';
+import { SITE_URL } from '../lib/seo';
 
 interface ResearchLibraryViewProps {
   sector: SectorData;
 }
 
 export default function ResearchLibraryView({ sector }: ResearchLibraryViewProps) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: `Art Masons Research Library™ — ${sector.title}`,
+        description: sector.lead,
+        url: `${SITE_URL}${sector.href}`,
+        about: sector.focusChips,
+        citation: sector.primaryResearch.sourceUrl,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Research Library',
+            item: `${SITE_URL}/research-library`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: sector.title,
+            item: `${SITE_URL}${sector.href}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="am-consultancy bg-white text-[#2e2923]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* 1. Sector Editorial Hero */}
       <section className="bg-white pt-12 pb-14 md:pt-20 md:pb-20">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-12 lg:px-[65px] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-end">
@@ -141,13 +178,13 @@ export default function ResearchLibraryView({ sector }: ResearchLibraryViewProps
                 <p className="am-body text-[#f3e9de]">{sector.secondaryResearch.summary}</p>
               </div>
 
-              <div className="relative w-full aspect-[16/10] bg-[#5e0000] overflow-hidden">
+              <div className="relative w-full aspect-[4/3] bg-[#5e0000] overflow-hidden">
                 <Image
                   src={sector.secondaryResearch.imageSrc}
                   alt={sector.secondaryResearch.imageAlt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
+                  className="object-contain object-center"
                 />
               </div>
             </div>

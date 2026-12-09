@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
+import { trackEvent } from '../lib/analytics';
 
 const PROJECT_STAGES = [
   'Concept / Feasibility',
@@ -126,6 +127,7 @@ export default function ConsultationForm() {
       });
 
       if (res.ok) {
+        trackEvent('generate_lead', { form_name: 'consultancy_consultation' });
         setStatus('sent');
         setFields(INITIAL_FIELDS);
       } else {
@@ -153,7 +155,7 @@ export default function ConsultationForm() {
       {/* Background atmospheric interior + deep dark scrim */}
       <div className="absolute inset-0 pointer-events-none">
         <Image
-          src="/consultancy/figma/lighting-restaurant.png"
+          src="/consultancy/figma/lighting-restaurant.webp"
           alt=""
           fill
           sizes="100vw"

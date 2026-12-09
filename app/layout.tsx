@@ -8,10 +8,13 @@ import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
 import CookieConsentBanner from "./components/CookieConsentBanner";
+import GoogleAnalytics from "./components/GoogleAnalytics";
+import ViewTransitionSync from "./components/ViewTransitionSync";
 import { CartProvider } from "./context/CartContext";
 import { ToastProvider } from "./context/ToastContext";
 import { ConsentProvider } from "./context/ConsentContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
+import { SITE_URL } from "./lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,21 +45,26 @@ const playfairOptical = Playfair({
 });
 
 export const metadata: Metadata = {
-  title: "Art Masons",
-  description: "Museum-Quality Oil Painting Reproductions - Hand-Painted by Master Artists",
-  keywords: "oil paintings, art reproductions, hand-painted art, museum quality art, famous paintings, art gallery",
+  metadataBase: new URL(SITE_URL),
+  title: "Art Masons | Strategic Art Consultancy & Museum-Quality Art",
+  description:
+    "Art Masons® is an international art consultancy pioneering Strategic Art Integration™ alongside museum-quality, hand-painted oil painting reproductions on 100% linen canvas.",
+  keywords:
+    "strategic art consultancy, strategic art integration, art advisory, research library, oil paintings, hand-painted art, museum quality art, famous paintings",
   authors: [{ name: "Art Masons" }],
   openGraph: {
-    title: "Art Masons - Museum-Quality Art Reproductions",
-    description: "Hand-painted oil painting reproductions by master artists. Museum-quality craftsmanship.",
+    title: "Art Masons | Strategic Art Consultancy & Museum-Quality Art",
+    description:
+      "Evidence-led Strategic Art Integration™ consultancy and museum-quality hand-painted artworks on 100% linen canvas.",
     type: "website",
     locale: "en_US",
     siteName: "Art Masons",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Art Masons - Museum-Quality Art Reproductions",
-    description: "Hand-painted oil painting reproductions by master artists",
+    title: "Art Masons | Strategic Art Consultancy & Museum-Quality Art",
+    description:
+      "Evidence-led Strategic Art Integration™ consultancy and hand-painted artworks on 100% linen canvas.",
   },
   robots: {
     index: true,
@@ -95,6 +103,8 @@ export default function RootLayout({
       <body className="antialiased">
         <ErrorBoundary>
           <ConsentProvider>
+            <GoogleAnalytics />
+            <ViewTransitionSync />
             <ToastProvider>
               <CurrencyProvider>
                 <CartProvider>

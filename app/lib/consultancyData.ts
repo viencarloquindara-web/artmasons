@@ -159,7 +159,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
       heading: 'Art, Identity & Sense of Place',
       summary:
         "Al-Tarazi et al.'s mixed-method research linked home personalisation with residents' psychological wellbeing, offering context for belonging; it did not isolate artwork or establish property-value effects.",
-      imageSrc: '/consultancy/doc-images/kix_tmc7n987754p.png',
+      imageSrc: '/consultancy/doc-images/kix_tmc7n987754p.webp',
       imageAlt:
         'Sage Green Rothko in the main living room, showing how the artwork contributes to the residence’s identity, visual harmony and sense of place',
     },
@@ -173,7 +173,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
         location: 'Dubai, United Arab Emirates',
         summary:
           'Seven carefully curated artworks inspired by Rothko, Monet, Pollock and Frankenthaler bring visual harmony, emotional depth and a distinctive sense of place to this luxury Palm Jumeirah residence.',
-        imageSrc: '/consultancy/doc-images/kix_4d4dudn34i13.png',
+        imageSrc: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
         imageAlt: 'Six Senses Residences Panoramic Living Room',
         href: '/case-study-six-senses',
       },
@@ -185,7 +185,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
         sector: 'Residential',
         location: 'Dubai, United Arab Emirates',
         summary: 'The Artful Abode — Art as a Strategic Multiplier',
-        imageSrc: '/consultancy/doc-images/i_4.png',
+        imageSrc: '/consultancy/doc-images/i_4.webp',
         imageAlt: 'Emirates Hills Grand Living Room',
         href: '/case-study-emirates-hills',
       },
@@ -222,7 +222,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
       heading: 'Art, Spatial Memory & Wayfinding',
       summary:
         'A 2022 virtual-gallery study linked greater artwork liking with better recall of its wall location; this offers context for spatial memory, not proof of hotel wayfinding.',
-      imageSrc: '/consultancy/figma/lighting-restaurant.png',
+      imageSrc: '/consultancy/figma/lighting-restaurant.webp',
       imageAlt: 'Restaurant interior where lighting and artwork shape guest atmosphere',
     },
     caseStudies: [
@@ -235,7 +235,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
         location: 'Sydney, Australia',
         summary:
           'A location-led art strategy drawing on Darling Harbour’s heritage to inform artistic selection, spatial storytelling and a distinctive sense of place, creating meaningful connections between the artwork, the environment and the guest experience.',
-        imageSrc: '/consultancy/doc-images/kix_z0lp9gwpdkoi.png',
+        imageSrc: '/consultancy/doc-images/kix_z0lp9gwpdkoi.webp',
         imageAlt: 'Adina Hotel Sydney Darling Harbour dining area',
         href: '/case-study-adina',
       },
@@ -271,7 +271,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
       heading: 'Art, Positive Distraction & Patient Experience',
       summary:
         "Fudickar et al.'s review found varied evidence that visual art can influence mood, comfort and social interaction in healthcare; results depended on setting and study design.",
-      imageSrc: '/consultancy/doc-images/kix_48uk3em38aac.png',
+      imageSrc: '/consultancy/doc-images/kix_48uk3em38aac.webp',
       imageAlt:
         'Corridor photograph showing artwork integrated into the clinical environment, supporting a calm and reassuring patient experience',
     },
@@ -285,8 +285,8 @@ export const RESEARCH_SECTORS: SectorData[] = [
         location: 'Dubai, United Arab Emirates',
         summary:
           'An art strategy introducing warmth and visual interest to a clinical setting, with selections and placement shaped around the experience of patients, visitors and staff.',
-        imageSrc: '/consultancy/doc-images/kix_sfx2wpqveqlf.png',
-        imageAlt: 'The All England Practice Consultation Room',
+        imageSrc: '/consultancy/doc-images/kix_1y8tjh5rqomb.webp',
+        imageAlt: 'The All England Practice reception desk with integrated abstract painting',
         href: '/case-study-all-england-practice',
       },
     ],
@@ -322,7 +322,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
       heading: 'Art and Perceived Workplace Creativity',
       summary:
         'The 2022 Art of the Workplace report associated enriched offices and cultural access with greater self-reported creative inspiration; it did not directly test creative performance.',
-      imageSrc: '/consultancy/doc-images/i_14.png',
+      imageSrc: '/consultancy/doc-images/i_14.webp',
       imageAlt:
         'Boardroom interior showing integrated contemporary artwork creating focus and dialogue',
     },
@@ -336,7 +336,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
         location: 'Sydney, Australia',
         summary:
           "A large abstract artwork anchors By Modern's Sydney office, bringing expressive movement into the architecture and providing a shared point of interest for employees and visitors.",
-        imageSrc: '/consultancy/doc-images/i_13.png',
+        imageSrc: '/consultancy/doc-images/i_13.webp',
         imageAlt:
           'Open-plan office photograph showing the expressive abstract artwork integrated within By Modern Sydney',
         href: '/case-study-by-modern',
@@ -373,7 +373,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
       heading: 'Nature Imagery and Restorative Spaces',
       summary:
         'Felsten (2009) found that students rated campus settings with nature murals as more restorative, providing context for study-break environments rather than evidence of improved learning.',
-      imageSrc: '/consultancy/doc-images/i_18.png',
+      imageSrc: '/consultancy/doc-images/i_18.webp',
       imageAlt: 'Student Breakout Area with integrated artwork supporting social connection and rest',
     },
     caseStudies: [
@@ -386,7 +386,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
         location: 'Sydney, Australia',
         summary:
           'Artworks across private, study and communal spaces create a cohesive home away from home, designed to support belonging, concentration, rest and restoration.',
-        imageSrc: '/consultancy/doc-images/kix_at58n41pj0ad.png',
+        imageSrc: '/consultancy/doc-images/kix_at58n41pj0ad.webp',
         imageAlt: 'Reception Area featuring warm timber wall and large orange artwork',
         href: '/case-study-medical-accommodation',
       },
@@ -422,7 +422,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
       heading: 'Art Infusion & Luxury Perception',
       summary:
         'Hagtvedt and Patrick (2008) found that visual art enhanced product evaluations through luxury perceptions in packaging, advertising and design experiments; this does not establish sales uplift.',
-      imageSrc: '/consultancy/doc-images/kix_pk4936lzlfub.png',
+      imageSrc: '/consultancy/doc-images/kix_pk4936lzlfub.webp',
       imageAlt:
         'Card Players artwork in the historic Old Bank Manager’s Room, illustrating how art contributes to atmosphere, storytelling and perceived value within a commercial setting',
     },
@@ -436,7 +436,7 @@ export const RESEARCH_SECTORS: SectorData[] = [
         location: 'Whitby, United Kingdom',
         summary:
           "A venue-wide art strategy weaving Whitby's maritime heritage, Victorian history and unsung heroes into distinct room stories across The Treasury’s bar, lounge and restaurant.",
-        imageSrc: '/consultancy/doc-images/kix_m7f4pi5w7v1q.png',
+        imageSrc: '/consultancy/doc-images/kix_m7f4pi5w7v1q.webp',
         imageAlt: "Old Bank Manager's Room with fireplace and curated maritime artwork",
         href: '/case-study-treasury',
       },
@@ -458,47 +458,47 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/kix_4d4dudn34i13.png',
+        src: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
         alt: 'Panoramic living room overlooking Palm Jumeirah with curated artwork',
         caption: 'Panoramic Living Room — Primary Hero',
       },
       {
-        src: '/consultancy/doc-images/kix_ng2vxi6489nk.png',
+        src: '/consultancy/doc-images/kix_ng2vxi6489nk.webp',
         alt: 'Six Senses Palm Jumeirah waterfront setting and exterior sense of place',
         caption: 'Waterfront Setting & Sense of Place',
       },
       {
-        src: '/consultancy/doc-images/kix_tmc7n987754p.png',
+        src: '/consultancy/doc-images/kix_tmc7n987754p.webp',
         alt: 'Sage Green Rothko artwork integrated into the main living room',
         caption: 'Sage Green Rothko — Main Living Room',
       },
       {
-        src: '/consultancy/doc-images/kix_vadbyk74mnsn.png',
+        src: '/consultancy/doc-images/kix_vadbyk74mnsn.webp',
         alt: 'White and Black Pollock artwork in the dining area setting',
         caption: 'White & Black Pollock — Dining Area',
       },
       {
-        src: '/consultancy/doc-images/kix_t8fo6rib0st.png',
+        src: '/consultancy/doc-images/kix_t8fo6rib0st.webp',
         alt: 'Frankenthaler Dark Green painting on opposite living room wall',
         caption: 'Frankenthaler Dark Green — Opposite Living Room Wall',
       },
       {
-        src: '/consultancy/doc-images/kix_qhoatrc9nmx.png',
+        src: '/consultancy/doc-images/kix_qhoatrc9nmx.webp',
         alt: 'Sage Green and Rust Rothko artwork inside the study interior',
         caption: 'Sage Green & Rust Rothko — Study',
       },
       {
-        src: '/consultancy/doc-images/kix_inuzpk347j8r.png',
+        src: '/consultancy/doc-images/kix_inuzpk347j8r.webp',
         alt: 'Water Lilies Monet artwork positioned above the master bed',
         caption: 'Water Lilies Monet — Master Bedroom',
       },
       {
-        src: '/consultancy/doc-images/kix_axsl6c1893vn.png',
+        src: '/consultancy/doc-images/kix_axsl6c1893vn.webp',
         alt: 'Dancing Creature Pollock artwork in the guest bedroom',
         caption: 'Dancing Creature Pollock — Guest Bedroom',
       },
       {
-        src: '/consultancy/doc-images/kix_itxbp2hvwxhw.png',
+        src: '/consultancy/doc-images/kix_itxbp2hvwxhw.webp',
         alt: 'Trees Monet Poplars artwork in the master bedroom entrance',
         caption: 'Trees Monet — Master Bedroom Entrance',
       },
@@ -546,7 +546,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: 'The seven artworks established a connected visual identity across the residence, with individual rooms given their own character and intended atmosphere for everyday living.',
       body: "The collection connects individual zones within a luxury residential identity, balancing a welcoming sense of home with the owner's commercial objectives. Its presentation is informed by independent research; tenancy and resale effects have not been measured for this project.",
-      figureSrc: '/consultancy/doc-images/kix_t8fo6rib0st.png',
+      figureSrc: '/consultancy/doc-images/kix_t8fo6rib0st.webp',
       figureAlt: 'Frankenthaler painting on opposite living room wall at Six Senses Residences',
       figureCaption: 'Frankenthaler — Living Room.',
     },
@@ -560,7 +560,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
           type: 'photo',
           title: 'Standing Beside the Pollock',
           subtitle: "Introducing Rosie's personal involvement in the artwork installation.",
-          src: '/consultancy/doc-images/kix_8eybhr5wox7f.png',
+          src: '/consultancy/doc-images/kix_8eybhr5wox7f.webp',
           aspect: 'portrait',
         },
         {
@@ -569,14 +569,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
           subtitle:
             'Rosie walking through the property, explaining the artwork selections, their positioning and the thinking behind the project.',
           src: '',
-          poster: '/consultancy/doc-images/kix_4d4dudn34i13.png',
-          aspect: 'portrait',
-        },
-        {
-          type: 'photo',
-          title: 'Turning Away From the Rothko',
-          subtitle: 'A natural, candid study of scale, colour and interior quietude.',
-          src: '/consultancy/doc-images/kix_zbp73nza14ax.png',
+          poster: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
           aspect: 'portrait',
         },
         {
@@ -585,7 +578,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
           subtitle:
             'Rosie explaining the philosophy behind Art Masons and how art shapes the experience of a space beyond decoration.',
           src: '',
-          poster: '/consultancy/figma/rosie-portrait.png',
+          poster: '/consultancy/figma/rosie-portrait.webp',
           aspect: 'landscape',
         },
         {
@@ -593,7 +586,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
           title: 'Restorative Stillness',
           subtitle:
             'Connecting the project to the calm, restorative environment of Six Senses Palm Jumeirah.',
-          src: '/consultancy/doc-images/kix_sznmf5wvdvij.png',
+          src: '/consultancy/doc-images/kix_sznmf5wvdvij.webp',
           aspect: 'portrait',
         },
       ],
@@ -617,27 +610,27 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/i_4.png',
+        src: '/consultancy/doc-images/i_4.webp',
         alt: 'Grand living room at Emirates Hills villa with curated hero artwork',
         caption: 'Grand Living Room — Primary Hero',
       },
       {
-        src: '/consultancy/doc-images/i_5.png',
+        src: '/consultancy/doc-images/i_5.webp',
         alt: 'Lounge looking towards the formal dining room showing artwork sightlines',
         caption: 'Lounge Looking Towards Dining',
       },
       {
-        src: '/consultancy/doc-images/i_6.png',
+        src: '/consultancy/doc-images/i_6.webp',
         alt: 'Formal dining room with integrated framed artworks',
         caption: 'Formal Dining Room',
       },
       {
-        src: '/consultancy/doc-images/i_7.png',
+        src: '/consultancy/doc-images/i_7.webp',
         alt: 'Rothko gallery corridor connecting formal living zones',
         caption: 'Rothko Gallery Corridor',
       },
       {
-        src: '/consultancy/doc-images/i_8.png',
+        src: '/consultancy/doc-images/i_8.webp',
         alt: 'Monet Water Lilies painting in the sunlit conservatory',
         caption: 'Monet Water Lilies — Conservatory',
       },
@@ -685,7 +678,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: 'The renovated villa was featured in Sotheby’s editorial coverage as The Artful Abode, with its artistic character central to the property’s story. Art Masons’ 22-piece collection helped give the residence a distinctive, memorable identity.',
       body: 'Purchased for AED 38 million, the property subsequently sold for AED 89 million. This commercial outcome reflected renovation, market conditions, positioning and the wider sales process; the increase cannot be attributed to artwork alone. The case demonstrates the potential of a relatively modest art allocation to contribute disproportionately to property identity and differentiation.',
-      figureSrc: '/consultancy/doc-images/i_8.png',
+      figureSrc: '/consultancy/doc-images/i_8.webp',
       figureAlt: 'Monet Water Lilies painting inside the conservatory at Emirates Hills',
       figureCaption: 'Monet Water Lilies — Conservatory.',
     },
@@ -708,22 +701,22 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/kix_z0lp9gwpdkoi.png',
+        src: '/consultancy/doc-images/kix_z0lp9gwpdkoi.webp',
         alt: 'Adina Hotel Sydney Darling Harbour dining area featuring curated bold orange and figurative artworks',
         caption: 'Dining Area — Primary Hero',
       },
       {
-        src: '/consultancy/doc-images/i_0.png',
+        src: '/consultancy/doc-images/i_0.webp',
         alt: 'Communal waiting area demonstrating the relationship between artwork, shared spaces and guest wellbeing',
         caption: 'Communal Waiting Area',
       },
       {
-        src: '/consultancy/doc-images/i_2.png',
+        src: '/consultancy/doc-images/i_2.webp',
         alt: 'Guest suite lounge overlooking Darling Harbour with integrated blue-and-ochre landscape painting',
         caption: 'Guest Suite Lounge',
       },
       {
-        src: '/consultancy/doc-images/i_3.png',
+        src: '/consultancy/doc-images/i_3.webp',
         alt: 'Guest bedroom featuring Australian wool shearing heritage artwork connecting local history to the space',
         caption: 'Heritage & Sense of Place — Guest Suite',
       },
@@ -773,7 +766,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: "The art strategy brought together location, architecture and curated artworks to establish a cohesive visual narrative throughout the hotel's public spaces and private suites.",
       body: 'Through considered placement and visual storytelling, the artworks contribute to a recognisable identity across guest spaces. They create opportunities for engagement and spatial orientation, connecting individual rooms and public areas within a memorable hospitality experience.',
-      figureSrc: '/consultancy/doc-images/i_0.png',
+      figureSrc: '/consultancy/doc-images/i_0.webp',
       figureAlt: 'Artwork integrated within Adina Hotel communal waiting area',
       figureCaption: 'Communal Waiting Area.',
     },
@@ -796,24 +789,19 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/kix_sfx2wpqveqlf.png',
-        alt: 'Consultation room at The All England Practice featuring warm nature artwork',
-        caption: 'Consultation Room — Primary Hero',
+        src: '/consultancy/doc-images/kix_1y8tjh5rqomb.webp',
+        alt: 'The All England Practice marble reception desk integrated with bespoke golden abstract artwork',
+        caption: 'Practice Reception — Primary Hero',
       },
       {
-        src: '/consultancy/doc-images/kix_48uk3em38aac.png',
+        src: '/consultancy/doc-images/kix_48uk3em38aac.webp',
         alt: 'Clinical corridor with integrated artwork creating architectural continuity',
         caption: 'Corridor — Patient Journey',
       },
       {
-        src: '/consultancy/doc-images/kix_2nyt3aqa20lw.png',
+        src: '/consultancy/doc-images/kix_2nyt3aqa20lw.webp',
         alt: 'Patient treatment room designed for calm reassurance through visual art',
         caption: 'Patient Treatment Room',
-      },
-      {
-        src: '/consultancy/doc-images/kix_1y8tjh5rqomb.png',
-        alt: 'Welcoming clinic reception establishing practice identity',
-        caption: 'Practice Reception',
       },
     ],
     overview:
@@ -861,7 +849,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: 'The completed art integration brought warmth, visual character and cohesion to The All England Practice, making its clinical spaces feel more welcoming and thoughtfully considered.',
       body: "Strategic Art Integration™ aligned artworks with patient pathways and the clinic's ethos. An ongoing study is examining how patients interact with the environment, creating opportunities to learn from their experience; patient outcomes have not yet been established.",
-      figureSrc: '/consultancy/doc-images/kix_2nyt3aqa20lw.png',
+      figureSrc: '/consultancy/doc-images/kix_2nyt3aqa20lw.webp',
       figureAlt: 'Artwork integrated into the treatment room at The All England Practice',
       figureCaption: 'Treatment Room.',
     },
@@ -884,22 +872,22 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/i_13.png',
+        src: '/consultancy/doc-images/i_13.webp',
         alt: 'Open-plan studio office anchored by a large Pollock-inspired abstract painting',
         caption: 'Open-Plan Office — Primary Hero',
       },
       {
-        src: '/consultancy/doc-images/i_14.png',
+        src: '/consultancy/doc-images/i_14.webp',
         alt: 'Executive boardroom featuring large contemporary artwork',
         caption: 'Boardroom',
       },
       {
-        src: '/consultancy/doc-images/i_15.png',
+        src: '/consultancy/doc-images/i_15.webp',
         alt: 'Private office with framed artwork tailored to focused individual work',
         caption: 'Private Office',
       },
       {
-        src: '/consultancy/doc-images/i_16.png',
+        src: '/consultancy/doc-images/i_16.webp',
         alt: 'Office reception establishing arrival experience and corporate identity',
         caption: 'Office Reception',
       },
@@ -949,7 +937,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: "The completed installation translated the studio's creative character into its working environment, giving the office a more distinctive identity and a stronger sense of personality.",
       body: 'The installation introduces a shared point of interest into the working day, inviting employees and visitors to pause, reflect and converse. Employee research is planned, with its effects on wellbeing and performance still to be evaluated.',
-      figureSrc: '/consultancy/doc-images/i_14.png',
+      figureSrc: '/consultancy/doc-images/i_14.webp',
       figureAlt: 'Artwork integrated within the collaborative boardroom at By Modern Sydney',
       figureCaption: 'Boardroom.',
     },
@@ -972,17 +960,17 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/kix_at58n41pj0ad.png',
+        src: '/consultancy/doc-images/kix_at58n41pj0ad.webp',
         alt: 'Reception area featuring warm timber wall and large orange abstract artwork',
         caption: 'Reception Area — Primary Hero',
       },
       {
-        src: '/consultancy/doc-images/i_18.png',
+        src: '/consultancy/doc-images/i_18.webp',
         alt: 'Student breakout communal area with integrated calming landscape painting',
         caption: 'Student Breakout Area',
       },
       {
-        src: '/consultancy/doc-images/i_19.png',
+        src: '/consultancy/doc-images/i_19.webp',
         alt: 'Open-plan student accommodation lounge and dining area with framed artwork',
         caption: 'Student Accommodation Lounge & Dining Area',
       },
@@ -1031,7 +1019,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: 'The collection connected study, rest and communal areas through a shared visual identity, giving the accommodation warmth and a more considered relationship between its different spaces.',
       body: 'The collection gives private and communal spaces a cohesive identity, creating opportunities for reflection, social connection and intellectual engagement. These are intended benefits; changes in wellbeing, learning or student retention have not been measured for this project.',
-      figureSrc: '/consultancy/doc-images/i_18.png',
+      figureSrc: '/consultancy/doc-images/i_18.webp',
       figureAlt: 'Student breakout area with integrated artwork encouraging social connection',
       figureCaption: 'Student Breakout Area.',
     },
@@ -1054,22 +1042,22 @@ export const CASE_STUDIES: CaseStudyData[] = [
     approach: 'Strategic Art Integration™',
     gallery: [
       {
-        src: '/consultancy/doc-images/kix_m7f4pi5w7v1q.png',
+        src: '/consultancy/doc-images/kix_m7f4pi5w7v1q.webp',
         alt: "Old Bank Manager's Room fireplace wall featuring The Storm on the Sea of Galilee",
         caption: "Old Bank Manager's Room (Fireplace) — Primary Hero",
       },
       {
-        src: '/consultancy/doc-images/kix_pk4936lzlfub.png',
+        src: '/consultancy/doc-images/kix_pk4936lzlfub.webp',
         alt: "Opposite wall of Old Bank Manager's Room featuring The Card Players artwork",
         caption: "Old Bank Manager's Room — Card Players",
       },
       {
-        src: '/consultancy/doc-images/kix_ewcvsbgxgehu.png',
+        src: '/consultancy/doc-images/kix_ewcvsbgxgehu.webp',
         alt: 'Dog-friendly hospitality space featuring Victorian greyhound portrait',
         caption: 'Dog-Friendly Room',
       },
       {
-        src: '/consultancy/doc-images/kix_x01mxqxu6bg3.png',
+        src: '/consultancy/doc-images/kix_x01mxqxu6bg3.webp',
         alt: 'Historic stone exterior facade of The Treasury building in Whitby at dusk',
         caption: 'The Treasury — External Heritage Facade',
       },
@@ -1118,7 +1106,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       heading: 'What was achieved?',
       lead: "Artworks were integrated across the bar, lounge and restaurant to express Whitby's heritage through connected room stories, giving each space its own point of discovery.",
       body: 'At the launch, a reel explaining the historical reasoning behind the artworks drew strong guest interest. This observed response offers qualitative evidence of curiosity and engagement; effects on spending, visit duration and repeat patronage have not been measured.',
-      figureSrc: '/consultancy/doc-images/kix_pk4936lzlfub.png',
+      figureSrc: '/consultancy/doc-images/kix_pk4936lzlfub.webp',
       figureAlt: "The Card Players painting in the Old Bank Manager's Room at The Treasury",
       figureCaption: "Old Bank Manager's Room — Card Players.",
     },
@@ -1141,7 +1129,7 @@ export const CONSULTANCY_CAROUSEL_SLIDES = [
     ],
     tagline: 'Reduced Market Time',
     href: '/case-study-six-senses',
-    imageSrc: '/consultancy/doc-images/kix_4d4dudn34i13.png',
+    imageSrc: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
     imageAlt: 'Six Senses Palm Jumeirah Panoramic Living Room',
   },
   {
@@ -1154,7 +1142,7 @@ export const CONSULTANCY_CAROUSEL_SLIDES = [
     ],
     tagline: 'Where heritage becomes an experience and art connects place, memory and wellbeing.',
     href: '/case-study-adina',
-    imageSrc: '/consultancy/doc-images/kix_z0lp9gwpdkoi.png',
+    imageSrc: '/consultancy/doc-images/kix_z0lp9gwpdkoi.webp',
     imageAlt: 'Adina Hotel Sydney Darling Harbour Dining Area',
   },
   {
@@ -1167,8 +1155,8 @@ export const CONSULTANCY_CAROUSEL_SLIDES = [
     ],
     tagline: 'Beyond aesthetics — art bringing reassurance, dignity and humanity into the patient experience.',
     href: '/case-study-all-england-practice',
-    imageSrc: '/consultancy/doc-images/kix_sfx2wpqveqlf.png',
-    imageAlt: 'The All England Practice Consultation Room',
+    imageSrc: '/consultancy/doc-images/kix_1y8tjh5rqomb.webp',
+    imageAlt: 'The All England Practice reception desk with bespoke artwork',
   },
 ];
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -42,8 +42,27 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [currencyMenuPath, setCurrencyMenuPath] = useState<string | null>(null);
   const router = useRouter();
+  const headerRef = useRef<HTMLElement | null>(null);
   const { count } = useCart();
   const { currency, setCurrency } = useCurrency();
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--am-header-h', `${h}px`);
+      }
+    };
+
+    updateHeight();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [pathname]);
 
   const currentPathKey = pathname || '/';
   const mobileMenuOpen = mobileMenuPath === currentPathKey;
@@ -114,7 +133,10 @@ export default function Header() {
   };
 
   return (
-    <header className="am-site-chrome am-header relative z-50 bg-white border-b border-[#f3f4f6] shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.1)]">
+    <header
+      ref={headerRef}
+      className="am-site-chrome am-header relative z-50 bg-white border-b border-[#f3f4f6] shadow-[0px_1px_2px_-1px_rgba(0,0,0,0.1),0px_1px_3px_0px_rgba(0,0,0,0.1)]"
+    >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-16">
         {/* Desktop layout (1100px+) matching Figma 15:5 */}
         <div className="hidden min-[1100px]:flex items-center gap-8 xl:gap-12 py-5">
@@ -126,7 +148,7 @@ export default function Header() {
           >
             <div className="relative w-[130px] h-[130px]">
               <Image
-                src="/consultancy/figma/wax-seal.png"
+                src="/consultancy/figma/wax-seal.webp"
                 alt="Art Masons wax seal"
                 fill
                 sizes="130px"
@@ -312,7 +334,7 @@ export default function Header() {
               aria-label="Art Masons Home"
             >
               <Image
-                src="/consultancy/figma/wax-seal.png"
+                src="/consultancy/figma/wax-seal.webp"
                 alt="Art Masons wax seal"
                 fill
                 sizes="68px"
@@ -435,7 +457,7 @@ export default function Header() {
                       aria-label="Art Masons Home"
                     >
                       <Image
-                        src="/consultancy/figma/wax-seal.png"
+                        src="/consultancy/figma/wax-seal.webp"
                         alt="Art Masons"
                         fill
                         sizes="64px"

@@ -65,52 +65,16 @@ html[data-am-intro="1"] body {
    unlayered globals.css h1/h2 clamp rules without suppressing utility sizing */
 .am-opening .am-opening-title {
   font-weight: 300;
-  font-size: 44px;
+  font-size: clamp(40px, min(9.5vw, 10.6dvh), 120px);
   line-height: 1.02;
   letter-spacing: -0.01em;
-}
-
-@media (min-width: 640px) {
-  .am-opening .am-opening-title {
-    font-size: 80px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .am-opening .am-opening-title {
-    font-size: 104px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .am-opening .am-opening-title {
-    font-size: 120px;
-  }
 }
 
 .am-consultancy .am-hero-title {
   font-weight: 300;
-  font-size: 44px;
+  font-size: clamp(46px, min(6.11vw, 9.8dvh), 88px);
   line-height: 1.02;
   letter-spacing: -0.01em;
-}
-
-@media (min-width: 640px) {
-  .am-consultancy .am-hero-title {
-    font-size: 66px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .am-consultancy .am-hero-title {
-    font-size: 84px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .am-consultancy .am-hero-title {
-    font-size: 88px;
-  }
 }
 
 .am-consultancy .am-sector-title {
@@ -393,6 +357,40 @@ html[data-am-intro="1"] body {
   animation: amFadeUp 300ms var(--am-ease) both;
 }
 
+@keyframes amProgressSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.am-carousel-progress {
+  transform-origin: left center;
+  animation: amProgressSweep 5000ms linear forwards;
+}
+
+.am-gallery-progress {
+  transform-origin: left center;
+  animation: amProgressSweep 3500ms linear forwards;
+}
+
+/* Native View Transitions for Case Study Shared Elements */
+::view-transition-group(am-case-title),
+::view-transition-group(am-case-category),
+::view-transition-group(am-case-hero) {
+  animation-duration: 550ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(am-case-hero),
+::view-transition-new(am-case-hero) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .am-btn-maroon,
   .am-btn-gold,
@@ -404,7 +402,9 @@ html[data-am-intro="1"] body {
   .am-case-card,
   .am-case-card-img,
   .am-input,
-  .am-fade-up {
+  .am-fade-up,
+  .am-carousel-progress,
+  .am-gallery-progress {
     transition: none !important;
     animation: none !important;
   }

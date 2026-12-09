@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: configDir,
   },
+  // Ensure AI web readers & search crawlers always receive full synchronous SSR HTML without Suspense streaming placeholders
+  htmlLimitedBots: /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|OAI-SearchBot|ChatGPT-User|GPTBot|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot/i,
   // Production optimizations
   poweredByHeader: false,
   compress: true,
@@ -44,41 +46,60 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Security headers
+  // Security and route-scoped cache headers
   async headers() {
+    const noStoreHeaders = [
+      {
+        key: 'Cache-Control',
+        value: 'no-cache, no-store, must-revalidate',
+      },
+      {
+        key: 'Pragma',
+        value: 'no-cache',
+      },
+      {
+        key: 'Vercel-CDN-Cache-Control',
+        value: 'no-store',
+      },
+    ];
+
     return [
       {
         source: '/:path*',
         headers: [
           {
             key: 'X-DNS-Prefetch-Control',
-            value: 'on'
+            value: 'on',
           },
           {
             key: 'X-Frame-Options',
-            value: 'SAMEORIGIN'
+            value: 'SAMEORIGIN',
           },
           {
             key: 'X-Content-Type-Options',
-            value: 'nosniff'
+            value: 'nosniff',
           },
           {
             key: 'Referrer-Policy',
-            value: 'origin-when-cross-origin'
-          },
-          {
-            key: 'Cache-Control',
-            value: 'no-cache, no-store, must-revalidate'
-          },
-          {
-            key: 'Pragma',
-            value: 'no-cache'
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'no-store'
+            value: 'origin-when-cross-origin',
           },
         ],
+      },
+      {
+        source: '/api/:path*',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/admin/:path*',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/cart',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/checkout/:path*',
+        headers: noStoreHeaders,
       },
     ];
   },

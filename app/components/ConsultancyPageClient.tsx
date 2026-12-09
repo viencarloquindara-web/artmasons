@@ -1,11 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useReducedMotion,
+} from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import ConsultationForm from './ConsultationForm';
+import RollingNumber from './RollingNumber';
+import ViewTransitionLink from './ViewTransitionLink';
 import { CONSULTANCY_CAROUSEL_SLIDES } from '../lib/consultancyData';
+
+const AUTO_ADVANCE_INTERVAL_MS = 5000;
 
 const CONVENTIONAL_POINTS = [
   'Begins with the artwork',
@@ -74,8 +85,9 @@ const VALUE_CARDS = [
     num: '01',
     eyebrow: 'Project Value',
     title: 'Developers',
-    imageSrc: '/consultancy/figma/value-developers.jpg',
-    imageAlt: 'Hotel exterior on a Mediterranean waterfront',
+    imageSrc: '/consultancy/figma/value-developers.webp',
+    imageAlt:
+      'Mediterranean waterfront hotel exterior illustrating strategic art integration for luxury developments',
     bullets: [
       'Creates a distinctive project identity and strengthens differentiation in competitive property markets',
       'Supports premium positioning and perceived value',
@@ -87,8 +99,9 @@ const VALUE_CARDS = [
     num: '02',
     eyebrow: 'Design Value',
     title: 'Architects & Interior Designers',
-    imageSrc: '/consultancy/figma/value-residential.png',
-    imageAlt: 'Contemporary residential interior with a large integrated artwork',
+    imageSrc: '/consultancy/figma/value-residential.webp',
+    imageAlt:
+      'Contemporary luxury residential living space featuring curated bespoke artwork integrated with architectural finishes',
     bullets: [
       'Extends and reinforces the architectural and interior design vision',
       'Integrates art into the design process from the outset',
@@ -100,8 +113,9 @@ const VALUE_CARDS = [
     num: '03',
     eyebrow: 'Human Value',
     title: 'End Users',
-    imageSrc: '/consultancy/figma/value-end-users.jpg',
-    imageAlt: 'Grand salon hung with paintings',
+    imageSrc: '/consultancy/figma/value-end-users.webp',
+    imageAlt:
+      'Grand salon interior curated with hand-painted museum-grade oil paintings creating welcoming warmth',
     bullets: [
       'Supports wellbeing and positive spatial experiences',
       'Strengthens identity, belonging and connection to place',
@@ -112,6 +126,9 @@ const VALUE_CARDS = [
 ];
 
 export default function ConsultancyPageClient() {
+  const router = useRouter();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
   // Tablet & mobile tab for Decoration -> Strategy (Strategic selected initially)
   const [strategyTab, setStrategyTab] = useState<'strategic' | 'conventional'>('strategic');
   // Mobile accordions (all closed initially, one open at a time)
@@ -119,28 +136,82 @@ export default function ConsultancyPageClient() {
   const [openValue, setOpenValue] = useState<string | null>(null);
   // Case studies carousel
   const [slideIdx, setSlideIdx] = useState(0);
+  const [isDocumentHidden, setIsDocumentHidden] = useState(false);
+  const [hoveredBar, setHoveredBar] = useState<{ idx: number; x: number } | null>(null);
+
+  const trackedSlideRef = useRef(0);
+  const remainingMsRef = useRef(AUTO_ADVANCE_INTERVAL_MS);
 
   const activeSlide = CONSULTANCY_CAROUSEL_SLIDES[slideIdx];
+  const isAutoPaused = isDocumentHidden || prefersReducedMotion;
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsDocumentHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    for (const s of CONSULTANCY_CAROUSEL_SLIDES) {
+      router.prefetch(s.href);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (trackedSlideRef.current !== slideIdx) {
+      trackedSlideRef.current = slideIdx;
+      remainingMsRef.current = AUTO_ADVANCE_INTERVAL_MS;
+    }
+
+    if (isAutoPaused) {
+      return;
+    }
+
+    const startedAt = Date.now();
+    const delay = Math.max(250, remainingMsRef.current);
+    const timer = window.setTimeout(() => {
+      remainingMsRef.current = AUTO_ADVANCE_INTERVAL_MS;
+      setSlideIdx((prev) =>
+        prev === CONSULTANCY_CAROUSEL_SLIDES.length - 1 ? 0 : prev + 1
+      );
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      const elapsed = Date.now() - startedAt;
+      remainingMsRef.current = Math.max(250, remainingMsRef.current - elapsed);
+    };
+  }, [slideIdx, isAutoPaused]);
+
+  const goToSlide = (nextIdx: number) => {
+    const total = CONSULTANCY_CAROUSEL_SLIDES.length;
+    const normalized = ((nextIdx % total) + total) % total;
+    if (normalized === slideIdx) return;
+    remainingMsRef.current = AUTO_ADVANCE_INTERVAL_MS;
+    setSlideIdx(normalized);
+  };
 
   const handlePrevSlide = () => {
-    setSlideIdx((prev) =>
-      prev === 0 ? CONSULTANCY_CAROUSEL_SLIDES.length - 1 : prev - 1
-    );
+    const prevIdx =
+      slideIdx === 0 ? CONSULTANCY_CAROUSEL_SLIDES.length - 1 : slideIdx - 1;
+    goToSlide(prevIdx);
   };
 
   const handleNextSlide = () => {
-    setSlideIdx((prev) =>
-      prev === CONSULTANCY_CAROUSEL_SLIDES.length - 1 ? 0 : prev + 1
-    );
+    const nextIdx =
+      slideIdx === CONSULTANCY_CAROUSEL_SLIDES.length - 1 ? 0 : slideIdx + 1;
+    goToSlide(nextIdx);
   };
 
   return (
     <main className="am-consultancy bg-white text-[#2e2923]">
       {/* 1. HERO SECTION */}
-      <section className="relative bg-[#141210] text-white overflow-hidden min-h-[620px] md:min-h-[700px] lg:min-h-[800px] flex items-center">
+      <section className="relative bg-[#141210] text-white overflow-hidden min-h-[calc(100dvh-var(--am-header-h,128px))] sm:min-h-[calc(100dvh-var(--am-header-h,140px))] min-[1100px]:min-h-[calc(100dvh-var(--am-header-h,171px))] flex items-center">
         <div className="absolute inset-0 pointer-events-none">
           <Image
-            src="/consultancy/figma/consultancy-hero.png"
+            src="/consultancy/figma/consultancy-hero.webp"
             alt="Classical painting detail for Art Masons Strategic Art Consultancy"
             fill
             priority
@@ -156,20 +227,20 @@ export default function ConsultancyPageClient() {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-12 lg:px-[65px] py-16 md:py-24">
-          <h1 className="am-hero-title text-white mb-7">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-12 lg:px-[65px] py-8 md:py-12">
+          <h1 className="am-hero-title text-white mb-5 md:mb-6">
             <span className="block">Art That</span>
             <span className="block italic text-[#c9a87a] sm:whitespace-nowrap">
               Earns Its Place.
             </span>
           </h1>
 
-          <div className="max-w-[540px] space-y-5 mb-10">
-            <p className="font-light text-[18px] sm:text-[20px] leading-[1.6] text-[#e6e0d8]">
+          <div className="max-w-[540px] space-y-3.5 md:space-y-4 mb-7 md:mb-9">
+            <p className="font-light text-[17px] sm:text-[19px] xl:text-[20px] leading-[1.6] text-[#e6e0d8]">
               Art Masons® is a strategic art consultancy pioneering an evidence-led approach to
               art in the built environment.
             </p>
-            <p className="font-light text-[18px] sm:text-[20px] leading-[1.6] text-[#e6e0d8]">
+            <p className="font-light text-[17px] sm:text-[19px] xl:text-[20px] leading-[1.6] text-[#e6e0d8]">
               Through Strategic Art Integration™, we consider art from the outset, aligning
               artistic decisions with the identity, experience and objectives of a space.
             </p>
@@ -261,7 +332,7 @@ export default function ConsultancyPageClient() {
       <section className="relative bg-[#1a1a1a] min-h-[620px] lg:min-h-[860px] flex items-center">
         <div className="absolute inset-0 pointer-events-none">
           <Image
-            src="/consultancy/figma/lighting-restaurant.png"
+            src="/consultancy/figma/lighting-restaurant.webp"
             alt="Restaurant interior where lighting and artwork shape the atmosphere"
             fill
             sizes="100vw"
@@ -553,13 +624,13 @@ export default function ConsultancyPageClient() {
                 key={card.num}
                 className="bg-[#5e0000] border border-[#c9a87a] border-t-2 flex flex-col"
               >
-                <div className="relative h-[240px] lg:h-[262px] overflow-hidden">
+                <div className="relative aspect-[6/5] overflow-hidden bg-[#4a0000]">
                   <Image
                     src={card.imageSrc}
                     alt={card.imageAlt}
                     fill
                     sizes="(max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
                 <div className="p-8 flex-1">
@@ -696,7 +767,7 @@ export default function ConsultancyPageClient() {
             <div className="border border-[#c9b9a3] p-3 w-full max-w-[460px]">
               <div className="relative aspect-[434/520] overflow-hidden bg-[#1a1a1a]">
                 <Image
-                  src="/consultancy/figma/rosie-portrait.png"
+                  src="/consultancy/figma/rosie-portrait.webp"
                   alt="Rosie Hussain, founder of Art Masons"
                   fill
                   sizes="(max-width: 1024px) 100vw, 460px"
@@ -806,83 +877,296 @@ export default function ConsultancyPageClient() {
             </div>
           </div>
 
-          {/* Active slide card */}
-          <article
-            key={activeSlide.href}
-            className="am-fade-up bg-[#262320] border-t-2 border-[#c9a87a] grid grid-cols-1 lg:grid-cols-12 overflow-hidden"
-          >
-            <div className="lg:col-span-6 p-7 sm:p-12 lg:p-14 flex flex-col justify-between gap-8">
-              <div>
-                <h3 className="am-sub-h3 mb-2">
-                  <span className="italic text-[#c9a87a] mr-2">{activeSlide.number}</span>
-                  <span>{activeSlide.title}</span>
-                </h3>
-                <p className="am-eyebrow text-[#c9a87a] mb-8">{activeSlide.category}</p>
+          <LayoutGroup id="am-case-study-carousel">
+            {/* Persistent slide card with shared element transitions */}
+            <article className="bg-[#262320] border-t-2 border-[#c9a87a] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+              <div className="lg:col-span-6 p-7 sm:p-12 lg:p-14 flex flex-col justify-between gap-8">
+                <div>
+                  <h3
+                    style={{ viewTransitionName: 'am-case-title' }}
+                    className="am-sub-h3 mb-2"
+                  >
+                    <RollingNumber
+                      value={activeSlide.number}
+                      className="italic text-[#c9a87a] mr-2"
+                    />
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={activeSlide.title}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+                        }
+                        className="inline"
+                      >
+                        {activeSlide.title}
+                      </motion.span>
+                    </AnimatePresence>
+                  </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mb-6">
-                  <div className="bg-[#1a1a1a] border border-[#463e36] p-6">
-                    <p className="am-eyebrow text-[#e6e0d8] mb-3">{activeSlide.metrics[0].label}</p>
-                    <p className="text-[42px] sm:text-[48px] font-light leading-none text-white">
-                      {activeSlide.metrics[0].value}
-                    </p>
+                  <div
+                    style={{ viewTransitionName: 'am-case-category' }}
+                    className="mb-8 min-h-[20px]"
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.p
+                        key={activeSlide.category}
+                        initial={prefersReducedMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={
+                          prefersReducedMotion ? { duration: 0 } : { duration: 0.2 }
+                        }
+                        className="am-eyebrow text-[#c9a87a]"
+                      >
+                        {activeSlide.category}
+                      </motion.p>
+                    </AnimatePresence>
                   </div>
 
-                  <div className="bg-[#c9a87a] border border-[#c9a87a] p-6 text-[#1a1a1a]">
-                    <p className="am-eyebrow text-[#1a1a1a] mb-3">{activeSlide.metrics[1].label}</p>
-                    <p className="text-[42px] sm:text-[48px] font-light leading-none">
-                      {activeSlide.metrics[1].value}
-                    </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mb-6">
+                    <div className="bg-[#1a1a1a] border border-[#463e36] p-6">
+                      <p className="am-eyebrow text-[#e6e0d8] mb-3 min-h-[30px] flex items-center">
+                        {activeSlide.metrics[0].label}
+                      </p>
+                      <p className="text-[42px] sm:text-[48px] font-light leading-none text-white">
+                        <RollingNumber value={activeSlide.metrics[0].value} />
+                      </p>
+                    </div>
+
+                    <div className="bg-[#c9a87a] border border-[#c9a87a] p-6 text-[#1a1a1a]">
+                      <p className="am-eyebrow text-[#1a1a1a] mb-3 min-h-[30px] flex items-center">
+                        {activeSlide.metrics[1].label}
+                      </p>
+                      <p className="text-[42px] sm:text-[48px] font-light leading-none">
+                        <RollingNumber value={activeSlide.metrics[1].value} />
+                      </p>
+                    </div>
                   </div>
+
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                      key={activeSlide.tagline}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -5 }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+                      }
+                      className="am-body text-[#e6e0d8] min-h-[54px]"
+                    >
+                      {activeSlide.tagline}
+                    </motion.p>
+                  </AnimatePresence>
                 </div>
 
-                <p className="am-body text-[#e6e0d8]">{activeSlide.tagline}</p>
+                <div>
+                  <ViewTransitionLink
+                    href={activeSlide.href}
+                    className="am-btn-outline-gold h-[52px] px-6 sm:px-8 inline-flex items-center justify-center text-center gap-4 whitespace-nowrap text-[14px] font-semibold uppercase tracking-[0.14em]"
+                  >
+                    <span>Read Full Case Study</span>
+                    <Image
+                      src="/consultancy/figma/arrow-gold-18.svg"
+                      alt=""
+                      width={18}
+                      height={10}
+                    />
+                  </ViewTransitionLink>
+                </div>
               </div>
 
-              <div>
-                <Link
-                  href={activeSlide.href}
-                  className="am-btn-outline-gold h-[52px] px-6 sm:px-8 inline-flex items-center justify-center text-center gap-4 whitespace-nowrap text-[14px] font-semibold uppercase tracking-[0.14em]"
-                >
-                  <span>Read Full Case Study</span>
-                  <Image
-                    src="/consultancy/figma/arrow-gold-18.svg"
-                    alt=""
-                    width={18}
-                    height={10}
-                  />
-                </Link>
+              <div
+                style={{ viewTransitionName: 'am-case-hero' }}
+                className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[560px] bg-[#1a1a1a] overflow-hidden"
+              >
+                {CONSULTANCY_CAROUSEL_SLIDES.map((s, idx) => {
+                  const isCurrent = idx === slideIdx;
+                  return (
+                    <motion.div
+                      key={s.href}
+                      aria-hidden={!isCurrent}
+                      initial={false}
+                      animate={{
+                        opacity: isCurrent ? 1 : 0,
+                        scale: isCurrent ? 1 : 1.025,
+                      }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }
+                      }
+                      className={`absolute inset-0 ${
+                        isCurrent ? 'z-10' : 'z-0 pointer-events-none'
+                      }`}
+                    >
+                      <Image
+                        src={s.imageSrc}
+                        alt={s.imageAlt}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        className="object-cover"
+                      />
+                    </motion.div>
+                  );
+                })}
               </div>
-            </div>
+            </article>
 
-            <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[420px] lg:min-h-[560px] bg-[#1a1a1a]">
-              <Image
-                src={activeSlide.imageSrc}
-                alt={activeSlide.imageAlt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          </article>
+            {/* Larger bottom pagination indicators + hover shared element preview + rolling counter */}
+            <div
+              onMouseLeave={() => setHoveredBar(null)}
+              className="relative flex items-center justify-center gap-2.5 sm:gap-3 mt-7"
+            >
+              <AnimatePresence>
+                {hoveredBar !== null && (() => {
+                  const previewSlide = CONSULTANCY_CAROUSEL_SLIDES[hoveredBar.idx];
+                  if (!previewSlide) return null;
+                  return (
+                    <motion.div
+                      key="am-carousel-hover-preview"
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0, x: hoveredBar.x }
+                          : { opacity: 0, y: 10, scale: 0.96, x: hoveredBar.x }
+                      }
+                      animate={{ opacity: 1, y: 0, scale: 1, x: hoveredBar.x }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: 6, scale: 0.96 }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 360, damping: 30 }
+                      }
+                      style={{ left: 0 }}
+                      className="hidden sm:block absolute bottom-full pb-3 -mb-0.5 -ml-[155px] w-[310px] z-30"
+                    >
+                      <ViewTransitionLink
+                        href={previewSlide.href}
+                        className="group/preview block bg-[#262320] border border-[#8a6537]/85 shadow-[0_18px_40px_rgba(0,0,0,0.65)] p-3 text-left hover:border-[#c9a87a] transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="relative w-16 h-14 shrink-0 overflow-hidden bg-[#141210] border border-[#463e36]">
+                            <Image
+                              src={previewSlide.imageSrc}
+                              alt={previewSlide.imageAlt}
+                              fill
+                              sizes="64px"
+                              className="object-cover transition-transform duration-500 group-hover/preview:scale-105"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[11px] uppercase tracking-[0.14em] text-[#c9a87a] truncate">
+                              {previewSlide.number}{' '}
+                              {previewSlide.category.split('·')[0].trim()}
+                            </p>
+                            <p className="text-[14px] font-normal text-white leading-snug line-clamp-1 mt-0.5">
+                              {previewSlide.title}
+                            </p>
+                            <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-[#c4bcb2]">
+                              <span>
+                                {previewSlide.metrics[0].value} ·{' '}
+                                {previewSlide.metrics[1].value}
+                              </span>
+                              <span className="text-[#e3c79f] group-hover/preview:translate-x-0.5 transition-transform">
+                                Open →
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </ViewTransitionLink>
+                    </motion.div>
+                  );
+                })()}
+              </AnimatePresence>
 
-          {/* Pagination indicators + mobile counter */}
-          <div className="flex items-center justify-center gap-3 mt-8">
-            {CONSULTANCY_CAROUSEL_SLIDES.map((s, idx) => (
-              <button
-                key={s.href}
-                type="button"
-                aria-label={`Show case study ${idx + 1}: ${s.title}`}
-                aria-current={idx === slideIdx ? 'true' : undefined}
-                onClick={() => setSlideIdx(idx)}
-                className={`h-[3px] transition-all duration-300 ${
-                  idx === slideIdx ? 'w-10 bg-[#c9a87a]' : 'w-5 bg-[#463e36] hover:bg-[#8a6537]'
-                }`}
-              />
-            ))}
-            <span className="ml-3 text-[13px] tracking-[0.12em] text-[#c4bcb2]">
-              0{slideIdx + 1} / 0{CONSULTANCY_CAROUSEL_SLIDES.length}
-            </span>
-          </div>
+              {CONSULTANCY_CAROUSEL_SLIDES.map((s, idx) => {
+                const isActive = idx === slideIdx;
+                const isHovered = hoveredBar?.idx === idx;
+
+                return (
+                  <button
+                    key={s.href}
+                    type="button"
+                    aria-label={`Show case study ${idx + 1}: ${s.title}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    onMouseEnter={(e) => {
+                      const btn = e.currentTarget;
+                      setHoveredBar({
+                        idx,
+                        x: btn.offsetLeft + btn.offsetWidth / 2,
+                      });
+                    }}
+                    onClick={() => goToSlide(idx)}
+                    className="group py-4 px-1 cursor-pointer flex items-center justify-center focus:outline-none"
+                  >
+                    <span
+                      className={`relative block overflow-hidden rounded-[1px] bg-[#463e36] transition-all duration-300 ${
+                        isActive
+                          ? 'w-20 sm:w-24 h-[6px] group-hover:h-[8px]'
+                          : 'w-12 sm:w-14 h-[6px] group-hover:h-[8px]'
+                      }`}
+                    >
+                      {isHovered && (
+                        <motion.span
+                          layoutId="am-carousel-hover-line"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 380, damping: 32 }
+                          }
+                          className="absolute inset-0 bg-[#8a6537]/90"
+                        />
+                      )}
+
+                      {isActive && (
+                        <motion.span
+                          layoutId="am-carousel-active-line"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 320, damping: 30 }
+                          }
+                          className="relative z-10 block w-full h-full bg-[#c9a87a]"
+                        >
+                          {!prefersReducedMotion && (
+                            <span
+                              key={`progress-${slideIdx}`}
+                              style={{
+                                animationPlayState: isAutoPaused
+                                  ? 'paused'
+                                  : 'running',
+                              }}
+                              className="am-carousel-progress block w-full h-full bg-[#ecd5b0]"
+                            />
+                          )}
+                        </motion.span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <span className="ml-2 sm:ml-3 inline-flex items-center gap-1.5 text-[14px] tracking-[0.14em] text-[#d6cfc7]">
+                <RollingNumber
+                  value={String(slideIdx + 1).padStart(2, '0')}
+                  className="text-white font-normal"
+                />
+                <span className="text-[#8a6537]">/</span>
+                <span>0{CONSULTANCY_CAROUSEL_SLIDES.length}</span>
+              </span>
+            </div>
+          </LayoutGroup>
         </div>
       </section>
 

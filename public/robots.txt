@@ -1,10 +1,47 @@
-# Allow all crawlers
+# Allow all search engines and AI search crawlers
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /search
 
-# Disallow admin and API routes
+# Explicit permissions for search and AI web readers / search bots
+User-agent: Googlebot
+Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-# Sitemap location
-Sitemap: https://artmasons.com/sitemap.xml
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+# Canonical sitemap location (matches live www host)
+Sitemap: https://www.artmasons.com/sitemap.xml

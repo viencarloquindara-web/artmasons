@@ -5,6 +5,7 @@ import { X, Loader2 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import FrameSelection from './FrameSelection';
+import { trackEvent } from '../lib/analytics';
 
 
 type QuoteRequestModalProps = {
@@ -69,6 +70,10 @@ export default function QuoteRequestModal({
             }
 
             addToast(data.message || 'Quote request sent successfully!', 'success');
+            trackEvent('generate_lead', {
+                form_name: 'artwork_quote',
+                artwork_title: artworkTitle || '',
+            });
 
             // Reset form
             setFormData({

@@ -144,7 +144,7 @@ export default function OurQualityPage() {
                 >
                   <Image
                     src={img.src}
-                    alt={`Artisan at Work ${index + 1}`}
+                    alt={`Art Masons master artist hand-painting a museum-quality oil reproduction (${index + 1})`}
                     fill
                     sizes="(max-width: 768px) 100vw, (min-width: 768px) 33vw"
                     className="object-fill"
@@ -199,7 +199,7 @@ export default function OurQualityPage() {
                 <div className="relative w-64 h-64 drop-shadow-xl">
                   <Image
                     src="/our-quality/cert_1.webp"
-                    alt="Quality Certificate"
+                    alt="Art Masons Certificate of Authenticity seal for hand-painted oil paintings"
                     fill
                     className="object-contain"
                   />

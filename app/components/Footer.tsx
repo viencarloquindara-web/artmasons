@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Mail, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { markIntroSeen } from '../lib/introCookie';
+import { trackEvent } from '../lib/analytics';
 
 export default function Footer() {
   const pathname = usePathname();
@@ -36,6 +37,7 @@ export default function Footer() {
       const data = await response.json();
 
       if (response.ok) {
+        trackEvent('newsletter_signup', { method: 'footer_form' });
         setMessage({ type: 'success', text: data.message });
         setEmail('');
       } else {
@@ -159,9 +161,9 @@ export default function Footer() {
               <h5 className="am-eyebrow text-[#c9a87a] mb-3">Shipping Partners</h5>
               <div className="flex flex-wrap gap-2">
                 {[
-                  { src: '/consultancy/figma/footer-dhl.png', alt: 'DHL' },
-                  { src: '/consultancy/figma/footer-fedex.png', alt: 'FedEx' },
-                  { src: '/consultancy/figma/footer-ups.png', alt: 'UPS' },
+                  { src: '/consultancy/figma/footer-dhl.webp', alt: 'DHL' },
+                  { src: '/consultancy/figma/footer-fedex.webp', alt: 'FedEx' },
+                  { src: '/consultancy/figma/footer-ups.webp', alt: 'UPS' },
                 ].map((logo) => (
                   <div
                     key={logo.alt}
@@ -296,7 +298,7 @@ export default function Footer() {
                 className="hover:opacity-75 transition-opacity"
               >
                 <Image
-                  src="/consultancy/figma/footer-tiktok.png"
+                  src="/consultancy/figma/footer-tiktok.webp"
                   alt="TikTok"
                   width={22}
                   height={22}

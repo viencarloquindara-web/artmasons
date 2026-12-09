@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { Suspense, useState, useEffect, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import Breadcrumbs from "../components/Breadcrumbs";
 import QuoteRequestModal from "../components/QuoteRequestModal";
 import { useCurrency } from "../context/CurrencyContext";
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get("q") || "";
@@ -307,5 +307,19 @@ export default function SearchPage() {
         artworkArtist={selectedArtwork?.artist}
       />
     </main>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-white">
+          <Loader2 className="w-8 h-8 animate-spin text-[#800000]" />
+        </div>
+      }
+    >
+      <SearchPageContent />
+    </Suspense>
   );
 }

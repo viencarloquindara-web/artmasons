@@ -208,7 +208,7 @@ export default function ConsultancyPageClient() {
   return (
     <main className="am-consultancy bg-white text-[#2e2923]">
       {/* 1. HERO SECTION */}
-      <section className="relative bg-[#141210] text-white overflow-hidden min-h-[calc(100dvh-var(--am-header-h,128px))] sm:min-h-[calc(100dvh-var(--am-header-h,140px))] min-[1100px]:min-h-[calc(100dvh-var(--am-header-h,171px))] flex items-center">
+      <section className="relative bg-[#141210] text-white overflow-hidden min-h-[620px] md:min-h-[700px] lg:min-h-[800px] flex items-center">
         <div className="absolute inset-0 pointer-events-none">
           <Image
             src="/consultancy/figma/consultancy-hero.webp"
@@ -227,20 +227,20 @@ export default function ConsultancyPageClient() {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-12 lg:px-[65px] py-8 md:py-12">
-          <h1 className="am-hero-title text-white mb-5 md:mb-6">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-12 lg:px-[65px] py-16 md:py-24">
+          <h1 className="am-hero-title text-white mb-7">
             <span className="block">Art That</span>
-            <span className="block italic text-[#c9a87a] sm:whitespace-nowrap">
+            <span className="block font-normal italic text-[#c9a87a] sm:whitespace-nowrap">
               Earns Its Place.
             </span>
           </h1>
 
-          <div className="max-w-[540px] space-y-3.5 md:space-y-4 mb-7 md:mb-9">
-            <p className="font-light text-[17px] sm:text-[19px] xl:text-[20px] leading-[1.6] text-[#e6e0d8]">
+          <div className="max-w-[540px] space-y-5 mb-10">
+            <p className="font-light text-[18px] sm:text-[20px] leading-[1.6] text-[#e6e0d8]">
               Art Masons® is a strategic art consultancy pioneering an evidence-led approach to
               art in the built environment.
             </p>
-            <p className="font-light text-[17px] sm:text-[19px] xl:text-[20px] leading-[1.6] text-[#e6e0d8]">
+            <p className="font-light text-[18px] sm:text-[20px] leading-[1.6] text-[#e6e0d8]">
               Through Strategic Art Integration™, we consider art from the outset, aligning
               artistic decisions with the identity, experience and objectives of a space.
             </p>
@@ -1012,6 +1012,7 @@ export default function ConsultancyPageClient() {
                         fill
                         loading="eager"
                         sizes="(max-width: 1024px) 100vw, 50vw"
+                        style={{ objectPosition: s.imagePosition ?? 'center' }}
                         className="object-cover"
                       />
                     </motion.div>
@@ -1062,6 +1063,7 @@ export default function ConsultancyPageClient() {
                               alt={previewSlide.imageAlt}
                               fill
                               sizes="64px"
+                              style={{ objectPosition: previewSlide.imagePosition ?? 'center' }}
                               className="object-cover transition-transform duration-500 group-hover/preview:scale-105"
                             />
                           </div>

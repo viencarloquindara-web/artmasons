@@ -53,6 +53,7 @@ export default function ViewTransitionLink({
   return (
     <Link
       href={href}
+      data-view-transition="shared"
       onMouseEnter={(e) => {
         handlePrefetch();
         onMouseEnter?.(e);

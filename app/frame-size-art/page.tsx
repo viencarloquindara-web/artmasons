@@ -389,7 +389,7 @@ export default function FrameSizeArtPage() {
             Discover the beauty and quality that only hand-painted oil reproductions can provide. Browse our collection and find the perfect masterpiece for your space.
           </p>
           <Link
-            href="/"
+            href="/collections"
             className="inline-block bg-[#800000] text-white px-8 py-4 rounded-lg font-bold hover:bg-[#600000] transition-colors text-lg shadow-lg cursor-pointer font-serif"
           >
             Explore Our Collection

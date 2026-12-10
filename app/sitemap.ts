@@ -31,6 +31,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.95,
     },
+    {
+      url: `${SITE_URL}/collections`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.95,
+    },
   ];
 
   const researchRoutes: MetadataRoute.Sitemap = RESEARCH_SECTORS.map((sector) => ({

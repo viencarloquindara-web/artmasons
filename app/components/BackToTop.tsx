@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { smoothScrollToY } from "../lib/smoothScroll";
 
 export default function BackToTop() {
   const pathname = usePathname();
@@ -40,14 +41,20 @@ export default function BackToTop() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    smoothScrollToY(0);
   };
 
   const scrollToBottom = () => {
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    smoothScrollToY(document.documentElement.scrollHeight);
   };
 
-  if ((!showTop && !showBottom) || pathname?.startsWith('/admin') || pathname === '/opening') return null;
+  if (
+    (!showTop && !showBottom) ||
+    pathname?.startsWith('/admin') ||
+    pathname === '/' ||
+    pathname === '/opening'
+  )
+    return null;
 
   return (
     <div className="am-site-chrome fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[10000] flex flex-col gap-3">

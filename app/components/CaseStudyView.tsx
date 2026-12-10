@@ -276,7 +276,7 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
         <div className="max-w-[1440px] mx-auto px-5 sm:px-12 lg:px-[65px]">
           <div
             style={{ viewTransitionName: 'am-case-hero' }}
-            className="relative w-full h-[320px] sm:h-[480px] lg:h-[680px] bg-[#141210] overflow-hidden"
+            className="relative w-full h-[340px] sm:h-[520px] lg:h-[740px] bg-[#141210] overflow-hidden"
           >
             {/* Horizontal CSS Scroll-Snap gallery track */}
             <div
@@ -304,7 +304,8 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                     priority={idx === 0}
                     loading={idx < 3 ? 'eager' : undefined}
                     sizes="(max-width: 1440px) 100vw, 1310px"
-                    className="object-contain object-center select-none"
+                    style={{ objectPosition: slide.focalPoint ?? 'center' }}
+                    className="object-cover select-none"
                   />
                 </div>
               ))}
@@ -564,13 +565,16 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
               <p className="am-body text-[#2e2923] mb-8">{caseStudy.outcome.body}</p>
 
               <figure>
-                <div className="relative w-full h-[280px] sm:h-[400px] lg:h-[520px] bg-[#f8f4ee] border border-[#e0d8cc] overflow-hidden">
+                <div className="relative w-full h-[300px] sm:h-[440px] lg:h-[540px] bg-[#f8f4ee] border border-[#e0d8cc] overflow-hidden">
                   <Image
                     src={caseStudy.outcome.figureSrc}
                     alt={caseStudy.outcome.figureAlt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 760px"
-                    className="object-contain object-center"
+                    style={{
+                      objectPosition: caseStudy.outcome.figureFocalPoint ?? 'center',
+                    }}
+                    className="object-cover"
                   />
                 </div>
                 <figcaption className="mt-3 text-[15px] italic font-light text-[#2e2923]">

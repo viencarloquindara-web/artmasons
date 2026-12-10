@@ -26,28 +26,11 @@
   --am-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Pre-hydration first-visit splash lock: prevents flash of storefront before JS mounts */
-html[data-am-intro="1"] .am-site-chrome {
-  display: none !important;
-}
-
-html[data-am-intro="1"] .am-home-storefront {
-  display: none !important;
-}
-
-html:not([data-am-intro="1"]) .am-home-opening {
-  display: none !important;
-}
-
-html[data-am-intro="1"] body {
-  background-color: #1a1a1a;
-  overflow-x: hidden;
-}
-
 .am-opening,
 .am-consultancy,
 .am-header,
-.am-footer {
+.am-footer,
+.am-stamp-preloader {
   font-family: var(--font-playfair-optical), var(--font-serif), Georgia, "Times New Roman", serif;
   font-optical-sizing: auto;
   font-stretch: 100%;
@@ -64,17 +47,41 @@ html[data-am-intro="1"] body {
 /* Scoped responsive heading classes with (0,2,0) specificity to cleanly beat
    unlayered globals.css h1/h2 clamp rules without suppressing utility sizing */
 .am-opening .am-opening-title {
-  font-weight: 300;
-  font-size: clamp(40px, min(9.5vw, 10.6dvh), 120px);
+  font-weight: 600;
+  font-size: clamp(46px, min(11vw, 11.1dvh), 120px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .am-opening .am-opening-title {
+    font-size: clamp(68px, 11.1dvh, 120px);
+  }
+}
+
+.am-consultancy .am-hero-title {
+  font-weight: 600;
+  font-size: 44px;
   line-height: 1.02;
   letter-spacing: -0.01em;
 }
 
-.am-consultancy .am-hero-title {
-  font-weight: 300;
-  font-size: clamp(46px, min(6.11vw, 9.8dvh), 88px);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+@media (min-width: 640px) {
+  .am-consultancy .am-hero-title {
+    font-size: 66px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .am-consultancy .am-hero-title {
+    font-size: 84px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .am-consultancy .am-hero-title {
+    font-size: 88px;
+  }
 }
 
 .am-consultancy .am-sector-title {
@@ -376,7 +383,25 @@ html[data-am-intro="1"] body {
   animation: amProgressSweep 3500ms linear forwards;
 }
 
-/* Native View Transitions for Case Study Shared Elements */
+/* Native View Transitions: Circular Origin Reveal & Case Study Shared Elements */
+html[data-am-transition="circle"] * {
+  view-transition-name: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
 ::view-transition-group(am-case-title),
 ::view-transition-group(am-case-category),
 ::view-transition-group(am-case-hero) {
@@ -391,7 +416,145 @@ html[data-am-intro="1"] body {
   object-fit: cover;
 }
 
+/* Wax stamp preloader embossed sheen & archival paper grain */
+@keyframes amStampSheen {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(340%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.am-stamp-sheen {
+  opacity: 0;
+}
+
+.am-stamp-sheen[data-lit="true"] {
+  animation: amStampSheen 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Resource-driven bottom-to-top wax seal illumination via CSS vars (immune to React re-renders) */
+.am-seal-box {
+  width: 168px;
+  height: 168px;
+}
+
+@media (min-width: 640px) {
+  .am-seal-box {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+.am-seal-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.am-seal-base-layer {
+  opacity: 0.72;
+  filter: grayscale(0.72) brightness(0.84) contrast(1.06)
+    drop-shadow(0 0 12px rgba(201, 168, 122, 0.22));
+}
+
+.am-seal-lit-layer {
+  clip-path: inset(var(--am-seal-inset, 100%) 0 0 0);
+  filter: brightness(1.14) saturate(1.22) contrast(1.06)
+    drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65));
+  will-change: clip-path;
+}
+
+.am-seal-tide-glow {
+  opacity: var(--am-seal-tide-o, 0);
+  transform: translate3d(0, var(--am-seal-inset, 100%), 0);
+  will-change: transform, opacity;
+}
+
+.am-seal-aura {
+  opacity: var(--am-seal-aura-o, 0.14);
+  transform: scale3d(var(--am-seal-aura-s, 0.76), var(--am-seal-aura-s, 0.76), 1);
+  will-change: transform, opacity;
+}
+
+.am-stamp-grain {
+  background-image:
+    radial-gradient(rgba(243, 233, 222, 0.35) 0.5px, transparent 0.5px),
+    radial-gradient(rgba(201, 168, 122, 0.22) 0.5px, transparent 0.5px);
+  background-size: 18px 18px, 27px 27px;
+  background-position: 0 0, 9px 11px;
+}
+
+/* Tactile crimson-gold click-origin pulse for same-page scroll anchors */
+.am-click-origin-layer {
+  contain: strict;
+}
+
+@keyframes amClickOriginRing {
+  0% {
+    transform: scale3d(0.2, 0.2, 1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale3d(2.6, 2.6, 1);
+    opacity: 0;
+  }
+}
+
+.am-click-origin-ring {
+  position: absolute;
+  left: var(--am-pulse-x, 50vw);
+  top: var(--am-pulse-y, 50vh);
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  margin-top: -26px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(201, 168, 122, 0.8);
+  box-shadow: 0 0 0 1px rgba(128, 0, 0, 0.32);
+  will-change: transform, opacity;
+  pointer-events: none;
+  animation: amClickOriginRing 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Viewport-bounded fixed-kernel GPU velocity motion-blur veil (faded purely via opacity) */
+.am-scroll-motion-blur {
+  contain: strict;
+  backdrop-filter: blur(2.4px);
+  -webkit-backdrop-filter: blur(2.4px);
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.5) 22%,
+    rgba(0, 0, 0, 0.32) 50%,
+    rgba(0, 0, 0, 0.5) 78%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.5) 22%,
+    rgba(0, 0, 0, 0.32) 50%,
+    rgba(0, 0, 0, 0.5) 78%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  will-change: opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .am-stamp-preloader,
+  .am-click-origin-layer,
+  .am-scroll-motion-blur {
+    display: none !important;
+  }
+
   .am-btn-maroon,
   .am-btn-gold,
   .am-btn-outline-dark,
@@ -404,7 +567,8 @@ html[data-am-intro="1"] body {
   .am-input,
   .am-fade-up,
   .am-carousel-progress,
-  .am-gallery-progress {
+  .am-gallery-progress,
+  .am-stamp-sheen {
     transition: none !important;
     animation: none !important;
   }

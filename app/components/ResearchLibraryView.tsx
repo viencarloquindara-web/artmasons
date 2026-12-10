@@ -184,7 +184,7 @@ export default function ResearchLibraryView({ sector }: ResearchLibraryViewProps
                   alt={sector.secondaryResearch.imageAlt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-contain object-center"
+                  className="object-cover object-center"
                 />
               </div>
             </div>

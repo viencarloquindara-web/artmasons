@@ -91,6 +91,11 @@
   box-shadow: 0 10px 20px -10px rgba(0,0,0,0.15);
 }
 
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

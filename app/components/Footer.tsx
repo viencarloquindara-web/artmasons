@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { markIntroSeen } from '../lib/introCookie';
 import { trackEvent } from '../lib/analytics';
 
 export default function Footer() {
@@ -14,7 +13,7 @@ export default function Footer() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  if (pathname?.startsWith('/admin') || pathname === '/opening') return null;
+  if (pathname?.startsWith('/admin') || pathname === '/' || pathname === '/opening') return null;
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +56,7 @@ export default function Footer() {
   };
 
   const exploreLinks = [
-    { label: 'Collection', href: '/', dismissIntro: true },
+    { label: 'Collection', href: '/collections' },
     { label: 'Consultancy', href: '/consultancy' },
     { label: 'PMEO™', href: '/consultancy#pmeo' },
     { label: 'Built Environments', href: '/consultancy#built-environments' },
@@ -98,7 +97,6 @@ export default function Footer() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      onClick={item.dismissIntro ? () => markIntroSeen() : undefined}
                       className="text-[#e6e0d8] hover:text-white transition-colors duration-150"
                     >
                       {item.label}

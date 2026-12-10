@@ -10,6 +10,7 @@ import { useArtworks, generateSlug, getArtworkSlug, getArtworkImage, type Firest
 import { useCurrency } from '../context/CurrencyContext';
 import QuoteRequestModal from '../components/QuoteRequestModal';
 import { ARTIST_RECOMMENDED_IMAGES } from '../../data/artistRecommendedImages';
+import { smoothScrollToY } from '../lib/smoothScroll';
 
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -118,15 +119,7 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
   }, [selectedLetter]);
 
   const scrollToTop = () => {
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (document.documentElement) {
-        document.documentElement.scrollTop = 0;
-      }
-      if (document.body) {
-        document.body.scrollTop = 0;
-      }
-    }, 10);
+    smoothScrollToY(0);
   };
 
   const selectLetter = (letter: string) => {

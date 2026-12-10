@@ -9,7 +9,6 @@ import { Search, ShoppingBag, Menu, X, ChevronDown, ChevronRight } from 'lucide-
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { useCurrency, Currency } from '../context/CurrencyContext';
-import { markIntroSeen } from '../lib/introCookie';
 
 const FLAG_MAP: Record<Currency, string> = {
   AED: 'ae',
@@ -102,7 +101,7 @@ export default function Header() {
     };
   }, [mobileMenuOpen]);
 
-  if (pathname?.startsWith('/admin') || pathname === '/opening') return null;
+  if (pathname?.startsWith('/admin') || pathname === '/' || pathname === '/opening') return null;
 
   const isNavActive = (matchPrefix: string) => {
     if (!pathname) return false;
@@ -128,7 +127,6 @@ export default function Header() {
   };
 
   const handleHomeNavClick = () => {
-    markIntroSeen();
     setMobileMenuOpen(false);
   };
 

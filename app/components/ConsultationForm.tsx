@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { ChevronDown } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
+import { smoothScrollToElement } from '../lib/smoothScroll';
 
 const PROJECT_STAGES = [
   'Concept / Feasibility',
@@ -110,7 +111,7 @@ export default function ConsultationForm() {
           ? lastNameRef.current
           : emailRef.current;
       if (firstTarget) {
-        firstTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        smoothScrollToElement(firstTarget, { offsetPx: 140, durationMs: 520 });
         firstTarget.focus({ preventScroll: true });
       }
       return;
@@ -152,20 +153,20 @@ export default function ConsultationForm() {
       id="contact"
       className="am-anchor-target relative bg-[#1a1a1a] text-white overflow-hidden py-16 md:py-24 lg:py-[120px]"
     >
-      {/* Background atmospheric interior + deep dark scrim */}
+      {/* Background atmospheric Fragonard painting + Figma directional scrim */}
       <div className="absolute inset-0 pointer-events-none">
         <Image
-          src="/consultancy/figma/lighting-restaurant.webp"
+          src="/consultancy/figma/contact-bg.webp"
           alt=""
           fill
           sizes="100vw"
-          className="object-cover object-center opacity-30"
+          className="object-cover object-left lg:object-center"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(20,18,16,0.88) 0%, rgba(20,18,16,0.92) 100%)',
+              'radial-gradient(ellipse 560px 300px at 340px 250px, rgba(20, 18, 16, 0.5) 0%, rgba(20, 18, 16, 0) 100%), linear-gradient(90deg, rgba(20, 18, 16, 0.5) 0%, rgba(20, 18, 16, 0.42) 30%, rgba(20, 18, 16, 0.72) 46%, rgba(20, 18, 16, 0.9) 56%, rgba(20, 18, 16, 0.92) 100%)',
           }}
         />
       </div>

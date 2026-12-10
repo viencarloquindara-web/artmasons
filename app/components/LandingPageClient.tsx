@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import PageTransition from "./PageTransition";
 import PopularArtCarousel from "./PopularArtCarousel";
-import OpeningScreen from "./OpeningScreen";
 import {
   ChevronLeft,
   ChevronRight,
@@ -1078,14 +1077,5 @@ function StorefrontLanding() {
 }
 
 export default function ArtMasonsLanding() {
-  return (
-    <>
-      <div className="am-home-opening">
-        <OpeningScreen onBrowseCollections={() => window.scrollTo({ top: 0, behavior: "auto" })} />
-      </div>
-      <div className="am-home-storefront">
-        <StorefrontLanding />
-      </div>
-    </>
-  );
+  return <StorefrontLanding />;
 }

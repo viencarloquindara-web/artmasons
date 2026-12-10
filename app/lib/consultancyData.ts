@@ -19,6 +19,7 @@ export interface GallerySlide {
   src: string;
   alt: string;
   caption: string;
+  focalPoint?: string;
 }
 
 export interface FounderMediaItem {
@@ -114,6 +115,7 @@ export interface CaseStudyData {
     figureSrc: string;
     figureAlt: string;
     figureCaption: string;
+    figureFocalPoint?: string;
   };
   founderPerspective?: {
     eyebrow: string;
@@ -461,46 +463,55 @@ export const CASE_STUDIES: CaseStudyData[] = [
         src: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
         alt: 'Panoramic living room overlooking Palm Jumeirah with curated artwork',
         caption: 'Panoramic Living Room — Primary Hero',
+        focalPoint: '50% 42%',
       },
       {
         src: '/consultancy/doc-images/kix_ng2vxi6489nk.webp',
         alt: 'Six Senses Palm Jumeirah waterfront setting and exterior sense of place',
         caption: 'Waterfront Setting & Sense of Place',
+        focalPoint: '50% 50%',
       },
       {
         src: '/consultancy/doc-images/kix_tmc7n987754p.webp',
         alt: 'Sage Green Rothko artwork integrated into the main living room',
         caption: 'Sage Green Rothko — Main Living Room',
+        focalPoint: '55% 28%',
       },
       {
         src: '/consultancy/doc-images/kix_vadbyk74mnsn.webp',
         alt: 'White and Black Pollock artwork in the dining area setting',
         caption: 'White & Black Pollock — Dining Area',
+        focalPoint: '40% 35%',
       },
       {
         src: '/consultancy/doc-images/kix_t8fo6rib0st.webp',
         alt: 'Frankenthaler Dark Green painting on opposite living room wall',
         caption: 'Frankenthaler Dark Green — Opposite Living Room Wall',
+        focalPoint: '45% 32%',
       },
       {
         src: '/consultancy/doc-images/kix_qhoatrc9nmx.webp',
         alt: 'Sage Green and Rust Rothko artwork inside the study interior',
         caption: 'Sage Green & Rust Rothko — Study',
+        focalPoint: '35% 44%',
       },
       {
         src: '/consultancy/doc-images/kix_inuzpk347j8r.webp',
         alt: 'Water Lilies Monet artwork positioned above the master bed',
         caption: 'Water Lilies Monet — Master Bedroom',
+        focalPoint: '60% 32%',
       },
       {
         src: '/consultancy/doc-images/kix_axsl6c1893vn.webp',
         alt: 'Dancing Creature Pollock artwork in the guest bedroom',
         caption: 'Dancing Creature Pollock — Guest Bedroom',
+        focalPoint: '45% 34%',
       },
       {
         src: '/consultancy/doc-images/kix_itxbp2hvwxhw.webp',
         alt: 'Trees Monet Poplars artwork in the master bedroom entrance',
         caption: 'Trees Monet — Master Bedroom Entrance',
+        focalPoint: '65% 42%',
       },
     ],
     overview:
@@ -549,6 +560,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       figureSrc: '/consultancy/doc-images/kix_t8fo6rib0st.webp',
       figureAlt: 'Frankenthaler painting on opposite living room wall at Six Senses Residences',
       figureCaption: 'Frankenthaler — Living Room.',
+      figureFocalPoint: '45% 32%',
     },
     founderPerspective: {
       eyebrow: "Founder's Perspective",
@@ -613,26 +625,31 @@ export const CASE_STUDIES: CaseStudyData[] = [
         src: '/consultancy/doc-images/i_4.webp',
         alt: 'Grand living room at Emirates Hills villa with curated hero artwork',
         caption: 'Grand Living Room — Primary Hero',
+        focalPoint: '50% 45%',
       },
       {
         src: '/consultancy/doc-images/i_5.webp',
         alt: 'Lounge looking towards the formal dining room showing artwork sightlines',
         caption: 'Lounge Looking Towards Dining',
+        focalPoint: '50% 45%',
       },
       {
         src: '/consultancy/doc-images/i_6.webp',
         alt: 'Formal dining room with integrated framed artworks',
         caption: 'Formal Dining Room',
+        focalPoint: '50% 42%',
       },
       {
         src: '/consultancy/doc-images/i_7.webp',
         alt: 'Rothko gallery corridor connecting formal living zones',
         caption: 'Rothko Gallery Corridor',
+        focalPoint: '45% 36%',
       },
       {
         src: '/consultancy/doc-images/i_8.webp',
         alt: 'Monet Water Lilies painting in the sunlit conservatory',
         caption: 'Monet Water Lilies — Conservatory',
+        focalPoint: '50% 50%',
       },
     ],
     overview:
@@ -792,16 +809,19 @@ export const CASE_STUDIES: CaseStudyData[] = [
         src: '/consultancy/doc-images/kix_1y8tjh5rqomb.webp',
         alt: 'The All England Practice marble reception desk integrated with bespoke golden abstract artwork',
         caption: 'Practice Reception — Primary Hero',
+        focalPoint: '65% 42%',
       },
       {
         src: '/consultancy/doc-images/kix_48uk3em38aac.webp',
         alt: 'Clinical corridor with integrated artwork creating architectural continuity',
         caption: 'Corridor — Patient Journey',
+        focalPoint: '60% 42%',
       },
       {
         src: '/consultancy/doc-images/kix_2nyt3aqa20lw.webp',
         alt: 'Patient treatment room designed for calm reassurance through visual art',
         caption: 'Patient Treatment Room',
+        focalPoint: '50% 42%',
       },
     ],
     overview:
@@ -852,6 +872,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       figureSrc: '/consultancy/doc-images/kix_2nyt3aqa20lw.webp',
       figureAlt: 'Artwork integrated into the treatment room at The All England Practice',
       figureCaption: 'Treatment Room.',
+      figureFocalPoint: '50% 42%',
     },
     nextCaseStudy: {
       title: 'By Modern — Sydney',
@@ -875,21 +896,25 @@ export const CASE_STUDIES: CaseStudyData[] = [
         src: '/consultancy/doc-images/i_13.webp',
         alt: 'Open-plan studio office anchored by a large Pollock-inspired abstract painting',
         caption: 'Open-Plan Office — Primary Hero',
+        focalPoint: '38% 36%',
       },
       {
         src: '/consultancy/doc-images/i_14.webp',
         alt: 'Executive boardroom featuring large contemporary artwork',
         caption: 'Boardroom',
+        focalPoint: '50% 38%',
       },
       {
         src: '/consultancy/doc-images/i_15.webp',
         alt: 'Private office with framed artwork tailored to focused individual work',
         caption: 'Private Office',
+        focalPoint: '50% 46%',
       },
       {
         src: '/consultancy/doc-images/i_16.webp',
         alt: 'Office reception establishing arrival experience and corporate identity',
         caption: 'Office Reception',
+        focalPoint: '50% 50%',
       },
     ],
     overview:
@@ -940,6 +965,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       figureSrc: '/consultancy/doc-images/i_14.webp',
       figureAlt: 'Artwork integrated within the collaborative boardroom at By Modern Sydney',
       figureCaption: 'Boardroom.',
+      figureFocalPoint: '50% 38%',
     },
     nextCaseStudy: {
       title: 'Medical Staff & Student Accommodation — Sydney',
@@ -963,16 +989,19 @@ export const CASE_STUDIES: CaseStudyData[] = [
         src: '/consultancy/doc-images/kix_at58n41pj0ad.webp',
         alt: 'Reception area featuring warm timber wall and large orange abstract artwork',
         caption: 'Reception Area — Primary Hero',
+        focalPoint: '65% 46%',
       },
       {
         src: '/consultancy/doc-images/i_18.webp',
         alt: 'Student breakout communal area with integrated calming landscape painting',
         caption: 'Student Breakout Area',
+        focalPoint: '50% 50%',
       },
       {
         src: '/consultancy/doc-images/i_19.webp',
         alt: 'Open-plan student accommodation lounge and dining area with framed artwork',
         caption: 'Student Accommodation Lounge & Dining Area',
+        focalPoint: '50% 50%',
       },
     ],
     overview:
@@ -1045,21 +1074,25 @@ export const CASE_STUDIES: CaseStudyData[] = [
         src: '/consultancy/doc-images/kix_m7f4pi5w7v1q.webp',
         alt: "Old Bank Manager's Room fireplace wall featuring The Storm on the Sea of Galilee",
         caption: "Old Bank Manager's Room (Fireplace) — Primary Hero",
+        focalPoint: '55% 36%',
       },
       {
         src: '/consultancy/doc-images/kix_pk4936lzlfub.webp',
         alt: "Opposite wall of Old Bank Manager's Room featuring The Card Players artwork",
         caption: "Old Bank Manager's Room — Card Players",
+        focalPoint: '50% 30%',
       },
       {
         src: '/consultancy/doc-images/kix_ewcvsbgxgehu.webp',
         alt: 'Dog-friendly hospitality space featuring Victorian greyhound portrait',
         caption: 'Dog-Friendly Room',
+        focalPoint: '50% 26%',
       },
       {
         src: '/consultancy/doc-images/kix_x01mxqxu6bg3.webp',
         alt: 'Historic stone exterior facade of The Treasury building in Whitby at dusk',
         caption: 'The Treasury — External Heritage Facade',
+        focalPoint: '50% 48%',
       },
     ],
     overview:
@@ -1109,6 +1142,7 @@ export const CASE_STUDIES: CaseStudyData[] = [
       figureSrc: '/consultancy/doc-images/kix_pk4936lzlfub.webp',
       figureAlt: "The Card Players painting in the Old Bank Manager's Room at The Treasury",
       figureCaption: "Old Bank Manager's Room — Card Players.",
+      figureFocalPoint: '50% 30%',
     },
     nextCaseStudy: {
       title: 'Six Senses Residences — The Palm Jumeirah, Dubai',
@@ -1129,8 +1163,9 @@ export const CONSULTANCY_CAROUSEL_SLIDES = [
     ],
     tagline: 'Reduced Market Time',
     href: '/case-study-six-senses',
-    imageSrc: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
-    imageAlt: 'Six Senses Palm Jumeirah Panoramic Living Room',
+    imageSrc: '/consultancy/doc-images/kix_t8fo6rib0st.webp',
+    imageAlt: 'Frankenthaler Dark Green artwork integrated into Six Senses Palm Jumeirah living room',
+    imagePosition: '35% center',
   },
   {
     number: '02.',
@@ -1143,7 +1178,8 @@ export const CONSULTANCY_CAROUSEL_SLIDES = [
     tagline: 'Where heritage becomes an experience and art connects place, memory and wellbeing.',
     href: '/case-study-adina',
     imageSrc: '/consultancy/doc-images/kix_z0lp9gwpdkoi.webp',
-    imageAlt: 'Adina Hotel Sydney Darling Harbour Dining Area',
+    imageAlt: 'Adina Hotel Sydney Darling Harbour dining area with bold figurative painting',
+    imagePosition: '84% 35%',
   },
   {
     number: '03.',
@@ -1155,8 +1191,9 @@ export const CONSULTANCY_CAROUSEL_SLIDES = [
     ],
     tagline: 'Beyond aesthetics — art bringing reassurance, dignity and humanity into the patient experience.',
     href: '/case-study-all-england-practice',
-    imageSrc: '/consultancy/doc-images/kix_1y8tjh5rqomb.webp',
-    imageAlt: 'The All England Practice reception desk with bespoke artwork',
+    imageSrc: '/consultancy/doc-images/kix_48uk3em38aac.webp',
+    imageAlt: 'The All England Practice clinical corridor with warm golden abstract artwork',
+    imagePosition: '68% center',
   },
 ];
 

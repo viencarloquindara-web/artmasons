@@ -30,7 +30,13 @@ export default function CookieConsentBanner() {
     }
   }, [isVisible, showBanner]);
 
-  if (!showBanner || pathname?.startsWith('/admin') || pathname === '/opening') return null;
+  if (
+    !showBanner ||
+    pathname?.startsWith('/admin') ||
+    pathname === '/' ||
+    pathname === '/opening'
+  )
+    return null;
 
   const handleAccept = () => {
     setIsVisible(false);

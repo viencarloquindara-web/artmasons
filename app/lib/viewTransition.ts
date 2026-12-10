@@ -14,6 +14,13 @@ type DocumentWithViewTransition = Document & {
 
 let pendingResolve: (() => void) | null = null;
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
+let viewTransitionActive = false;
+let viewTransitionCooldownUntil = 0;
+let activeTransitionToken = 0;
+
+export function isViewTransitionActive(): boolean {
+  return viewTransitionActive || Date.now() < viewTransitionCooldownUntil;
+}
 
 function clearPendingTransition() {
   if (pendingTimer !== null) {
@@ -36,8 +43,8 @@ export function notifyRouteCommitted() {
 }
 
 /**
- * Navigate using the native View Transitions API when supported so elements carrying
- * matching `view-transition-name` CSS properties morph cleanly between routes.
+ * Navigate using the native View Transitions API with a shared-element morph
+ * (used for Case Study cards -> Case Study detail pages).
  */
 export function navigateWithViewTransition(
   router: { push: (href: string) => void },
@@ -60,14 +67,148 @@ export function navigateWithViewTransition(
 
   clearPendingTransition();
 
-  doc.startViewTransition(
+  const token = ++activeTransitionToken;
+  viewTransitionActive = true;
+  viewTransitionCooldownUntil = Date.now() + 950;
+  document.documentElement.dataset.amTransition = 'shared';
+
+  const transition = doc.startViewTransition(
     () =>
       new Promise<void>((resolve) => {
         pendingResolve = resolve;
-        // Failsafe ensures the transition never stalls if navigation hits the current route or aborts
-        pendingTimer = setTimeout(clearPendingTransition, 1200);
+        pendingTimer = setTimeout(clearPendingTransition, 1500);
         router.push(href);
       })
   );
+
+  transition.ready
+    .then(() => {
+      if (token !== activeTransitionToken) return;
+      document.documentElement.animate(
+        { opacity: [1, 0] },
+        {
+          duration: 420,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both',
+          pseudoElement: '::view-transition-old(root)',
+        }
+      );
+      document.documentElement.animate(
+        { opacity: [0, 1] },
+        {
+          duration: 420,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
+    })
+    .catch(() => undefined);
+
+  transition.finished
+    .catch(() => undefined)
+    .finally(() => {
+      if (token !== activeTransitionToken) return;
+      delete document.documentElement.dataset.amTransition;
+      viewTransitionActive = false;
+      viewTransitionCooldownUntil = Date.now() + 80;
+    });
 }
 
+/**
+ * Navigate using a GPU-composited Circular Origin Reveal (`clip-path: circle(...)`)
+ * expanding directly out of the user's click/tap coordinates to unveil the next page.
+ */
+export function navigateWithCircleTransition(
+  router: { push: (href: string) => void; prefetch?: (href: string) => void },
+  href: string,
+  origin: { x: number; y: number }
+): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    router.push(href);
+    return false;
+  }
+
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  const doc = document as DocumentWithViewTransition;
+
+  if (prefersReducedMotion || typeof doc.startViewTransition !== 'function') {
+    router.push(href);
+    return false;
+  }
+
+  clearPendingTransition();
+  router.prefetch?.(href);
+
+  const token = ++activeTransitionToken;
+  viewTransitionActive = true;
+  viewTransitionCooldownUntil = Date.now() + 950;
+  document.documentElement.dataset.amTransition = 'circle';
+
+  const { x, y } = origin;
+  const endRadius =
+    Math.ceil(
+      Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      )
+    ) + 6;
+
+  const transition = doc.startViewTransition(
+    () =>
+      new Promise<void>((resolve) => {
+        pendingResolve = resolve;
+        pendingTimer = setTimeout(clearPendingTransition, 1500);
+        router.push(href);
+      })
+  );
+
+  transition.ready
+    .then(() => {
+      if (token !== activeTransitionToken) return;
+
+      // Expand the incoming page cleanly from the exact click/press origin
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 580,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
+
+      // Gently settle the outgoing page behind the reveal for subtle depth
+      document.documentElement.animate(
+        {
+          transform: ['scale(1)', 'scale(0.985)'],
+          opacity: [1, 0.84],
+        },
+        {
+          duration: 580,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both',
+          pseudoElement: '::view-transition-old(root)',
+        }
+      );
+    })
+    .catch(() => undefined);
+
+  transition.finished
+    .catch(() => undefined)
+    .finally(() => {
+      if (token !== activeTransitionToken) return;
+      delete document.documentElement.dataset.amTransition;
+      viewTransitionActive = false;
+      viewTransitionCooldownUntil = Date.now() + 80;
+    });
+
+  return true;
+}

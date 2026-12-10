@@ -10,6 +10,9 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import CookieConsentBanner from "./components/CookieConsentBanner";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import ViewTransitionSync from "./components/ViewTransitionSync";
+import StampPreloader from "./components/StampPreloader";
+import InkPageTransition from "./components/InkPageTransition";
+import RubberBandShell from "./components/RubberBandShell";
 import { CartProvider } from "./context/CartContext";
 import { ToastProvider } from "./context/ToastContext";
 import { ConsentProvider } from "./context/ConsentContext";
@@ -94,24 +97,23 @@ export default function RootLayout({
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=window.location.pathname;var seen=localStorage.getItem('artmasons_intro_seen')==='1'||document.cookie.indexOf('artmasons_intro_seen=1')!==-1;if(p==='/'&&!seen){document.documentElement.dataset.amIntro='1';}else if(p!=='/'&&p!=='/opening'){localStorage.setItem('artmasons_intro_seen','1');document.cookie='artmasons_intro_seen=1;path=/;max-age=31536000;SameSite=Lax';}}catch(e){}})();`,
-          }}
-        />
       </head>
       <body className="antialiased">
         <ErrorBoundary>
           <ConsentProvider>
             <GoogleAnalytics />
             <ViewTransitionSync />
+            <InkPageTransition />
+            <StampPreloader />
             <ToastProvider>
               <CurrencyProvider>
                 <CartProvider>
-                  <Header />
-                  {children}
+                  <RubberBandShell>
+                    <Header />
+                    {children}
+                    <Footer />
+                  </RubberBandShell>
                   <BackToTop />
-                  <Footer />
                   <CookieConsentBanner />
                 </CartProvider>
               </CurrencyProvider>

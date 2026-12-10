@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import LandingPageClient from './components/LandingPageClient';
+import OpeningScreen from './components/OpeningScreen';
 import { buildPageMetadata, SITE_URL } from './lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Art Masons | Strategic Art Consultancy & Museum-Quality Art',
   description:
-    'Art Masons® is an international strategic art consultancy pioneering Strategic Art Integration™ and PMEO™, alongside museum-grade hand-painted oil paintings on 100% linen canvas.',
+    'Art That Earns Its Place. Art Masons® is an international art consultancy pioneering Strategic Art Integration™ and PMEO™, alongside museum-grade hand-painted oil paintings on 100% linen canvas.',
   path: '/',
   image: '/consultancy/figma/opening-bg.webp',
   type: 'website',
@@ -58,12 +58,12 @@ const organizationJsonLd = {
 
 export default function HomePage() {
   return (
-    <>
+    <main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
       />
-      <LandingPageClient />
-    </>
+      <OpeningScreen />
+    </main>
   );
 }

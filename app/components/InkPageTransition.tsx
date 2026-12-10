@@ -2,7 +2,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { navigateWithCircleTransition } from '../lib/viewTransition';
+import {
+  navigateWithCircleTransition,
+  navigateWithSlideTransition,
+} from '../lib/viewTransition';
 import { smoothScrollToElement, smoothScrollToY } from '../lib/smoothScroll';
 
 interface ClickPulse {
@@ -147,11 +150,29 @@ export default function InkPageTransition() {
         return;
       }
 
-      // Header navigation links navigate directly with no transition animation
-      if (
+      // Header links: tabs slide sideways in the direction of travel;
+      // the wax seal logo ("/") keeps the Circular Origin Reveal; others (cart) stay instant
+      const isHeaderLink =
         anchor.dataset.viewTransition === 'minimal' ||
-        Boolean(anchor.closest('.am-header'))
-      ) {
+        Boolean(anchor.closest('.am-header'));
+
+      if (isHeaderLink && destPath !== '/') {
+        const destIndexAttr = anchor.dataset.navIndex;
+        if (destIndexAttr === undefined) return;
+
+        event.preventDefault();
+        const destIndex = Number(destIndexAttr);
+        const activeTab = document.querySelector<HTMLElement>(
+          '.am-header [data-nav-index][data-active="true"]'
+        );
+        const currentIndex = activeTab ? Number(activeTab.dataset.navIndex) : -1;
+        const direction: 1 | -1 = destIndex >= currentIndex ? 1 : -1;
+
+        navigateWithSlideTransition(
+          router,
+          `${destUrl.pathname}${destUrl.search}${destUrl.hash}`,
+          direction
+        );
         return;
       }
 

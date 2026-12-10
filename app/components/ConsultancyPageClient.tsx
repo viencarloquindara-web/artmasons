@@ -208,7 +208,7 @@ export default function ConsultancyPageClient() {
   return (
     <main className="am-consultancy bg-white text-[#2e2923]">
       {/* 1. HERO SECTION */}
-      <section className="relative bg-[#141210] text-white overflow-hidden min-h-[620px] md:min-h-[700px] lg:min-h-[800px] flex items-center">
+      <section className="relative bg-[#141210] text-white overflow-hidden min-h-[620px] md:min-h-[700px] lg:min-h-[800px] flex items-start">
         <div className="absolute inset-0 pointer-events-none">
           <Image
             src="/consultancy/figma/consultancy-hero.webp"
@@ -227,7 +227,7 @@ export default function ConsultancyPageClient() {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-12 lg:px-[65px] py-16 md:py-24">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-12 lg:px-[65px] pt-10 pb-16 sm:pt-12 md:pt-14 md:pb-24 lg:pt-[72px]">
           <h1 className="am-hero-title text-white mb-7">
             <span className="block">Art That</span>
             <span className="block font-normal italic text-[#c9a87a] sm:whitespace-nowrap">

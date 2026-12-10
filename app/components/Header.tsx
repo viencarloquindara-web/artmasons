@@ -24,7 +24,7 @@ const getCurrencyIcon = (curr: Currency) => {
 };
 
 const NAV_ITEMS = [
-  { label: 'Home', href: '/', matchPrefix: '__home__' },
+  { label: 'Home', href: '/collections', matchPrefix: '/collections' },
   { label: 'Artists A-Z', href: '/artists-a-z', matchPrefix: '/artists-a-z' },
   { label: 'Top 100 Paintings', href: '/top-100', matchPrefix: '/top-100' },
   { label: 'Our Quality', href: '/our-quality', matchPrefix: '/our-quality' },
@@ -105,7 +105,7 @@ export default function Header() {
 
   const isNavActive = (matchPrefix: string) => {
     if (!pathname) return false;
-    if (matchPrefix === '__home__') return pathname === '/';
+    if (matchPrefix === '/collections') return pathname === '/collections';
     if (matchPrefix === '/research-library') {
       return pathname.startsWith('/research-library') || pathname.startsWith('/case-study-');
     }
@@ -142,7 +142,7 @@ export default function Header() {
             href="/"
             onClick={handleHomeNavClick}
             className="shrink-0 block transition-opacity duration-150 hover:opacity-80"
-            aria-label="Art Masons Home"
+            aria-label="Art Masons Opening Page"
           >
             <div className="relative w-[130px] h-[130px]">
               <Image
@@ -281,7 +281,7 @@ export default function Header() {
             {/* Primary navigation bar */}
             <nav aria-label="Main navigation">
               <ul className="flex items-center justify-between gap-3 xl:gap-4">
-                {NAV_ITEMS.map((item) => {
+                {NAV_ITEMS.map((item, index) => {
                   const active = isNavActive(item.matchPrefix);
                   return (
                     <li key={item.href}>
@@ -289,6 +289,7 @@ export default function Header() {
                         href={item.href}
                         onClick={item.href === '/' ? handleHomeNavClick : undefined}
                         data-active={active}
+                        data-nav-index={index}
                         className="am-nav-link inline-block py-1 text-[14.5px] min-[1220px]:text-[15.5px] min-[1340px]:text-[17px] min-[1420px]:text-[18px] font-light uppercase tracking-[0.025em] whitespace-nowrap"
                       >
                         {item.label}
@@ -329,7 +330,7 @@ export default function Header() {
               href="/"
               onClick={handleHomeNavClick}
               className="relative w-[56px] h-[54px] sm:w-[68px] sm:h-[66px] shrink-0 block"
-              aria-label="Art Masons Home"
+              aria-label="Art Masons Opening Page"
             >
               <Image
                 src="/consultancy/figma/wax-seal.webp"
@@ -452,7 +453,7 @@ export default function Header() {
                       href="/"
                       onClick={handleHomeNavClick}
                       className="relative w-[64px] h-[62px] block"
-                      aria-label="Art Masons Home"
+                      aria-label="Art Masons Opening Page"
                     >
                       <Image
                         src="/consultancy/figma/wax-seal.webp"
@@ -511,12 +512,14 @@ export default function Header() {
                   {/* Nav links list */}
                   <nav aria-label="Mobile menu links" className="mb-10">
                     <ul className="divide-y divide-[#e0d8cc] border-t border-b border-[#e0d8cc]">
-                      {NAV_ITEMS.map((item) => {
+                      {NAV_ITEMS.map((item, index) => {
                         const active = isNavActive(item.matchPrefix);
                         return (
                           <li key={item.href}>
                             <Link
                               href={item.href}
+                              data-nav-index={index}
+                              data-active={active}
                               onClick={
                                 item.href === '/'
                                   ? handleHomeNavClick

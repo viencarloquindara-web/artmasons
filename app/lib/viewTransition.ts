@@ -212,3 +212,91 @@ export function navigateWithCircleTransition(
 
   return true;
 }
+
+/**
+ * Directional editorial side-slide for header tab navigation.
+ * The incoming page glides in from the side of travel while the outgoing page
+ * drifts back with parallax and dims; the header stays anchored in place.
+ */
+export function navigateWithSlideTransition(
+  router: { push: (href: string) => void; prefetch?: (href: string) => void },
+  href: string,
+  direction: 1 | -1
+): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    router.push(href);
+    return false;
+  }
+
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  const doc = document as DocumentWithViewTransition;
+
+  if (prefersReducedMotion || typeof doc.startViewTransition !== 'function') {
+    router.push(href);
+    return false;
+  }
+
+  clearPendingTransition();
+  router.prefetch?.(href);
+
+  const root = document.documentElement;
+  const token = ++activeTransitionToken;
+  viewTransitionActive = true;
+  viewTransitionCooldownUntil = Date.now() + 900;
+  root.dataset.amTransition = 'slide';
+  root.dataset.amSlideDir = direction === 1 ? 'next' : 'prev';
+
+  const transition = doc.startViewTransition(
+    () =>
+      new Promise<void>((resolve) => {
+        pendingResolve = resolve;
+        pendingTimer = setTimeout(clearPendingTransition, 1500);
+        router.push(href);
+      })
+  );
+
+  transition.ready
+    .then(() => {
+      if (token !== activeTransitionToken) return;
+
+      const duration = 560;
+      const easing = 'cubic-bezier(0.76, 0, 0.24, 1)';
+      const edgeShadow =
+        direction === 1
+          ? '-20px 0 44px rgba(20, 12, 8, 0.22)'
+          : '20px 0 44px rgba(20, 12, 8, 0.22)';
+
+      // Outgoing page drifts back in parallax and dims
+      root.animate(
+        {
+          transform: ['translate3d(0, 0, 0)', `translate3d(${-direction * 28}%, 0, 0)`],
+          filter: ['brightness(1)', 'brightness(0.72)'],
+        },
+        { duration, easing, fill: 'both', pseudoElement: '::view-transition-old(root)' }
+      );
+
+      // Incoming page glides in from the side of travel with a soft leading edge shadow
+      root.animate(
+        {
+          transform: [`translate3d(${direction * 100}%, 0, 0)`, 'translate3d(0, 0, 0)'],
+          boxShadow: [edgeShadow, edgeShadow],
+        },
+        { duration, easing, fill: 'both', pseudoElement: '::view-transition-new(root)' }
+      );
+    })
+    .catch(() => undefined);
+
+  transition.finished
+    .catch(() => undefined)
+    .finally(() => {
+      if (token !== activeTransitionToken) return;
+      delete root.dataset.amTransition;
+      delete root.dataset.amSlideDir;
+      viewTransitionActive = false;
+      viewTransitionCooldownUntil = Date.now() + 80;
+    });
+
+  return true;
+}

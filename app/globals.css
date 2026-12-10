@@ -91,9 +91,34 @@
   box-shadow: 0 10px 20px -10px rgba(0,0,0,0.15);
 }
 
+:root,
 html,
 body {
   overscroll-behavior-y: none;
+  -ms-overflow-style: none;
+}
+
+* {
+  -ms-overflow-style: none;
+}
+
+:root::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root,
+  html,
+  body,
+  * {
+    scrollbar-width: none !important;
+  }
 }
 
 body {

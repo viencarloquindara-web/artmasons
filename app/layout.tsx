@@ -97,6 +97,7 @@ export default function RootLayout({
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+        <style>{`:root::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}@supports not selector(::-webkit-scrollbar){:root,html,body,*{scrollbar-width:none!important}}`}</style>
       </head>
       <body className="antialiased">
         <ErrorBoundary>

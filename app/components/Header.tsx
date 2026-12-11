@@ -140,6 +140,7 @@ export default function Header() {
         <div className="hidden min-[1100px]:flex items-center gap-8 xl:gap-12 py-5">
           <Link
             href="/"
+            data-view-transition="circle"
             onClick={handleHomeNavClick}
             className="shrink-0 block transition-opacity duration-150 hover:opacity-80"
             aria-label="Art Masons Opening Page"
@@ -328,6 +329,7 @@ export default function Header() {
           <div className="flex items-center justify-between py-3 gap-3">
             <Link
               href="/"
+              data-view-transition="circle"
               onClick={handleHomeNavClick}
               className="relative w-[56px] h-[54px] sm:w-[68px] sm:h-[66px] shrink-0 block"
               aria-label="Art Masons Opening Page"
@@ -451,6 +453,7 @@ export default function Header() {
                   <div className="flex items-center justify-between py-4">
                     <Link
                       href="/"
+                      data-view-transition="circle"
                       onClick={handleHomeNavClick}
                       className="relative w-[64px] h-[62px] block"
                       aria-label="Art Masons Opening Page"

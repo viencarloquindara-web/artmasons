@@ -1,6 +1,5 @@
 import React, { cache } from 'react';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import PageTransition from '../../components/PageTransition';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import ClientProductDetails from '../ClientProductDetails';
@@ -51,9 +50,6 @@ export async function generateMetadata({
     type: 'article',
   });
 }
-
-// --- Fonts ---
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 function firestoreToArtwork(fa: FirestoreArtwork): Artwork {
   return {
@@ -118,12 +114,12 @@ export default async function ProductDetailsPage({
       .join(' ');
     breadcrumbs = artwork
       ? [
-        { label: 'Popular Art', href: '/' },
+        { label: 'Popular Art', href: '/collections' },
         { label: categoryLabel, href: `/popular-art/${category}` },
         { label: artwork.name, href: `/artworks/${slug}` },
       ]
       : [
-        { label: 'Popular Art', href: '/' },
+        { label: 'Popular Art', href: '/collections' },
         { label: categoryLabel, href: `/popular-art/${category}` },
         { label: 'Artwork', href: `/artworks/${slug}` },
       ];
@@ -212,7 +208,7 @@ export default async function ProductDetailsPage({
     : null;
 
   return (
-    <main className={`${inter.variable} min-h-screen bg-art-texture text-black font-serif text-base`}>
+    <main className="min-h-screen bg-art-texture text-black font-serif text-base">
       {productJsonLd && (
         <script
           type="application/ld+json"

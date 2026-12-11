@@ -138,7 +138,11 @@ export default function InkPageTransition() {
         return;
       }
 
-      // 3. Cross-page link -> Circular Origin Reveal (skip shared-element case-study morph links)
+      // 3. Cross-page links:
+      //    - Header nav tabs (with data-nav-index) -> directional side-slide
+      //    - Opening Page CTAs (data-view-transition="circle") -> Circular Origin Reveal
+      //    - Case Study cards (data-view-transition="shared") -> handled by ViewTransitionLink
+      //    - All other links (artworks, artists, categories, footer, etc.) -> instant native Next.js nav
       if (
         anchor.dataset.viewTransition === 'shared' ||
         anchor.dataset.noInkTransition === 'true'
@@ -150,13 +154,27 @@ export default function InkPageTransition() {
         return;
       }
 
-      // Header links: tabs slide sideways in the direction of travel;
-      // the wax seal logo ("/") keeps the Circular Origin Reveal; others (cart) stay instant
+      // Explicit Circular Origin Reveal links (Opening Page CTAs & header wax seal logo -> "/")
+      if (anchor.dataset.viewTransition === 'circle') {
+        event.preventDefault();
+        const nextHref = `${destUrl.pathname}${destUrl.search}${destUrl.hash}`;
+
+        const usedNativeTransition = navigateWithCircleTransition(router, nextHref, {
+          x: originX,
+          y: originY,
+        });
+
+        if (!usedNativeTransition) {
+          triggerPulse(originX, originY);
+        }
+        return;
+      }
+
       const isHeaderLink =
         anchor.dataset.viewTransition === 'minimal' ||
         Boolean(anchor.closest('.am-header'));
 
-      if (isHeaderLink && destPath !== '/') {
+      if (isHeaderLink) {
         const destIndexAttr = anchor.dataset.navIndex;
         if (destIndexAttr === undefined) return;
 
@@ -176,18 +194,7 @@ export default function InkPageTransition() {
         return;
       }
 
-      event.preventDefault();
-      const nextHref = `${destUrl.pathname}${destUrl.search}${destUrl.hash}`;
-
-      const usedNativeTransition = navigateWithCircleTransition(router, nextHref, {
-        x: originX,
-        y: originY,
-      });
-
-      // Lightweight origin feedback pulse when browser lacks View Transitions API
-      if (!usedNativeTransition) {
-        triggerPulse(originX, originY);
-      }
+      return;
     };
 
     document.addEventListener('click', handleDocumentClick, true);

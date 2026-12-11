@@ -12,10 +12,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  query,
-  where,
-  orderBy,
-  limit,
   getCountFromServer,
 } from 'firebase/firestore';
 
@@ -81,32 +77,64 @@ function docToArtwork(docSnap: { id: string; data: () => Record<string, unknown>
 
 // Cache for expensive queries (lasts for the lifetime of the serverless function invocation)
 let _allArtworksCache: { data: FirestoreArtwork[]; ts: number } | null = null;
-const CACHE_TTL = 60_000; // 60 seconds
+let _allArtworksPromise: Promise<FirestoreArtwork[]> | null = null;
+const _singleArtworkCache = new Map<string, { data: FirestoreArtwork | null; ts: number }>();
+const CACHE_TTL = 120_000; // 2 minutes — invalidated immediately by invalidateCache() on admin writes
 
 // ---------- Core Queries ----------
 
-/** Fetch ALL artworks from Firestore. Uses a short-lived in-memory cache. */
+/** Fetch ALL artworks from Firestore. Deduplicates concurrent in-flight scans and caches in memory. */
 export async function getAllArtworks(): Promise<FirestoreArtwork[]> {
   const now = Date.now();
   if (_allArtworksCache && now - _allArtworksCache.ts < CACHE_TTL) {
     return _allArtworksCache.data;
   }
 
-  const ref = collection(db, COLLECTION);
-  const snapshot = await getDocs(ref);
-  const data = snapshot.docs.map(docToArtwork);
-  data.sort((a, b) => a.name.localeCompare(b.name));
-  
-  _allArtworksCache = { data, ts: now };
-  return data;
+  if (_allArtworksPromise) {
+    return _allArtworksPromise;
+  }
+
+  _allArtworksPromise = (async () => {
+    try {
+      const ref = collection(db, COLLECTION);
+      const snapshot = await getDocs(ref);
+      const data = snapshot.docs.map(docToArtwork);
+      data.sort((a, b) => a.name.localeCompare(b.name));
+
+      const ts = Date.now();
+      _allArtworksCache = { data, ts };
+      return data;
+    } finally {
+      _allArtworksPromise = null;
+    }
+  })();
+
+  return _allArtworksPromise;
 }
 
-/** Get a single artwork by its slug (document ID). */
+/** Get a single artwork by its slug (document ID), checking warm caches before hitting Firestore. */
 export async function getArtworkBySlug(slug: string): Promise<FirestoreArtwork | null> {
+  const now = Date.now();
+
+  // Fast path 1: warm full-catalog cache (O(n) memory scan ~0.1ms vs 300ms+ Firestore RTT)
+  if (_allArtworksCache && now - _allArtworksCache.ts < CACHE_TTL) {
+    const found = _allArtworksCache.data.find((a) => a.slug === slug || a.id === slug);
+    if (found) return found;
+  }
+
+  // Fast path 2: per-slug cache
+  const singleCached = _singleArtworkCache.get(slug);
+  if (singleCached && now - singleCached.ts < CACHE_TTL) {
+    return singleCached.data;
+  }
+
   const docRef = doc(db, COLLECTION, slug);
   const docSnap = await getDoc(docRef);
-  if (!docSnap.exists()) return null;
-  return docToArtwork(docSnap as unknown as { id: string; data: () => Record<string, unknown> });
+  const result = docSnap.exists()
+    ? docToArtwork(docSnap as unknown as { id: string; data: () => Record<string, unknown> })
+    : null;
+  _singleArtworkCache.set(slug, { data: result, ts: Date.now() });
+  return result;
 }
 
 /** Get all artworks by a specific artist slug (name → slug comparison). */
@@ -219,4 +247,6 @@ export function enrichArtworkWithOptions(artwork: FirestoreArtwork): FirestoreAr
 /** Invalidate the in-memory cache (call after admin writes). */
 export function invalidateCache(): void {
   _allArtworksCache = null;
+  _allArtworksPromise = null;
+  _singleArtworkCache.clear();
 }

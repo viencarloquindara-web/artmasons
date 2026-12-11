@@ -5,15 +5,16 @@
  * Used by client components as a replacement for static data imports.
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import type { FirestoreArtwork } from '../lib/firebasePublic';
 
 // Re-export the type for convenience
 export type { FirestoreArtwork };
 
-// In-memory client-side cache
+// In-memory client-side cache + in-flight request deduplication
 const clientCache: Record<string, { data: FirestoreArtwork[]; ts: number }> = {};
-const CLIENT_CACHE_TTL = 60_000; // 60 seconds — keep short so visitors see admin changes quickly
+const inFlightRequests = new Map<string, Promise<FirestoreArtwork[]>>();
+const CLIENT_CACHE_TTL = 120_000; // 2 minutes — fast repeat browsing while picking up admin changes quickly
 
 /** Invalidate ALL client-side artwork caches (in-memory + localStorage).
  *  Call this from admin pages after create/edit/delete so that public pages
@@ -36,7 +37,7 @@ export function invalidateClientCache(): void {
       }
       keysToRemove.forEach(k => localStorage.removeItem(k));
     }
-  } catch (e) {} // ignore storage errors
+  } catch {} // ignore storage errors
 }
 
 async function fetchArtworks(params?: Record<string, string>, onFastCache?: (data: FirestoreArtwork[]) => void): Promise<FirestoreArtwork[]> {
@@ -59,8 +60,8 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
       const storageItem = localStorage.getItem(cacheKey);
       if (storageItem) {
         const parsed = JSON.parse(storageItem);
-        // If it's somewhat fresh, we can use it immediately while revalidating
-        if (Date.now() - parsed.ts < 2 * 60_000) { // 2 minutes acceptable for immediate paint
+        // Paint immediately from warm localStorage cache (up to 5 min) while revalidating in background if needed
+        if (Date.now() - parsed.ts < 5 * 60_000) {
           onFastCache?.(parsed.data);
           // If strictly within TTL, don't even bother fetching
           if (Date.now() - parsed.ts < CLIENT_CACHE_TTL) {
@@ -70,55 +71,69 @@ async function fetchArtworks(params?: Record<string, string>, onFastCache?: (dat
         }
       }
     }
-  } catch (e) {} // ignore localstorage errors
+  } catch {} // ignore localstorage errors
 
-  // Fetch fresh data with retry logic
-  let lastError: Error | null = null;
-  const MAX_RETRIES = 3;
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-    try {
-      const paramStr = searchParams.toString();
-      const separator = paramStr ? '&' : '';
-      const url = `/api/public/artworks?${paramStr}${separator}_v=${Date.now()}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Failed to fetch artworks');
-      const json = await res.json();
-      const data = json.artworks as FirestoreArtwork[];
-
-      // Store in caches
-      const cacheObj = { data, ts: Date.now() };
-      clientCache[cacheKey] = cacheObj;
-      try {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(cacheKey, JSON.stringify(cacheObj));
-        }
-      } catch (e) {}
-
-      return data;
-    } catch (err) {
-      lastError = err instanceof Error ? err : new Error(String(err));
-      // Wait before retry (exponential backoff: 500ms, 1s, 2s)
-      if (attempt < MAX_RETRIES - 1) {
-        await new Promise(resolve => setTimeout(resolve, 500 * Math.pow(2, attempt)));
-      }
-    }
+  // Deduplicate simultaneous identical fetches (e.g. Hero + PopularArtCarousel both querying famous-art)
+  const existingFlight = inFlightRequests.get(cacheKey);
+  if (existingFlight) {
+    return existingFlight;
   }
 
-  // All retries failed — try to return stale cached data if any
-  try {
-    if (typeof window !== 'undefined') {
-      const storageItem = localStorage.getItem(cacheKey);
-      if (storageItem) {
-        const parsed = JSON.parse(storageItem);
-        if (parsed.data?.length > 0) {
-          onFastCache?.(parsed.data);
-          return parsed.data;
+  const requestPromise = (async () => {
+    // Fetch fresh data with retry logic
+    let lastError: Error | null = null;
+    const MAX_RETRIES = 3;
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        const paramStr = searchParams.toString();
+        const url = paramStr ? `/api/public/artworks?${paramStr}` : '/api/public/artworks';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Failed to fetch artworks');
+        const json = await res.json();
+        const data = json.artworks as FirestoreArtwork[];
+
+        // Store in caches
+        const cacheObj = { data, ts: Date.now() };
+        clientCache[cacheKey] = cacheObj;
+        try {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(cacheKey, JSON.stringify(cacheObj));
+          }
+        } catch {}
+
+        return data;
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        // Wait before retry (exponential backoff: 500ms, 1s, 2s)
+        if (attempt < MAX_RETRIES - 1) {
+          await new Promise(resolve => setTimeout(resolve, 500 * Math.pow(2, attempt)));
         }
       }
     }
-  } catch (e) {}
 
-  throw lastError || new Error('Failed to fetch artworks');
+    // All retries failed — try to return stale cached data if any
+    try {
+      if (typeof window !== 'undefined') {
+        const storageItem = localStorage.getItem(cacheKey);
+        if (storageItem) {
+          const parsed = JSON.parse(storageItem);
+          if (parsed.data?.length > 0) {
+            onFastCache?.(parsed.data);
+            return parsed.data;
+          }
+        }
+      }
+    } catch {}
+
+    throw lastError || new Error('Failed to fetch artworks');
+  })();
+
+  inFlightRequests.set(cacheKey, requestPromise);
+  try {
+    return await requestPromise;
+  } finally {
+    inFlightRequests.delete(cacheKey);
+  }
 }
 
 /** Normalize artist names to prevent duplicates from typos in the database */
@@ -190,33 +205,33 @@ export function useArtworks() {
 /** Fetch artworks with custom query params. */
 export function useArtworksQuery(params: Record<string, string>) {
   const [artworks, setArtworks] = useState<FirestoreArtwork[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedParams, setLoadedParams] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const paramsString = JSON.stringify(params);
+  const loading = loadedParams !== paramsString;
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    
     const currentParams = JSON.parse(paramsString);
+
     fetchArtworks(currentParams, (fastData) => {
       if (!cancelled) {
         const normalizedData = fastData.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
         setArtworks(normalizedData);
-        setLoading(false);
+        setLoadedParams(paramsString);
       }
     })
       .then((data) => {
         if (!cancelled) {
           const normalizedData = data.map(a => ({ ...a, artist: normalizeArtistName(a.artist) }));
           setArtworks(normalizedData);
-          setLoading(false);
+          setLoadedParams(paramsString);
         }
       })
       .catch((err) => {
         if (!cancelled) {
           setError(err.message);
-          setLoading(false);
+          setLoadedParams(paramsString);
         }
       });
     return () => { cancelled = true; };

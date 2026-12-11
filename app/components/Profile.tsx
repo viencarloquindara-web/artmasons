@@ -34,6 +34,7 @@ const EducatedMastery = () => {
                     className="absolute top-0 left-0 w-full h-full"
                     src="https://www.youtube.com/embed/O2TDVrsQIAo"
                     title="YouTube video player"
+                    loading="lazy"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -57,13 +58,15 @@ const EducatedMastery = () => {
               <div className="bg-[#fdfbf7] p-2 md:p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.15)]">
                 <div className="relative aspect-video shadow-inner border border-gray-200 bg-black overflow-hidden flex items-center justify-center">
                   <img
-                    src="/image/profile/sorbonne-certificate.png"
+                    src="/image/profile/sorbonne-certificate.webp"
                     alt="Sorbonne University Art History Certificate"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
                       target.onerror = null;
-                      target.src = 'https://via.placeholder.com/800x450/fdfbf7/880000?text=Please+Upload+sorbonne-certificate.png';
+                      target.src = '/image/profile/sorbonne-certificate.png';
                     }}
                   />
                 </div>

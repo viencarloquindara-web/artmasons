@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: configDir,
   },
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
+  },
   // Ensure AI web readers & search crawlers always receive full synchronous SSR HTML without Suspense streaming placeholders
   htmlLimitedBots: /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|OAI-SearchBot|ChatGPT-User|GPTBot|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot/i,
   // Production optimizations
@@ -63,6 +66,13 @@ const nextConfig: NextConfig = {
       },
     ];
 
+    const staticAssetHeaders = [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=31536000, immutable',
+      },
+    ];
+
     return [
       {
         source: '/:path*',
@@ -86,7 +96,67 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/api/:path*',
+        source: '/consultancy/:path*',
+        headers: staticAssetHeaders,
+      },
+      {
+        source: '/image/:path*',
+        headers: staticAssetHeaders,
+      },
+      {
+        source: '/popular-art/:path*',
+        headers: staticAssetHeaders,
+      },
+      {
+        source: '/video/:path*',
+        headers: staticAssetHeaders,
+      },
+      {
+        source: '/artmasons_logo.webp',
+        headers: staticAssetHeaders,
+      },
+      {
+        source: '/api/admin/:path*',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/create-checkout-session',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/create-payment-intent',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/order-status',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/stripe-webhook',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/request-consultation',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/request-quote',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/send-invoice',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/send-order-confirmation',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/send-shipment-confirmation',
+        headers: noStoreHeaders,
+      },
+      {
+        source: '/api/subscribe-newsletter',
         headers: noStoreHeaders,
       },
       {

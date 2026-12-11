@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { User, Grid } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { useArtworks, generateSlug, getArtworkSlug, getArtworkImage, type FirestoreArtwork } from '../hooks/useArtworks';
 import { useCurrency } from '../context/CurrencyContext';
@@ -12,6 +12,23 @@ import QuoteRequestModal from '../components/QuoteRequestModal';
 import { ARTIST_RECOMMENDED_IMAGES } from '../../data/artistRecommendedImages';
 import { smoothScrollToY } from '../lib/smoothScroll';
 
+
+const GALLERY_PANEL_VARIANTS = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction * 28,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] as const },
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: -direction * 28,
+    transition: { duration: 0.18, ease: [0.4, 0, 1, 1] as const },
+  }),
+};
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const STORAGE_KEY = 'artistsAZSelectedLetter';
@@ -309,31 +326,59 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
         </div>
 
         <div className="flex justify-center mb-10">
-          <div className="bg-gray-100 p-1.5 rounded-full inline-flex relative shadow-inner">
+          <div
+            role="tablist"
+            aria-label="Gallery view mode"
+            className="bg-gray-100 p-1.5 rounded-full inline-grid grid-cols-2 relative shadow-inner"
+          >
+            {/* Smooth spring-animated active pill sliding between Discover Gallery & Artist Gallery A-Z */}
+            <motion.span
+              aria-hidden="true"
+              className="absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-full bg-[#800000] shadow-md pointer-events-none"
+              initial={false}
+              animate={{ x: showAllGallery ? '0%' : '100%' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.75 }}
+            />
             <button
+              type="button"
+              role="tab"
+              aria-selected={showAllGallery}
               onClick={showGalleryView}
-              className={`px-6 md:px-10 py-3 rounded-full text-lg font-serif font-bold transition-all duration-300 relative z-10 text-center flex items-center justify-center ${showAllGallery ? 'bg-[#800000] text-white shadow-md' : 'text-gray-500 hover:text-[#800000] bg-transparent'}`}
-              style={{ minWidth: '200px' }}
+              className={`px-5 sm:px-8 md:px-10 py-3 rounded-full text-base sm:text-lg font-serif font-bold transition-colors duration-200 relative z-10 text-center flex items-center justify-center whitespace-nowrap min-w-[155px] sm:min-w-[205px] ${
+                showAllGallery ? 'text-white' : 'text-gray-500 hover:text-[#800000]'
+              }`}
             >
               Discover Gallery
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={!showAllGallery}
               onClick={() => {
                 setShowAllGallery(false);
                 if (!selectedLetter) setSelectedLetter('A');
                 setCurrentPage(1);
               }}
-              className={`px-6 md:px-10 py-3 rounded-full text-lg font-serif font-bold transition-all duration-300 relative z-10 text-center flex items-center justify-center ${!showAllGallery ? 'bg-[#800000] text-white shadow-md' : 'text-gray-500 hover:text-[#800000] bg-transparent'}`}
-              style={{ minWidth: '200px' }}
+              className={`px-5 sm:px-8 md:px-10 py-3 rounded-full text-base sm:text-lg font-serif font-bold transition-colors duration-200 relative z-10 text-center flex items-center justify-center whitespace-nowrap min-w-[155px] sm:min-w-[205px] ${
+                !showAllGallery ? 'text-white' : 'text-gray-500 hover:text-[#800000]'
+              }`}
             >
               Artist Gallery A-Z
             </button>
           </div>
         </div>
 
-        <div className="min-h-[400px]">
+        <div className="min-h-[400px] overflow-x-clip">
+          <AnimatePresence mode="wait" initial={false} custom={showAllGallery ? -1 : 1}>
           {showAllGallery ? (
-            <>
+            <motion.div
+              key="discover-gallery"
+              custom={-1}
+              variants={GALLERY_PANEL_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            >
               <div className="mb-6">
                 <h2 className="font-serif text-2xl font-bold text-gray-800">
                   <span className="text-4xl font-bold text-[#800000]">{allArtworks.length}</span> Artworks in Gallery
@@ -424,9 +469,18 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
                   <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="px-4 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:border-[#800000] hover:text-[#800000] disabled:opacity-50 disabled:cursor-not-allowed font-serif transition-colors">Next</button>
                 </div>
               )}
-            </>
-          ) : filteredArtists.length > 0 ? (
-            <>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="artist-gallery-az"
+              custom={1}
+              variants={GALLERY_PANEL_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            >
+              {filteredArtists.length > 0 ? (
+                <>
               <div className="mb-6">
                 <h2 className="font-serif text-2xl font-bold text-gray-800">
                   <span className="text-4xl font-bold text-[#800000]">{filteredArtists.length}</span> {filteredArtists.length === 1 ? 'Artist' : 'Artists'} starting with &ldquo;{selectedLetter}&rdquo;
@@ -479,6 +533,9 @@ export default function ArtistsAZPage({ searchParams }: { searchParams?: Promise
               <p className="font-serif text-sm text-gray-500">Try selecting a different letter above</p>
             </div>
           )}
+            </motion.div>
+          )}
+          </AnimatePresence>
         </div>
 
         {!showAllGallery && (

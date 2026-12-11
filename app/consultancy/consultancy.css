@@ -516,11 +516,19 @@ html[data-am-slide-dir="prev"]::view-transition-new(root) {
   }
 }
 
-/* Frosted opaque glass & Spotify-style skeleton shimmer behind the glass */
+/* Frosted opaque glass & Spotify-style skeleton shimmer behind the glass (lighter blur on mobile GPUs) */
 .am-preloader-glass {
-  background: rgba(16, 13, 11, 0.54);
-  backdrop-filter: blur(18px) saturate(1.14);
-  -webkit-backdrop-filter: blur(18px) saturate(1.14);
+  background: rgba(16, 13, 11, 0.62);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+
+@media (min-width: 640px) {
+  .am-preloader-glass {
+    background: rgba(16, 13, 11, 0.54);
+    backdrop-filter: blur(18px) saturate(1.14);
+    -webkit-backdrop-filter: blur(18px) saturate(1.14);
+  }
 }
 
 .am-skeleton-stage {

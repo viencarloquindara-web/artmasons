@@ -67,21 +67,31 @@ function getRepresentativeImage(
   };
 }
 
+// Client-side session cache for carousel category config
+let cachedCarouselDefs: { items: CategoryDef[]; ts: number } | null = null;
+const CAROUSEL_CLIENT_TTL = 120_000;
+
 export default function PopularArtCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const { artworks, loading } = useArtworksByCategory('famous-art');
-  const [categoryDefs, setCategoryDefs] = useState<CategoryDef[]>(FALLBACK_CATEGORY_DEFS);
+  const { artworks } = useArtworksByCategory('famous-art');
+  const [categoryDefs, setCategoryDefs] = useState<CategoryDef[]>(
+    () => cachedCarouselDefs?.items ?? FALLBACK_CATEGORY_DEFS
+  );
 
-  // Fetch carousel config from API
+  // Fetch carousel config from API (cached for 2 minutes)
   useEffect(() => {
+    if (cachedCarouselDefs && Date.now() - cachedCarouselDefs.ts < CAROUSEL_CLIENT_TTL) {
+      return;
+    }
     let cancelled = false;
     async function fetchConfig() {
       try {
-        const res = await fetch(`/api/public/carousel?_v=${Date.now()}`);
+        const res = await fetch('/api/public/carousel');
         if (res.ok) {
           const data = await res.json();
           if (!cancelled && data.items && data.items.length > 0) {
+            cachedCarouselDefs = { items: data.items, ts: Date.now() };
             setCategoryDefs(data.items);
           }
         }
@@ -114,8 +124,11 @@ export default function PopularArtCarousel() {
     });
   }, [artworks, categoryDefs]);
 
-  // Double the array for seamless infinite scroll
-  const extendedArtists = [...popularArtists, ...popularArtists];
+  // Double the array for seamless infinite scroll (memoized so RAF auto-scroll doesn't reset on re-render)
+  const extendedArtists = useMemo(
+    () => [...popularArtists, ...popularArtists],
+    [popularArtists]
+  );
 
   // Auto-scroll effect optimized for Apple devices
   useEffect(() => {

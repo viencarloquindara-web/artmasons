@@ -93,6 +93,16 @@ export default function RubberBandShell({ children }: { children: React.ReactNod
       return;
     }
 
+    // Adapt GPU-heavy effects cleanly for touch phones & low-core / Data-Saver devices
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const navConn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const isLowPowerDevice =
+      isCoarsePointer ||
+      Boolean(navConn?.saveData) ||
+      (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4);
+    const enableMotionBlur = !isLowPowerDevice;
+    const enableWheelInertia = !isCoarsePointer;
+
     // Smooth inertia state
     let inertiaActive = false;
     let currentY = window.scrollY;
@@ -133,7 +143,7 @@ export default function RubberBandShell({ children }: { children: React.ReactNod
     const isBodyScrollLocked = () => document.body.style.position === 'fixed';
 
     const applyBlur = (nextOpacity: number) => {
-      if (nextOpacity <= 0.008) {
+      if (!enableMotionBlur || nextOpacity <= 0.008) {
         if (blurEl.style.display !== 'none') {
           blurEl.style.opacity = '0';
           blurEl.style.display = 'none';
@@ -260,26 +270,32 @@ export default function RubberBandShell({ children }: { children: React.ReactNod
           instantSpeed = timeSinceNativeScroll > 55 ? 0 : observedNativeSpeed;
         }
 
-        // 2. Smooth velocity -> motion blur opacity + whisper-subtle kinetic stretch
-        const speedLerp =
-          instantSpeed > smoothedSpeed
-            ? 1 - Math.exp(-16 * dt) // brisk attack
-            : 1 - Math.exp(-11 * dt); // smooth clear
-        smoothedSpeed += (instantSpeed - smoothedSpeed) * speedLerp;
-        if (smoothedSpeed < 8) smoothedSpeed = 0;
+        // 2. Smooth velocity -> motion blur opacity + whisper-subtle kinetic stretch (desktop GPUs only)
+        if (enableMotionBlur) {
+          const speedLerp =
+            instantSpeed > smoothedSpeed
+              ? 1 - Math.exp(-16 * dt) // brisk attack
+              : 1 - Math.exp(-11 * dt); // smooth clear
+          smoothedSpeed += (instantSpeed - smoothedSpeed) * speedLerp;
+          if (smoothedSpeed < 8) smoothedSpeed = 0;
 
-        const speedNorm = Math.max(
-          0,
-          Math.min(1, (smoothedSpeed - BLUR_VELOCITY_MIN) / (BLUR_VELOCITY_MAX - BLUR_VELOCITY_MIN))
-        );
-        const easedNorm = speedNorm * (2 - speedNorm); // ease-out quad
-        const desiredBlur = easedNorm * BLUR_MAX_OPACITY;
-        const desiredKinetic = easedNorm * KINETIC_MAX_STRETCH;
+          const speedNorm = Math.max(
+            0,
+            Math.min(1, (smoothedSpeed - BLUR_VELOCITY_MIN) / (BLUR_VELOCITY_MAX - BLUR_VELOCITY_MIN))
+          );
+          const easedNorm = speedNorm * (2 - speedNorm); // ease-out quad
+          const desiredBlur = easedNorm * BLUR_MAX_OPACITY;
+          const desiredKinetic = easedNorm * KINETIC_MAX_STRETCH;
 
-        blurOpacity += (desiredBlur - blurOpacity) * (1 - Math.exp(-14 * dt));
-        kineticStretch += (desiredKinetic - kineticStretch) * (1 - Math.exp(-14 * dt));
-        if (blurOpacity < 0.006 && desiredBlur === 0) blurOpacity = 0;
-        if (kineticStretch < 0.00015 && desiredKinetic === 0) kineticStretch = 0;
+          blurOpacity += (desiredBlur - blurOpacity) * (1 - Math.exp(-14 * dt));
+          kineticStretch += (desiredKinetic - kineticStretch) * (1 - Math.exp(-14 * dt));
+          if (blurOpacity < 0.006 && desiredBlur === 0) blurOpacity = 0;
+          if (kineticStretch < 0.00015 && desiredKinetic === 0) kineticStretch = 0;
+        } else {
+          smoothedSpeed = 0;
+          blurOpacity = 0;
+          kineticStretch = 0;
+        }
 
         // 3. Elastic rubber-banding physics
         if (isPulling && edge) {
@@ -526,11 +542,13 @@ export default function RubberBandShell({ children }: { children: React.ReactNod
         }
       }
 
-      // Feed anchor-glide / touch / scrollbar velocity into the subtle motion-blur veil
-      const nativeSpeed = Math.min(4500, deltaY / dtSec);
-      observedNativeSpeed = nativeSpeed;
-      if (nativeSpeed > BLUR_VELOCITY_MIN) {
-        startLoop();
+      // Feed anchor-glide / scrollbar velocity into the subtle motion-blur veil (desktop GPUs only)
+      if (enableMotionBlur) {
+        const nativeSpeed = Math.min(4500, deltaY / dtSec);
+        observedNativeSpeed = nativeSpeed;
+        if (nativeSpeed > BLUR_VELOCITY_MIN) {
+          startLoop();
+        }
       }
     };
 
@@ -559,7 +577,9 @@ export default function RubberBandShell({ children }: { children: React.ReactNod
       }
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: false });
+    if (enableWheelInertia) {
+      window.addEventListener('wheel', handleWheel, { passive: false });
+    }
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
@@ -570,7 +590,9 @@ export default function RubberBandShell({ children }: { children: React.ReactNod
 
     return () => {
       stopAll();
-      window.removeEventListener('wheel', handleWheel);
+      if (enableWheelInertia) {
+        window.removeEventListener('wheel', handleWheel);
+      }
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);

@@ -147,6 +147,7 @@ export default function OpeningScreen() {
           <div className="am-rebuild-cta am-rebuild-cta-1 flex sm:block">
             <Link
               href="/consultancy"
+              data-view-transition="circle"
               className="am-btn-maroon w-full h-[56px] sm:h-[60px] sm:w-[310px] px-7 flex items-center justify-center text-center gap-3.5 whitespace-nowrap text-[15px] sm:text-[16px] font-semibold uppercase tracking-[0.14em] shadow-[0_16px_36px_rgba(0,0,0,0.35)]"
             >
               <span>Consultancy</span>
@@ -163,6 +164,7 @@ export default function OpeningScreen() {
           <div className="am-rebuild-cta am-rebuild-cta-2 flex sm:block">
             <Link
               href="/collections"
+              data-view-transition="circle"
               className="am-btn-outline-dark w-full h-[56px] sm:h-[60px] sm:w-[310px] px-7 flex items-center justify-center text-center whitespace-nowrap text-[15px] sm:text-[16px] font-semibold uppercase tracking-[0.14em]"
             >
               Browse Collections

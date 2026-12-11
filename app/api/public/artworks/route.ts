@@ -41,9 +41,9 @@ export async function GET(req: Request) {
     }
 
     const response = NextResponse.json({ artworks });
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    response.headers.set('CDN-Cache-Control', 'no-store');
-    response.headers.set('Vercel-CDN-Cache-Control', 'no-store');
+    response.headers.set('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=300');
+    response.headers.set('CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    response.headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return response;
   } catch (error: unknown) {
     console.error('Public artworks API error:', error);

@@ -7,11 +7,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { markPreloaderExiting } from '../lib/preloaderState';
 
 /**
- * Core brand & entry visuals pre-warmed into browser cache & GPU-decoded
- * before unveiling the site so landing and first click render with zero pop-in.
+ * Secondary entry visuals lazily pre-warmed in idle time AFTER entry
+ * (never blocking initial paint or mobile bandwidth on Data Saver).
  */
-const CORE_PRELOAD_ASSETS = [
-  '/consultancy/figma/wax-seal.webp',
+const IDLE_PREWARM_ASSETS = [
   '/consultancy/figma/opening-bg.webp',
   '/consultancy/figma/consultancy-hero.webp',
   '/consultancy/figma/contact-bg.webp',
@@ -23,10 +22,10 @@ const CORE_PRELOAD_ASSETS = [
  */
 let hasPlayedStampPreloader = false;
 
-const STAMP_IMPACT_MS = 220;
-const MIN_ILLUMINATION_MS = 1400; // Gives smooth visual pacing even when assets are locally cached
-const COMPLETE_HOLD_MS = 380; // Brief gold sheen sweep across the 100%-lit seal before unveiling
-const MAX_STALL_FAILSAFE_MS = 7500; // Guarantees the site never hangs on a stalled external asset
+const STAMP_IMPACT_MS = 180;
+const MIN_ILLUMINATION_MS = 880; // Crisp, purposeful fill without stalling fast devices
+const COMPLETE_HOLD_MS = 260; // Brief gold sheen sweep across the 100%-lit seal before unveiling
+const MAX_STALL_FAILSAFE_MS = 5500; // Guarantees the site never hangs on a stalled external asset
 
 type LoadStageKey = 'layout' | 'fonts' | 'artworks' | 'visuals' | 'ready';
 
@@ -185,32 +184,46 @@ export default function StampPreloader() {
       });
     }
 
-    // 4. Pre-warm & GPU-decode core Art Masons visuals into device cache before entry
-    for (const assetUrl of CORE_PRELOAD_ASSETS) {
-      if (trackedSrcs.has(assetUrl)) continue;
-      trackedSrcs.add(assetUrl);
-
+    // 4. Only require the seal itself if not already tracked — keep off-page hero visuals non-blocking
+    if (!trackedSrcs.has('/consultancy/figma/wax-seal.webp')) {
+      trackedSrcs.add('/consultancy/figma/wax-seal.webp');
       registerTask('visuals', 1, (done) => {
-        const preloaderImg = new window.Image();
-        preloaderImg.decoding = 'async';
-
+        const sealImg = new window.Image();
+        sealImg.decoding = 'async';
         const finishDecoded = () => {
-          if (typeof preloaderImg.decode === 'function') {
-            preloaderImg.decode().then(done).catch(done);
+          if (typeof sealImg.decode === 'function') {
+            sealImg.decode().then(done).catch(done);
           } else {
             done();
           }
         };
-
-        preloaderImg.onload = finishDecoded;
-        preloaderImg.onerror = () => done();
-        preloaderImg.src = assetUrl;
-
-        if (preloaderImg.complete) {
-          finishDecoded();
-        }
+        sealImg.onload = finishDecoded;
+        sealImg.onerror = () => done();
+        sealImg.src = '/consultancy/figma/wax-seal.webp';
+        if (sealImg.complete) finishDecoded();
       });
     }
+
+    // Lazily pre-warm secondary route hero imagery in background idle time (skip on Data Saver)
+    const scheduleIdlePrewarm = () => {
+      const navConn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (navConn?.saveData || navConn?.effectiveType === '2g' || navConn?.effectiveType === 'slow-2g') {
+        return;
+      }
+      const runPrewarm = () => {
+        for (const assetUrl of IDLE_PREWARM_ASSETS) {
+          if (trackedSrcs.has(assetUrl)) continue;
+          const img = new window.Image();
+          img.decoding = 'async';
+          img.src = assetUrl;
+        }
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(runPrewarm, { timeout: 2500 });
+      } else {
+        window.setTimeout(runPrewarm, 1200);
+      }
+    };
 
     // Safety cap: never trap a visitor if a remote asset stalls indefinitely
     const failsafeTimer = window.setTimeout(() => {
@@ -298,6 +311,7 @@ export default function StampPreloader() {
       if (displayProgress >= 1 && allResourcesReady && !completionTriggered) {
         completionTriggered = true;
         sheenRef.current?.setAttribute('data-lit', 'true');
+        scheduleIdlePrewarm();
         dismissTimer = window.setTimeout(dismiss, COMPLETE_HOLD_MS);
         return;
       }

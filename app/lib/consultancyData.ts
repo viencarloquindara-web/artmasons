@@ -580,8 +580,8 @@ export const CASE_STUDIES: CaseStudyData[] = [
           title: 'Founder Walkthrough Video',
           subtitle:
             'Rosie walking through the property, explaining the artwork selections, their positioning and the thinking behind the project.',
-          src: '',
-          poster: '/consultancy/doc-images/kix_4d4dudn34i13.webp',
+          src: '/video/six-senses-walkthrough.mp4',
+          poster: '/consultancy/figma/six-senses-walkthrough-poster.webp',
           aspect: 'portrait',
         },
         {

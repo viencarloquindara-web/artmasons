@@ -607,24 +607,41 @@ export default function CaseStudyView({ caseStudy }: CaseStudyViewProps) {
                     >
                       {item.type === 'video' ? (
                         item.src ? (
-                          <div className="relative w-full aspect-video bg-[#1a1a1a]">
+                          <div
+                            className={
+                              item.aspect === 'portrait'
+                                ? 'relative w-full max-w-[420px] mx-auto aspect-[9/16] bg-[#1a1a1a] overflow-hidden'
+                                : 'relative w-full aspect-video bg-[#1a1a1a] overflow-hidden'
+                            }
+                          >
                             <video
                               controls
+                              playsInline
                               preload="metadata"
                               poster={item.poster}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain bg-black"
                             >
                               <source src={item.src} type="video/mp4" />
                             </video>
                           </div>
                         ) : (
-                          <div className="relative w-full aspect-video bg-[#1a1a1a] overflow-hidden">
+                          <div
+                            className={
+                              item.aspect === 'portrait'
+                                ? 'relative w-full max-w-[420px] mx-auto aspect-[9/16] bg-[#1a1a1a] overflow-hidden'
+                                : 'relative w-full aspect-video bg-[#1a1a1a] overflow-hidden'
+                            }
+                          >
                             {item.poster && (
                               <Image
                                 src={item.poster}
                                 alt={item.title}
                                 fill
-                                sizes="(max-width: 1024px) 100vw, 760px"
+                                sizes={
+                                  item.aspect === 'portrait'
+                                    ? '(max-width: 768px) 100vw, 420px'
+                                    : '(max-width: 1024px) 100vw, 760px'
+                                }
                                 className="object-cover opacity-55"
                               />
                             )}
